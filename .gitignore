@@ -1,0 +1,12 @@
+# Data akaun (hash kata laluan, e-mel) — dijana semula automatik daripada akaun demo
+data/users.json
+
+# Bukti pembayaran yang dimuat naik oleh pemilik
+uploads/bukti/*
+!uploads/bukti/.gitkeep
+
+# Fail ujian / sementara
+_tmp_*
+*.log
+.DS_Store
+Thumbs.db

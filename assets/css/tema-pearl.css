@@ -1,0 +1,169 @@
+/* ==========================================================================
+   eSewaan MBAS — Tema "Pearl Wave"
+   Lapisan tema di atas mbas.css: latar ombak krim-lavender, permukaan kaca
+   mutiara & aksen emas halus. Biru MBAS dikekalkan untuk tindakan & navigasi.
+   Untuk kembali ke tema asal, buang <link> fail ini.
+   ========================================================================== */
+
+:root {
+    --pearl-bg: #F5EFE8;
+    --pearl-glass: rgba(255, 255, 255, .74);
+    --pearl-glass-strong: rgba(255, 255, 255, .88);
+    --pearl-edge: rgba(255, 255, 255, .9);
+    --pearl-line: rgba(196, 188, 214, .45);
+    --pearl-shadow: 0 1px 2px rgba(96, 86, 130, .05), 0 12px 32px rgba(96, 86, 130, .09);
+    --gold: #C9A45C;
+    --gold-light: #F3DDA8;
+    --gold-deep: #A8762C;
+    --gold-line: linear-gradient(90deg, rgba(201,164,92,0) 0%, #C9A45C 20%, #F3DDA8 50%, #C9A45C 80%, rgba(201,164,92,0) 100%);
+
+    --mbas-bg: #F5EFE8;
+    --mbas-border: rgba(205, 198, 220, .55);
+    --mbas-border-strong: rgba(190, 182, 210, .75);
+    --mbas-hover: rgba(234, 243, 251, .7);
+}
+
+/* ---------- Latar ombak ---------- */
+html { background: var(--pearl-bg); }
+body {
+    background: var(--pearl-bg) url(../images/bg-waves.svg) center / cover no-repeat fixed;
+}
+
+/* ---------- Sidebar kaca mutiara ---------- */
+.sidebar {
+    background: rgba(255, 255, 255, .6);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border-right: 1px solid var(--pearl-edge);
+    box-shadow: 10px 0 40px rgba(96, 86, 130, .07);
+}
+.sidebar::before { height: 2px; background: var(--gold-line); }
+.sidebar-role { background: rgba(234, 243, 251, .85); border: 1px solid rgba(255,255,255,.9); }
+.nav-group-label { color: #A39BB5; }
+.nav-link-mbas:hover { background: rgba(255, 255, 255, .7); }
+.nav-link-mbas.active {
+    background: linear-gradient(90deg, rgba(234, 243, 251, .95), rgba(255, 255, 255, .75));
+    box-shadow: 0 2px 10px rgba(20, 86, 154, .08), inset 0 0 0 1px rgba(255,255,255,.9);
+}
+.nav-link-mbas.active::before { background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-deep)); width: 3px; }
+.sidebar-footer { border-top-color: var(--pearl-line); }
+.sidebar-help { background: rgba(255, 255, 255, .6); border: 1px solid var(--pearl-edge); }
+
+/* ---------- Topbar telus ---------- */
+.topbar { background: rgba(245, 239, 232, .35); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); }
+.topbar-search, .topbar-icon, .topbar-user, .topbar-account, .topbar-toggle {
+    background: var(--pearl-glass-strong); border-color: var(--pearl-edge);
+    box-shadow: 0 2px 10px rgba(96, 86, 130, .06);
+}
+
+/* ---------- Tajuk halaman dengan garis emas ---------- */
+.page-title { position: relative; padding-bottom: 12px; }
+.page-title::after {
+    content: ''; position: absolute; left: 0; bottom: 0; width: 56px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-light));
+}
+.crumb span { color: var(--gold-deep); }
+
+/* ---------- Permukaan kaca ---------- */
+.card-mbas, .stat-card, .mod-tile, .perm-item, .pay-method .pm, .bill-check, .register-cta {
+    background: var(--pearl-glass);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-color: var(--pearl-edge);
+    box-shadow: var(--pearl-shadow);
+}
+.stat-card:hover, .mod-tile:hover { box-shadow: 0 2px 4px rgba(96,86,130,.06), 0 18px 40px rgba(96,86,130,.13); }
+.stat-card::before { /* kilauan emas nipis di atas kad */
+    content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 2px; background: var(--gold-line); opacity: .55;
+}
+.stat-card.accent-blue::after { background: var(--mbas-primary); }
+.stat-icon { background: linear-gradient(145deg, #F1F7FD, #E3EEF9); box-shadow: inset 0 0 0 1px rgba(255,255,255,.9); }
+
+.filter-bar { background: rgba(255, 255, 255, .45); border-color: var(--pearl-line); }
+.card-head + .table-responsive .table-mbas thead th { background: rgba(250, 246, 241, .6); border-color: var(--pearl-line); }
+.table-mbas thead th { color: #9C94AF; border-color: var(--pearl-line); }
+.table-mbas tbody td { border-color: var(--pearl-line); }
+.table-mbas tbody tr:hover td { background: rgba(255, 255, 255, .6); }
+.list-row, .table-footer, .nav-tabs-mbas { border-color: var(--pearl-line); }
+.list-row:hover { background: rgba(255, 255, 255, .6); }
+.nav-tabs-mbas a.active { border-bottom-color: var(--gold); }
+
+.form-control, .form-select { background-color: rgba(255, 255, 255, .88); border-color: var(--mbas-border-strong); }
+.form-control:disabled { background-color: rgba(245, 239, 232, .7); }
+.chip, .btn-outline-mbas, .btn-icon { background: rgba(255, 255, 255, .85); }
+.btn-light-mbas { background: rgba(234, 243, 251, .9); }
+.alert-mbas { background: rgba(234, 243, 251, .8); border-color: rgba(255,255,255,.9); }
+.alert-mbas.warn { background: rgba(255, 249, 232, .85); border-color: rgba(243, 221, 168, .8); }
+.alert-mbas.ok { background: rgba(236, 247, 241, .85); }
+.demo-box, .consent { background: rgba(255, 255, 255, .55); border-color: var(--mbas-border-strong); }
+.form-section::after { background: linear-gradient(90deg, var(--gold), rgba(201,164,92,0)); opacity: .5; }
+.perm-group { color: #9C94AF; }
+
+/* Butang utama: biru MBAS dengan kilauan halus */
+.btn-mbas, .btn-primary {
+    background: linear-gradient(180deg, #1A62AD 0%, var(--mbas-primary) 100%);
+    box-shadow: 0 6px 16px rgba(20, 86, 154, .22), inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+/* Lapisan pop yang perlu legap untuk kebolehbacaan */
+.modal-content, .dropdown-menu { background: rgba(255, 255, 255, .96); backdrop-filter: blur(20px); border-color: var(--pearl-edge); }
+.modal-backdrop.show { background: #3F3A55; opacity: .25; }
+
+/* ---------- Portal pemilik: kad bil dengan garis emas ---------- */
+.hero-bill { background: linear-gradient(140deg, #1A62AD 0%, var(--mbas-primary) 40%, var(--mbas-dark) 100%); }
+.hero-bill::after { border-color: rgba(243, 221, 168, .35); }
+.hero-bill .due { background: rgba(243, 221, 168, .16); color: var(--gold-light); }
+
+/* ---------- Dokumen kekal putih (cetakan) ---------- */
+.doc { background: #fff; backdrop-filter: none; }
+.doc-header::before { background: linear-gradient(90deg, var(--mbas-primary) 0 70%, var(--gold) 70% 85%, var(--mbas-red) 85% 100%); }
+
+/* ---------- Login / Daftar / Jemputan ---------- */
+.login-page { background: transparent; }
+.login-panel { background: transparent; }
+.login-card {
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+    border: 1px solid var(--pearl-edge); border-radius: 28px;
+    padding: 40px 40px 32px; box-shadow: 0 24px 60px rgba(96, 86, 130, .14);
+    position: relative; overflow: hidden;
+}
+.login-card::before { content: ''; position: absolute; left: 40px; right: 40px; top: 0; height: 2px; background: var(--gold-line); }
+.login-box { background: transparent; }
+.login-role { background: rgba(245, 239, 232, .7); border-color: var(--pearl-edge); }
+.login-hero {
+    background: rgba(255, 255, 255, .22);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, .7);
+    color: var(--mbas-dark);
+}
+.login-hero::before { border-color: rgba(201, 164, 92, .35); }
+.login-hero::after { border-color: rgba(255, 255, 255, .8); }
+.login-hero .hero-top { color: #8C84A2; }
+.hero-content h2 { color: var(--mbas-dark); }
+.hero-content p { color: #5E6A7B; }
+.hero-features div { background: rgba(255, 255, 255, .62); border-color: rgba(255, 255, 255, .9); color: var(--mbas-text); box-shadow: 0 6px 20px rgba(96, 86, 130, .07); }
+.hero-features i { background: linear-gradient(145deg, #F1F7FD, #E3EEF9); color: var(--mbas-primary); }
+.hero-foot { color: #9C94AF; }
+.app-footer { color: #9C94AF; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 991.98px) {
+    .sidebar { background: rgba(255, 255, 255, .94); }
+    .login-panel { padding: 24px 16px; }
+}
+@media (max-width: 575.98px) {
+    .login-card { padding: 28px 22px 24px; border-radius: 22px; }
+    body { background-attachment: scroll; }
+}
+@media print {
+    body { background: #fff !important; }
+    .card-mbas, .doc { backdrop-filter: none !important; background: #fff !important; }
+}
+
+/* ---------- Logo rasmi: bingkai putih (logo berlatar putih, nisbah & warna asal) ---------- */
+img.mbas-logo { background: #fff; border-radius: 14px; padding: 4px; box-shadow: 0 2px 10px rgba(96, 86, 130, .10), 0 0 0 1px rgba(255,255,255,.9); }
+.brand-logo-wrap img.mbas-logo { height: 46px; border-radius: 12px; padding: 3px; }
+.login-brand img.mbas-logo { height: 96px; border-radius: 20px; padding: 6px; }
+.doc-header img.mbas-logo { height: 76px; box-shadow: none; padding: 0; }
+.p-4 > img.mbas-logo { height: 120px; }

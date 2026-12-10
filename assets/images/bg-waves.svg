@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Latar tema "Pearl Wave" eSewaan MBAS — ilustrasi asli (krim, lavender, putih mutiara & emas) -->
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7EFE6"/>
+      <stop offset=".55" stop-color="#F3ECE6"/>
+      <stop offset="1" stop-color="#E9E5F0"/>
+    </linearGradient>
+    <linearGradient id="lavLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9D7EA"/>
+      <stop offset=".7" stop-color="#ECE8F1"/>
+      <stop offset="1" stop-color="#F7F1EA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF6EF"/>
+      <stop offset="1" stop-color="#F4ECE3"/>
+    </linearGradient>
+    <linearGradient id="lavRight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CFCDE3"/>
+      <stop offset=".45" stop-color="#E7E3EF"/>
+      <stop offset="1" stop-color="#F6F2EE"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C8C6DE"/>
+      <stop offset=".35" stop-color="#F1EEF4"/>
+      <stop offset="1" stop-color="#FBF8F4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#B98A3E" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#C9A45C"/>
+      <stop offset=".55" stop-color="#F6E2B0"/>
+      <stop offset=".8" stop-color="#C9A45C"/>
+      <stop offset="1" stop-color="#B98A3E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A8762C"/>
+      <stop offset=".5" stop-color="#E8C987"/>
+      <stop offset="1" stop-color="#B98A3E" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sparkle" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".35" stop-color="#FFF8E6" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFF8E6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#base)"/>
+
+  <!-- Ombak lavender kiri -->
+  <path d="M0 0 H560 C470 160 420 300 500 450 C590 610 560 780 420 900 H0 Z" fill="url(#lavLeft)" opacity=".75"/>
+  <path d="M0 0 H420 C330 170 300 330 380 480 C450 610 430 770 300 900 H0 Z" fill="#E3E0EE" opacity=".55"/>
+
+  <!-- Berkas garisan putih halus -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity=".85">
+    <path d="M150 0 C80 220 330 380 230 560 C150 700 210 820 260 900"/>
+    <path d="M166 0 C96 220 346 380 246 560 C166 700 226 820 276 900"/>
+    <path d="M182 0 C112 220 362 380 262 560 C182 700 242 820 292 900"/>
+    <path d="M198 0 C128 220 378 380 278 560 C198 700 258 820 308 900"/>
+    <path d="M214 0 C144 220 394 380 294 560 C214 700 274 820 324 900"/>
+    <path d="M230 0 C160 220 410 380 310 560 C230 700 290 820 340 900"/>
+    <path d="M246 0 C176 220 426 380 326 560 C246 700 306 820 356 900"/>
+    <path d="M262 0 C192 220 442 380 342 560 C262 700 322 820 372 900"/>
+    <path d="M278 0 C208 220 458 380 358 560 C278 700 338 820 388 900"/>
+    <path d="M294 0 C224 220 474 380 374 560 C294 700 354 820 404 900"/>
+  </g>
+
+  <!-- Panel krim tengah -->
+  <path d="M600 0 C690 190 650 400 560 590 C500 720 540 830 620 900 H1120 C1020 720 1060 480 1190 320 C1280 210 1270 90 1220 0 Z" fill="url(#cream)" opacity=".9"/>
+
+  <!-- Bayang lembut sebelum ombak kanan -->
+  <path d="M1190 0 C1250 130 1240 270 1150 390 C1040 530 1020 710 1120 900 H1600 V0 Z" fill="#B7B3D0" opacity=".35" filter="url(#soft)" transform="translate(-18 0)"/>
+  <!-- Ombak kanan berlapis -->
+  <path d="M1200 0 C1260 130 1250 270 1160 390 C1050 530 1030 710 1130 900 H1600 V0 Z" fill="url(#lavRight)"/>
+  <path d="M1340 220 C1300 360 1230 450 1240 600 C1250 740 1330 830 1420 900 H1600 V180 C1520 150 1410 170 1340 220 Z" fill="#B9B6D3" opacity=".4" filter="url(#soft)"/>
+  <path d="M1360 230 C1320 370 1250 460 1262 610 C1272 750 1350 835 1440 900 H1600 V190 C1530 160 1425 180 1360 230 Z" fill="url(#pearl)"/>
+
+  <!-- Garisan emas -->
+  <path d="M260 900 C400 760 580 650 760 610 C900 580 990 545 1070 470" fill="none" stroke="#FFFFFF" stroke-width="7" opacity=".55" filter="url(#glow)"/>
+  <path d="M260 900 C400 760 580 650 760 610 C900 580 990 545 1070 470" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M1565 0 C1550 70 1515 130 1470 190" fill="none" stroke="url(#goldV)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="760" cy="610" r="46" fill="url(#sparkle)" opacity=".9"/>
+</svg>
