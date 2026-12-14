@@ -14,7 +14,7 @@ $iconStyle = [
     'danger'  => 'background:#FDECEE;color:#D92732',
     'yellow'  => 'background:#FDF5DC;color:#8A6A00',
     'blue'    => '',
-    'neutral' => 'background:#EEF1F5;color:#6B7A8C',
+    'neutral' => 'background:#EAF3F0;color:#5E7B7C',
 ];
 ?>
 
@@ -33,7 +33,7 @@ $iconStyle = [
                 <a href="#">Sewaan</a>
             </div>
             <?php foreach ($items as [$icon, $tone, $title, $msg, $time, $unread]): ?>
-                <div class="list-row" style="<?= $unread ? 'background:#F8FBFE' : '' ?>">
+                <div class="list-row" style="<?= $unread ? 'background:#F3FBF8' : '' ?>">
                     <span class="stat-icon" style="width:42px;height:42px;font-size:1.05rem;<?= $iconStyle[$tone] ?>"><i class="bi <?= $icon ?>"></i></span>
                     <div class="grow">
                         <div class="title"><?= e($title) ?> <?php if ($unread): ?><span class="badge-status badge-info ms-1">Baharu</span><?php endif; ?></div>
@@ -56,7 +56,7 @@ $iconStyle = [
                         <input class="form-check-input ms-0" type="checkbox" <?= $on ? 'checked' : '' ?>>
                     </div>
                 <?php endforeach; ?>
-                <button class="btn btn-mbas w-100 mt-3">Simpan Tetapan</button>
+                <button type="button" class="btn btn-mbas w-100 mt-3" onclick="mbasToast('Tetapan pemberitahuan telah disimpan.', true)"><i class="bi bi-check-lg"></i> Simpan Tetapan</button>
             </div>
         </div>
     </div>

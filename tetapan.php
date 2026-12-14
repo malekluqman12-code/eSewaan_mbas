@@ -21,16 +21,17 @@ $logoReady = is_file(BASE_PATH . '/' . LOGO_PATH);
     </div>
 
     <div class="col-lg-9">
+        <form class="needs-validation" novalidate data-demo-save="Tetapan sistem telah berjaya disimpan.">
         <div class="card-mbas">
             <div class="card-head"><div><h2>Maklumat Organisasi</h2><div class="sub">Dipaparkan pada resit, laporan dan notis rasmi</div></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
-                    <div class="col-md-8"><label class="form-label">Nama Organisasi</label><input class="form-control" value="<?= ORG_NAME ?>"></div>
-                    <div class="col-md-4"><label class="form-label">Singkatan</label><input class="form-control" value="MBAS"></div>
+                    <div class="col-md-8"><label class="form-label">Nama Organisasi <span class="req">*</span></label><input class="form-control" value="<?= ORG_NAME ?>" required><div class="invalid-feedback">Nama organisasi diperlukan.</div></div>
+                    <div class="col-md-4"><label class="form-label">Singkatan <span class="req">*</span></label><input class="form-control" value="MBAS" required maxlength="10"><div class="invalid-feedback">Singkatan diperlukan.</div></div>
                     <div class="col-12"><label class="form-label">Alamat</label><textarea class="form-control" rows="2" placeholder="Alamat rasmi MBAS"></textarea></div>
                     <div class="col-md-4"><label class="form-label">No. Telefon</label><input class="form-control" placeholder="04-xxx xxxx"></div>
-                    <div class="col-md-4"><label class="form-label">E-mel</label><input type="email" class="form-control" placeholder="contoh@mbas.gov.my"></div>
-                    <div class="col-md-4"><label class="form-label">Laman Web</label><input class="form-control" placeholder="https://"></div>
+                    <div class="col-md-4"><label class="form-label">E-mel</label><input type="email" class="form-control" placeholder="contoh@mbas.gov.my"><div class="invalid-feedback">Format e-mel tidak sah.</div></div>
+                    <div class="col-md-4"><label class="form-label">Laman Web</label><input type="url" class="form-control" placeholder="https://"><div class="invalid-feedback">Format alamat laman web tidak sah (mula dengan https://).</div></div>
                 </div>
             </div>
         </div>
@@ -56,7 +57,7 @@ $logoReady = is_file(BASE_PATH . '/' . LOGO_PATH);
 
                 <label class="form-label">Palet Warna Korporat</label>
                 <div class="row g-3">
-                    <?php foreach (['Primary Blue' => '#14569A', 'Dark Blue' => '#103B68', 'Light Blue' => '#EAF3FB', 'White' => '#FFFFFF', 'Background' => '#F5F7FA', 'Text' => '#263445', 'Red Accent' => '#D92732', 'Yellow Accent' => '#F4C542'] as $n => $hex): ?>
+                    <?php foreach (['Primary Teal' => '#2EAD9B', 'Turquoise' => '#18B8D1', 'Mint Green' => '#DDF7F0', 'Light Mint' => '#EFFBF7', 'Dark Navy' => '#123B65', 'White' => '#FFFFFF', 'Background' => '#F5FAF8', 'Text' => '#263B46', 'Border' => '#D5E8E2', 'Red Accent' => '#D92732', 'Yellow Accent' => '#F4C542'] as $n => $hex): ?>
                         <div class="col-6 col-md-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="swatch" style="background:<?= $hex ?>"></span>
@@ -68,10 +69,11 @@ $logoReady = is_file(BASE_PATH . '/' . LOGO_PATH);
             </div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <button class="btn btn-light-mbas">Batal</button>
-            <button class="btn btn-mbas"><i class="bi bi-check-lg"></i> Simpan Perubahan</button>
+        <div class="form-actions">
+            <button type="reset" class="btn btn-light-mbas">Batal</button>
+            <button type="submit" class="btn btn-mbas"><i class="bi bi-check-lg"></i> Simpan Perubahan</button>
         </div>
+        </form>
     </div>
 </div>
 

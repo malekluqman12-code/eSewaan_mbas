@@ -10,7 +10,7 @@ require __DIR__ . '/includes/owner_data.php';
     <div class="col-lg-4">
         <div class="card-mbas text-center">
             <div class="card-body-mbas py-4">
-                <span class="avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.4rem;border-radius:16px"><?= e($initials) ?></span>
+                <span class="avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.4rem;border-radius:10px"><?= e($initials) ?></span>
                 <h2 class="h5 fw-bold mb-1"><?= e($USER['name']) ?></h2>
                 <div class="small text-muted mb-2"><?= e($USER['unit']) ?></div>
                 <span class="role-tag role-tag-pemilik"><?= e($ROLES['pemilik']) ?></span>
@@ -21,14 +21,14 @@ require __DIR__ . '/includes/owner_data.php';
         </div>
     </div>
     <div class="col-lg-8">
-        <form class="card-mbas">
+        <form class="card-mbas needs-validation" novalidate data-demo-save="Maklumat profil anda telah dikemaskini.">
             <div class="card-head"><div><h2>Maklumat Peribadi</h2><div class="sub">Nama dan No. KP hanya boleh dikemaskini di kaunter MBAS</div></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label">Nama Penuh</label><input class="form-control" value="<?= e($USER['name']) ?>" disabled></div>
                     <div class="col-md-6"><label class="form-label">No. Kad Pengenalan</label><input class="form-control" value="<?= e($USER['ic']) ?>" disabled></div>
-                    <div class="col-md-6"><label class="form-label">No. Telefon</label><input class="form-control" value="012-456 7890"></div>
-                    <div class="col-md-6"><label class="form-label">E-mel</label><input type="email" class="form-control" placeholder="nama@contoh.com"></div>
+                    <div class="col-md-6"><label class="form-label">No. Telefon <span class="req">*</span></label><input class="form-control" value="012-456 7890" required pattern="[0-9 +\-]{9,15}"><div class="invalid-feedback">Sila masukkan No. Telefon yang sah.</div></div>
+                    <div class="col-md-6"><label class="form-label">E-mel <span class="req">*</span></label><input type="email" class="form-control" placeholder="nama@contoh.com" required><div class="invalid-feedback">Sila masukkan alamat e-mel yang sah.</div></div>
                     <div class="col-12"><label class="form-label">Alamat Surat-menyurat</label><textarea class="form-control" rows="2"></textarea></div>
                 </div>
             </div>
@@ -36,10 +36,10 @@ require __DIR__ . '/includes/owner_data.php';
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <div class="col-md-4"><label class="form-label">Kata Laluan Semasa</label><input type="password" class="form-control"></div>
-                    <div class="col-md-4"><label class="form-label">Kata Laluan Baharu</label><input type="password" class="form-control"></div>
+                    <div class="col-md-4"><label class="form-label">Kata Laluan Baharu</label><input type="password" class="form-control" minlength="8" autocomplete="new-password"><div class="form-text">Minimum 8 aksara.</div><div class="invalid-feedback">Kata laluan mestilah sekurang-kurangnya 8 aksara.</div></div>
                     <div class="col-md-4"><label class="form-label">Sahkan Kata Laluan</label><input type="password" class="form-control"></div>
                 </div>
-                <div class="d-flex justify-content-end mt-4"><button type="button" class="btn btn-mbas"><i class="bi bi-check-lg"></i> Simpan Perubahan</button></div>
+                <div class="form-actions"><button type="reset" class="btn btn-light-mbas">Batal</button><button type="submit" class="btn btn-mbas"><i class="bi bi-check-lg"></i> Simpan Perubahan</button></div>
             </div>
         </form>
     </div>

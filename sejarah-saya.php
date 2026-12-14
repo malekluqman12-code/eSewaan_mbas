@@ -40,6 +40,7 @@ require __DIR__ . '/includes/owner_data.php';
             </tbody>
         </table>
     </div>
+    <?= pager(count($OWNER_PAYMENTS), count($OWNER_PAYMENTS)) ?>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

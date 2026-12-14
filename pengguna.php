@@ -213,7 +213,7 @@ function perm_picker($prefix, array $checked)
 
 <?php
 $Y = '<i class="bi bi-check-circle-fill text-success"></i>';
-$N = '<i class="bi bi-dash-circle" style="color:#C5D0DC"></i>';
+$N = '<i class="bi bi-dash-circle" style="color:#B9D6CE"></i>';
 $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
 ?>
 <div class="card-mbas">
@@ -231,7 +231,7 @@ $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
                     <td class="text-center"><?= in_array($k, ['pembayaran', 'sejarah', 'tunggakan']) ? '<span class="small fw-semibold text-mbas">Sendiri sahaja</span>' : $N ?></td></tr>
             <?php endforeach; ?>
             <?php foreach (['Pengurusan Admin', 'Tetapan Sistem'] as $l): ?>
-                <tr style="background:#FBFCFE"><td class="cell-main"><?= $l ?></td><td class="text-center"><?= $Y ?></td><?php foreach ($activeAdmins as $u) echo '<td class="text-center">' . $N . '</td>'; ?><td class="text-center"><?= $N ?></td></tr>
+                <tr style="background:#F7FCFA"><td class="cell-main"><?= $l ?></td><td class="text-center"><?= $Y ?></td><?php foreach ($activeAdmins as $u) echo '<td class="text-center">' . $N . '</td>'; ?><td class="text-center"><?= $N ?></td></tr>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -241,7 +241,7 @@ $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
 <!-- ===== Modal: Jemput Admin ===== -->
 <div class="modal fade" id="modalJemput" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <form method="post" class="modal-content" style="border-radius:16px;border:0">
+        <form method="post" class="modal-content">
             <?= csrf_field() ?><input type="hidden" name="action" value="invite">
             <div class="modal-header" style="border-color:var(--mbas-border)">
                 <div><h5 class="modal-title fw-bold">Jemput Admin Baharu</h5><div class="small text-muted">Admin akan menetapkan kata laluan sendiri melalui pautan jemputan</div></div>
@@ -270,7 +270,7 @@ $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
 <!-- ===== Modal: Kemaskini Kebenaran ===== -->
 <div class="modal fade" id="modalPerms" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <form method="post" class="modal-content" style="border-radius:16px;border:0">
+        <form method="post" class="modal-content">
             <?= csrf_field() ?><input type="hidden" name="action" value="perms"><input type="hidden" name="id" id="permsId">
             <div class="modal-header" style="border-color:var(--mbas-border)">
                 <div><h5 class="modal-title fw-bold">Kebenaran Modul</h5><div class="small text-muted" id="permsName"></div></div>

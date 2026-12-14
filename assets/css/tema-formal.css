@@ -1,0 +1,426 @@
+/* ==========================================================================
+   eSewaan MBAS — Tema "Formal Korporat" (PBT)
+   Lapisan gaya di atas mbas.css. Warna & gaya sahaja: susun atur, menu dan
+   fungsi tidak berubah. Prinsip: warna terkawal, tiada gradient/hiasan
+   berlebihan, tipografi jelas (Inter), sempadan & bayang sederhana.
+   Untuk kembali ke tema sebelum ini, tukar <link> kepada tema-turquoise.css.
+   ========================================================================== */
+
+:root {
+    /* Palet rasmi */
+    --f-teal: #2EAD9B;
+    --f-turquoise: #18B8D1;
+    --f-mint: #DDF7F0;
+    --f-mint-light: #EFFBF7;
+    --f-navy: #123B65;
+    --f-white: #FFFFFF;
+    --f-bg: #F5FAF8;
+    --f-text: #263B46;
+    --f-border: #D5E8E2;
+
+    /* Turunan untuk kebolehbacaan (kontras teks putih ≥ 4.5:1) */
+    --f-teal-strong: #1D8576;      /* butang utama */
+    --f-teal-hover: #176C60;
+    --f-teal-ink: #1A7A6C;         /* teks/pautan teal */
+    --f-line: #E3EFEB;             /* garis baris jadual */
+    --f-head: #F2F8F6;             /* latar kepala jadual */
+    --f-muted: #5B7479;
+    --f-faint: #8BA3A4;
+
+    --f-radius: 10px;
+    --f-radius-sm: 6px;
+    --f-shadow: 0 1px 2px rgba(18, 59, 101, .05);
+    --f-shadow-md: 0 4px 14px rgba(18, 59, 101, .08);
+
+    /* Selaraskan pemboleh ubah asas */
+    --mbas-primary: var(--f-teal);
+    --mbas-ink: var(--f-teal-ink);
+    --mbas-dark: var(--f-navy);
+    --mbas-light: var(--f-mint);
+    --mbas-bg: var(--f-bg);
+    --mbas-text: var(--f-text);
+    --mbas-muted: var(--f-muted);
+    --mbas-faint: var(--f-faint);
+    --mbas-border: var(--f-line);
+    --mbas-border-strong: var(--f-border);
+    --mbas-hover: var(--f-mint-light);
+    --mbas-ring: rgba(46, 173, 155, .22);
+    --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --bs-link-color: var(--f-teal-ink);
+    --bs-link-color-rgb: 26, 122, 108;
+}
+
+/* ---------- Asas & tipografi ---------- */
+html, body { background: var(--f-bg); }
+body {
+    font-family: var(--bs-body-font-family);
+    font-size: .875rem; line-height: 1.55; color: var(--f-text);
+    font-feature-settings: 'cv11', 'ss01';
+}
+h1, h2, h3, h4, h5, h6 { color: var(--f-navy); font-weight: 700; letter-spacing: -.01em; }
+.mono { font-family: 'Roboto Mono', 'SFMono-Regular', Consolas, monospace; letter-spacing: 0; }
+a { color: var(--f-teal-ink); }
+a:hover { color: var(--f-navy); }
+.text-mbas { color: var(--f-teal-ink) !important; }
+
+/* ==========================================================================
+   SIDEBAR
+   ========================================================================== */
+.sidebar { background: var(--f-white); border-right: 1px solid var(--f-border); box-shadow: none; }
+.sidebar::before { height: 4px; background: var(--f-navy); }
+.sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid var(--f-line); margin-bottom: 12px; }
+.brand-name { font-size: 1rem; font-weight: 600; color: var(--f-navy); letter-spacing: 0; }
+.brand-name strong { font-weight: 800; color: var(--f-navy); }
+.brand-org { font-size: .72rem; color: var(--f-muted); }
+.sidebar-role {
+    margin: 0 16px 4px; padding: 8px 12px; border-radius: var(--f-radius-sm);
+    background: var(--f-bg); border: 1px solid var(--f-line); color: var(--f-navy);
+    font-size: .74rem; font-weight: 600;
+}
+.sidebar-role i { color: var(--f-teal-ink); }
+.sidebar-role-meta { background: var(--f-white); color: var(--f-muted); box-shadow: none; border: 1px solid var(--f-line); border-radius: 4px; }
+.sidebar-nav { padding: 2px 12px 16px; }
+.nav-group-label { font-size: .68rem; font-weight: 700; letter-spacing: .08em; color: var(--f-faint); padding: 18px 12px 6px; }
+.nav-link-mbas {
+    border-radius: var(--f-radius-sm); padding: 9px 12px; margin: 1px 0;
+    color: var(--f-text); font-weight: 500; font-size: .86rem;
+}
+.nav-link-mbas i { color: var(--f-muted); font-size: 1rem; }
+.nav-link-mbas:hover { background: var(--f-bg); color: var(--f-navy); }
+.nav-link-mbas:hover i { color: var(--f-navy); }
+.nav-link-mbas.active { background: var(--f-mint); color: var(--f-teal-hover); font-weight: 600; box-shadow: none; }
+.nav-link-mbas.active i { color: var(--f-teal-strong); }
+.nav-link-mbas.active::before { left: -12px; top: 6px; bottom: 6px; width: 4px; border-radius: 0 3px 3px 0; background: var(--f-teal); }
+.nav-pill { border-radius: 4px; font-weight: 700; }
+.nav-link-mbas.active .nav-pill { background: var(--f-white); }
+.sidebar-help { background: var(--f-bg); border: 1px solid var(--f-line); border-radius: var(--f-radius-sm); }
+.sidebar-help i { color: var(--f-teal-ink); }
+.sidebar-footer { border-top: 1px solid var(--f-line); }
+.avatar { background: var(--f-navy); }
+
+/* ==========================================================================
+   TOPBAR (ringkas)
+   ========================================================================== */
+.topbar {
+    height: 64px; background: var(--f-white); border-bottom: 1px solid var(--f-border);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+:root { --topbar-h: 64px; }
+.topbar-search {
+    height: 38px; border-radius: var(--f-radius-sm); background: var(--f-bg);
+    border: 1px solid var(--f-border); box-shadow: none; padding: 0 12px;
+}
+.topbar-search:focus-within { background: var(--f-white); border-color: var(--f-teal); box-shadow: 0 0 0 3px var(--mbas-ring); }
+.topbar-icon, .topbar-toggle {
+    width: 38px; height: 38px; border-radius: var(--f-radius-sm);
+    background: var(--f-white); border: 1px solid var(--f-border); box-shadow: none; font-size: 1rem;
+}
+.topbar-icon .dot { top: 7px; right: 8px; }
+.topbar-icon:hover, .topbar-toggle:hover { background: var(--f-bg); border-color: var(--f-border); color: var(--f-navy); box-shadow: none; }
+.topbar-user { border-radius: var(--f-radius-sm); background: var(--f-white); border: 1px solid var(--f-border); box-shadow: none; padding: 3px 12px 3px 3px; }
+.topbar-user:hover { background: var(--f-bg); border-color: var(--f-border); box-shadow: none; }
+.topbar-user .avatar { border-radius: 4px; width: 32px; height: 32px; }
+.topbar-account { border-radius: var(--f-radius-sm); background: var(--f-bg); border: 1px solid var(--f-border); box-shadow: none; padding: 7px 14px; }
+.topbar-account .mono { color: var(--f-navy); }
+.topbar-date { color: var(--f-muted); }
+.user-name { font-weight: 600; color: var(--f-navy); }
+
+/* ==========================================================================
+   KANDUNGAN & TAJUK HALAMAN
+   ========================================================================== */
+.content { padding: 24px 32px 32px; }
+.page-header {
+    align-items: flex-end; margin: 0 0 24px; padding: 0 0 18px;
+    border-bottom: 1px solid var(--f-border);
+}
+.crumb { font-size: .75rem; color: var(--f-faint); margin-bottom: 6px; }
+.crumb a { color: var(--f-muted); }
+.crumb a:hover { color: var(--f-teal-ink); text-decoration: underline; }
+.crumb span { color: var(--f-navy); font-weight: 600; }
+.page-title { font-size: 1.4rem; font-weight: 700; color: var(--f-navy); letter-spacing: -.01em; padding: 0; }
+.page-title::after { content: none; }
+.page-subtitle { font-size: .86rem; color: var(--f-muted); margin-top: 4px; }
+.page-actions { gap: 8px; }
+
+/* ---------- Kad ---------- */
+.card-mbas {
+    background: var(--f-white); border: 1px solid var(--f-border);
+    border-radius: var(--f-radius); box-shadow: var(--f-shadow);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.card-mbas + .card-mbas { margin-top: 20px; }
+.card-head { padding: 16px 20px; border-bottom: 1px solid var(--f-line); }
+.card-head h2, .card-head h3, .card-head h5, .card-head h6 { font-size: .95rem; font-weight: 700; color: var(--f-navy); }
+.card-head .sub { font-size: .78rem; color: var(--f-muted); margin-top: 2px; }
+.card-head + .card-body-mbas { padding-top: 18px; }
+.card-body-mbas { padding: 18px 20px 20px; }
+.card-mbas > .card-body-mbas:first-child { padding-top: 20px; }
+.card-head + .table-responsive .table-mbas thead th { border-top: 0; }
+.card-head + .filter-bar { border-top: 0; }
+
+/* ---------- Kad statistik (minimalis) ---------- */
+.stat-grid { gap: 16px; margin-bottom: 24px; }
+.stat-card {
+    flex-direction: row; align-items: flex-start; gap: 14px;
+    padding: 18px 18px 16px; border-radius: var(--f-radius);
+    background: var(--f-white); border: 1px solid var(--f-border); border-top: 3px solid var(--f-teal);
+    box-shadow: var(--f-shadow); backdrop-filter: none;
+}
+.stat-card:hover { transform: none; box-shadow: var(--f-shadow); }
+.stat-card::before, .stat-card::after { content: none; }
+.stat-card.accent-yellow { border-top-color: var(--mbas-yellow); }
+.stat-card.accent-red { border-top-color: var(--mbas-red); }
+.stat-card.accent-green { border-top-color: var(--mbas-success); }
+.stat-icon { width: 40px; height: 40px; border-radius: 8px; font-size: 1.1rem; background: var(--f-mint-light); color: var(--f-teal-strong); box-shadow: none; border: 1px solid var(--f-mint); }
+.stat-card.accent-yellow .stat-icon { background: #FFF8E6; border-color: #F6E7B4; }
+.stat-card.accent-red .stat-icon { background: #FDF2F3; border-color: #F6D3D6; }
+.stat-body { min-width: 0; }
+.stat-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--f-muted); }
+.stat-value { font-size: 1.5rem; font-weight: 700; color: var(--f-navy); letter-spacing: -.01em; margin-top: 4px; }
+.stat-note { font-size: .75rem; margin-top: 4px; }
+
+/* ---------- Modul tiles / item kebenaran ---------- */
+.mod-tile, .perm-item, .pay-method .pm, .bill-check, .register-cta {
+    background: var(--f-white); border: 1px solid var(--f-border); border-radius: var(--f-radius-sm);
+    box-shadow: none; backdrop-filter: none;
+}
+.mod-tile:hover { transform: none; border-color: var(--f-teal); box-shadow: var(--f-shadow-md); }
+.perm-item:hover, .pay-method:hover .pm, .register-cta:hover { border-color: var(--f-teal); background: var(--f-mint-light); }
+.perm-item:has(input:checked), .pay-method input:checked + .pm, .bill-check:has(input:checked) { border-color: var(--f-teal); background: var(--f-mint-light); box-shadow: 0 0 0 2px var(--mbas-ring); }
+
+/* ==========================================================================
+   JADUAL
+   ========================================================================== */
+.filter-bar { background: var(--f-white); border-color: var(--f-line); padding: 14px 20px; gap: 8px; }
+.search-box .form-control { border-radius: var(--f-radius-sm); }
+.filter-bar .form-select, .filter-bar .btn { border-radius: var(--f-radius-sm); }
+.table-mbas { font-size: .85rem; }
+.table-mbas thead th, .card-head + .table-responsive .table-mbas thead th {
+    background: var(--f-head); color: #3E5A62; font-size: .71rem; font-weight: 700;
+    letter-spacing: .05em; padding: 11px 16px; border-bottom: 1px solid var(--f-border); border-top: 1px solid var(--f-line);
+}
+.table-mbas thead th:first-child, .table-mbas tbody td:first-child { padding-left: 20px; }
+.table-mbas thead th:last-child, .table-mbas tbody td:last-child { padding-right: 20px; }
+.table-mbas tbody td { padding: 12px 16px; border-color: var(--f-line); }
+.table-mbas tbody tr:nth-child(even) td { background: #FBFDFC; }
+.table-mbas tbody tr:hover td { background: var(--f-mint-light); }
+.table-mbas .cell-main { font-weight: 600; color: var(--f-navy); }
+.table-mbas .mono, .table-mbas a.mono { color: var(--f-teal-ink); font-weight: 600; font-size: .8rem; }
+.table-footer { padding: 12px 20px; border-top: 1px solid var(--f-line); background: var(--f-white); color: var(--f-muted); }
+.tr-hidden { display: none; }
+.table-empty td { text-align: center; color: var(--f-muted); padding: 28px 16px !important; background: var(--f-white) !important; }
+
+/* Pagination */
+.pagination .page-link { border-radius: var(--f-radius-sm) !important; border-color: var(--f-border); color: var(--f-text); min-width: 32px; }
+.pagination .page-link:hover { background: var(--f-bg); color: var(--f-navy); }
+.pagination .active .page-link { background: var(--f-teal-strong); border-color: var(--f-teal-strong); color: #fff; }
+.pagination .disabled .page-link { color: var(--f-faint); background: var(--f-white); }
+
+/* Lencana status (sederhana) */
+.badge-status { border-radius: 4px; padding: 3px 8px; font-size: .72rem; font-weight: 600; gap: 5px; border: 1px solid transparent; }
+.badge-status::before { width: 5px; height: 5px; }
+.badge-success { background: #EAF6EF; color: #17734A; border-color: #CFE9DB; }
+.badge-info { background: #EDF2F8; color: var(--f-navy); border-color: #D6E0EC; }
+.badge-warning { background: #FFF8E6; color: #7C5E00; border-color: #F3E2B0; }
+.badge-danger { background: #FDF2F3; color: #B4202A; border-color: #F6D3D6; }
+.badge-neutral { background: #F0F4F3; color: var(--f-muted); border-color: #E1E9E7; }
+.role-tag { border-radius: 4px; }
+.role-tag-superadmin, .perm-chip.all { background: var(--f-navy); border-color: var(--f-navy); }
+.role-tag-admin { background: var(--f-mint); color: var(--f-teal-hover); }
+.perm-chip { border-radius: 4px; background: var(--f-bg); border-color: var(--f-line); }
+.mini-avatar { background: var(--f-mint); color: var(--f-teal-hover); border-radius: 6px; }
+.chip { border-radius: 4px; }
+.chip.active { background: var(--f-teal-strong); border-color: var(--f-teal-strong); color: #fff; }
+button.chip:hover { border-color: var(--f-teal); color: var(--f-navy); }
+
+/* Senarai */
+.list-row { padding: 13px 20px; border-color: var(--f-line); }
+.list-row:hover { background: var(--f-mint-light); }
+
+/* Tab */
+.nav-tabs-mbas { padding: 0 20px; border-color: var(--f-border); }
+.nav-tabs-mbas a { padding: 12px 12px; font-size: .84rem; color: var(--f-muted); }
+.nav-tabs-mbas a:hover { color: var(--f-navy); }
+.nav-tabs-mbas a.active { color: var(--f-navy); font-weight: 700; border-bottom-color: var(--f-teal); border-bottom-width: 3px; }
+
+/* ==========================================================================
+   BUTANG (saiz & warna konsisten)
+   ========================================================================== */
+.btn { border-radius: var(--f-radius-sm); font-weight: 600; font-size: .84rem; padding: 8px 16px; min-height: 38px; gap: 7px; box-shadow: none; text-shadow: none; }
+.btn-sm { padding: 5px 11px; min-height: 32px; font-size: .78rem; border-radius: var(--f-radius-sm); }
+.btn-mbas, .btn-primary {
+    background: var(--f-teal-strong); border: 1px solid var(--f-teal-strong); color: #fff;
+    box-shadow: none; text-shadow: none;
+}
+.btn-mbas:hover, .btn-primary:hover, .btn-mbas:focus, .btn-primary:focus { background: var(--f-teal-hover); border-color: var(--f-teal-hover); color: #fff; box-shadow: none; }
+.btn-mbas:active, .btn-primary:active { background: var(--f-navy) !important; border-color: var(--f-navy) !important; color: #fff !important; }
+.btn-mbas:disabled, .btn-primary:disabled, .btn-mbas.disabled, .btn-primary.disabled { background: #E5EEEB; border-color: #E5EEEB; color: var(--f-faint); opacity: 1; }
+.btn-outline-mbas, .btn-outline-primary { background: var(--f-white); border: 1px solid var(--f-border); color: var(--f-navy); box-shadow: none; }
+.btn-outline-mbas:hover, .btn-outline-primary:hover { background: var(--f-bg); border-color: #B9D6CE; color: var(--f-navy); }
+.btn-light-mbas { background: var(--f-white); border: 1px solid var(--f-border); color: var(--f-text); }
+.btn-light-mbas:hover { background: var(--f-bg); border-color: #B9D6CE; color: var(--f-navy); }
+.btn-danger { background: #C62530; border-color: #C62530; }
+.btn-danger:hover { background: #A61E28; border-color: #A61E28; }
+.btn:focus-visible { box-shadow: 0 0 0 3px var(--mbas-ring); }
+.btn-icon { width: 32px; height: 32px; border-radius: var(--f-radius-sm); border: 1px solid var(--f-border); background: var(--f-white); color: var(--f-muted); }
+.btn-icon:hover { background: var(--f-mint-light); border-color: var(--f-teal); color: var(--f-teal-strong); }
+.btn-icon.danger:hover { background: #FDF2F3; border-color: #F0B9BE; color: var(--mbas-red); }
+
+/* ==========================================================================
+   BORANG
+   ========================================================================== */
+.form-label { font-size: .8rem; font-weight: 600; color: var(--f-navy); margin-bottom: 6px; }
+.form-control, .form-select {
+    border-radius: var(--f-radius-sm); border: 1px solid var(--f-border); background-color: var(--f-white);
+    padding: 8px 12px; min-height: 38px; font-size: .86rem; color: var(--f-text);
+}
+textarea.form-control { min-height: auto; }
+.form-control:hover, .form-select:hover { border-color: #B9D6CE; }
+.form-control:focus, .form-select:focus { border-color: var(--f-teal); box-shadow: 0 0 0 3px var(--mbas-ring); }
+.form-control:disabled, .form-select:disabled, .form-control[readonly] { background-color: #F0F4F3; color: var(--f-muted); }
+.form-control-sm { min-height: 32px; padding: 5px 10px; }
+.form-check-input:checked { background-color: var(--f-teal-strong); border-color: var(--f-teal-strong); }
+.form-check-input:focus { border-color: var(--f-teal); box-shadow: 0 0 0 3px var(--mbas-ring); }
+.input-group-text { background: var(--f-bg); border-color: var(--f-border); color: var(--f-muted); border-radius: var(--f-radius-sm); }
+.req, .form-label .req { color: var(--mbas-red); margin-left: 2px; }
+/* Validasi */
+.was-validated .form-control:invalid, .form-control.is-invalid,
+.was-validated .form-select:invalid, .form-select.is-invalid { border-color: var(--mbas-red); background-image: none; padding-right: 12px; }
+.was-validated .form-control:invalid:focus, .form-control.is-invalid:focus { box-shadow: 0 0 0 3px rgba(217, 39, 50, .14); }
+.was-validated .form-control:valid, .was-validated .form-select:valid { border-color: var(--f-border); background-image: none; padding-right: 12px; }
+.invalid-feedback, .field-error { font-size: .75rem; color: #B4202A; }
+.form-section { color: var(--f-navy); }
+.form-section::after { background: var(--f-line); opacity: 1; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; margin-top: 20px; border-top: 1px solid var(--f-line); }
+.dropzone { border: 1.5px dashed #A9CFC5; border-radius: var(--f-radius-sm); background: var(--f-bg); }
+.dropzone:hover { border-color: var(--f-teal); background: var(--f-mint-light); }
+.demo-box, .consent { background: var(--f-bg); border-color: var(--f-border); border-radius: var(--f-radius-sm); }
+
+/* ---------- Amaran & mesej ---------- */
+.alert-mbas { border-radius: var(--f-radius-sm); border: 1px solid var(--f-mint); border-left: 4px solid var(--f-teal); background: var(--f-mint-light); color: var(--f-navy); }
+.alert-mbas i { color: var(--f-teal-strong); }
+.alert-mbas.warn { background: #FFFBEF; border-color: #F3E2B0; border-left-color: var(--mbas-yellow); color: #5E4700; }
+.alert-mbas.warn i { color: #A07A06; }
+.alert-mbas.ok { background: #F0F8F3; border-color: #CFE9DB; border-left-color: var(--mbas-success); color: #145C3B; }
+.alert-mbas.ok i { color: var(--mbas-success); }
+.alert-mbas.err, .alert-mbas.danger { background: #FDF4F5; border-color: #F6D3D6; border-left-color: var(--mbas-red); color: #8E1A22; }
+.alert-mbas.err i, .alert-mbas.danger i { color: var(--mbas-red); }
+.login-error { border-radius: var(--f-radius-sm); border-left: 4px solid var(--mbas-red); }
+
+/* Toast mesej berjaya/gagal */
+.mbas-toast-wrap { position: fixed; top: 76px; right: 24px; z-index: 1090; display: flex; flex-direction: column; gap: 10px; max-width: 380px; }
+.mbas-toast {
+    display: flex; gap: 10px; align-items: flex-start; background: var(--f-white);
+    border: 1px solid var(--f-border); border-left: 4px solid var(--mbas-success);
+    border-radius: var(--f-radius-sm); box-shadow: 0 10px 30px rgba(18, 59, 101, .14);
+    padding: 12px 14px; font-size: .84rem; color: var(--f-text);
+    animation: mbasToastIn .2s ease-out;
+}
+.mbas-toast i { font-size: 1.05rem; color: var(--mbas-success); line-height: 1.3; }
+.mbas-toast.err { border-left-color: var(--mbas-red); }
+.mbas-toast.err i { color: var(--mbas-red); }
+.mbas-toast strong { display: block; color: var(--f-navy); }
+.mbas-toast .x { margin-left: auto; border: 0; background: none; color: var(--f-faint); padding: 0 0 0 8px; }
+@keyframes mbasToastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Modal & dropdown ---------- */
+.modal-content { border-radius: var(--f-radius) !important; border: 1px solid var(--f-border) !important; box-shadow: 0 20px 50px rgba(18, 59, 101, .18); background: var(--f-white); backdrop-filter: none; }
+.modal-header { padding: 16px 22px; border-bottom: 1px solid var(--f-line) !important; }
+.modal-title { font-size: 1rem; font-weight: 700; color: var(--f-navy); }
+.modal-body { padding: 20px 22px; }
+.modal-body.p-4 { padding: 20px 22px !important; }
+.modal-footer { padding: 12px 22px; border-top: 1px solid var(--f-line) !important; background: var(--f-bg); border-radius: 0 0 var(--f-radius) var(--f-radius); gap: 8px; }
+.modal-footer > * { margin: 0; }
+.modal-backdrop.show { background: var(--f-navy); opacity: .4; }
+.dropdown-menu { border-radius: var(--f-radius-sm); border: 1px solid var(--f-border); box-shadow: var(--f-shadow-md); padding: 4px; background: var(--f-white); backdrop-filter: none; }
+.dropdown-item { border-radius: 4px; padding: 8px 12px; }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--f-bg); color: var(--f-navy); }
+
+/* ---------- Carta ---------- */
+.bar-col .bar { border-radius: 3px 3px 0 0; max-width: 26px; }
+.bar-col .bar:not(.target) { background: var(--f-teal); }
+.bar-col .bar.target { background: var(--f-mint); }
+.bar-col:hover .bar:not(.target) { background: var(--f-navy); }
+.bar-chart { border-bottom: 1px solid var(--f-border); }
+.bar-col .lbl { color: var(--f-muted); }
+.legend .l-primary::before { background: var(--f-teal); border-radius: 2px; }
+.legend .l-light::before { background: var(--f-mint); border: 1px solid #BFE2D8; border-radius: 2px; }
+.progress { background: var(--f-mint); border-radius: 3px; height: 8px; }
+.progress-bar { background: var(--f-teal); border-radius: 3px; }
+
+/* ---------- Portal pemilik ---------- */
+.hero-bill { background: var(--f-navy); border-radius: var(--f-radius); box-shadow: var(--f-shadow); border-left: 5px solid var(--f-teal); }
+.hero-bill::before, .hero-bill::after { content: none; }
+.hero-bill .due { background: rgba(255, 255, 255, .12); color: #fff; border-radius: 4px; }
+.hero-bill .btn-light, .hero-bill .btn-outline-light { border-radius: var(--f-radius-sm); }
+
+/* ---------- Dokumen / resit ---------- */
+.doc { background: #fff; border: 1px solid var(--f-border); border-radius: var(--f-radius); box-shadow: var(--f-shadow); }
+.doc-header::before { background: linear-gradient(90deg, var(--f-navy) 0 70%, var(--f-teal) 70% 100%); }
+.doc-footer { background: var(--f-bg); }
+
+/* ---------- Kaki halaman ---------- */
+.app-footer { border-top: 1px solid var(--f-border); background: var(--f-white); color: var(--f-muted); padding: 14px 32px; font-size: .75rem; }
+
+/* ==========================================================================
+   LOG MASUK / DAFTAR / JEMPUTAN
+   ========================================================================== */
+.login-page, .login-panel, .login-box { background: transparent; }
+.login-card {
+    background: var(--f-white); border: 1px solid var(--f-border); border-top: 4px solid var(--f-navy);
+    border-radius: var(--f-radius); box-shadow: 0 10px 30px rgba(18, 59, 101, .08);
+    padding: 36px 36px 28px; position: relative; backdrop-filter: none;
+}
+.login-card::before { content: none; }
+.login-box .input-icon .form-control { height: 44px; }
+.login-box .btn-login { height: 44px; border-radius: var(--f-radius-sm); font-size: .9rem; }
+.login-role { background: var(--f-bg); border: 1px solid var(--f-border); border-radius: var(--f-radius-sm); padding: 4px; }
+.login-role label { border-radius: 4px; font-size: .82rem; }
+.login-role input:checked + label { background: var(--f-white); color: var(--f-navy); box-shadow: 0 0 0 1px var(--f-border); }
+.login-hero {
+    background: #fff url(../images/bg-wave.svg) right bottom / cover no-repeat;
+    border: 1px solid var(--f-border); border-radius: var(--f-radius); box-shadow: none; color: var(--f-navy);
+    backdrop-filter: none;
+}
+.login-hero::before, .login-hero::after { content: none; }
+.login-hero .hero-top { color: var(--f-muted); letter-spacing: .06em; }
+.hero-content h2 { color: var(--f-navy); font-weight: 700; letter-spacing: -.015em; }
+.hero-content p { color: var(--f-muted); max-width: 440px; }
+.hero-features div { background: var(--f-white); border: 1px solid var(--f-border); border-radius: var(--f-radius-sm); box-shadow: none; color: var(--f-text); }
+.hero-features i { background: var(--f-mint-light); border: 1px solid var(--f-mint); color: var(--f-teal-strong); border-radius: 6px; }
+.hero-foot { color: var(--f-muted); }
+
+/* ---------- Logo rasmi (nisbah & warna asal dikekalkan) ---------- */
+img.mbas-logo { background: #fff; border-radius: 8px; padding: 3px; box-shadow: 0 0 0 1px var(--f-line); }
+.brand-logo-wrap img.mbas-logo { height: 44px; }
+.login-brand img.mbas-logo { height: 88px; border-radius: 12px; padding: 6px; }
+.doc-header img.mbas-logo { height: 76px; box-shadow: none; padding: 0; }
+.p-4 > img.mbas-logo { height: 120px; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 991.98px) {
+    .sidebar { box-shadow: 8px 0 30px rgba(18, 59, 101, .15); }
+    .content { padding: 18px 18px 28px; }
+    .topbar { padding: 0 18px; }
+    .app-footer { padding: 14px 18px; }
+    .login-panel { padding: 24px 16px; }
+}
+@media (max-width: 575.98px) {
+    .page-title { font-size: 1.2rem; }
+    .page-actions { width: 100%; }
+    .page-actions .btn { flex: 1 1 auto; }
+    .login-card { padding: 26px 20px 22px; }
+    .stat-value { font-size: 1.3rem; }
+    .mbas-toast-wrap { left: 12px; right: 12px; top: 70px; max-width: none; }
+}
+@media print {
+    body, html { background: #fff !important; }
+    .card-mbas, .doc { box-shadow: none !important; }
+}
+
+/* ---------- Navigasi tetapan ---------- */
+.settings-nav { padding: 8px; }
+.settings-nav a { border-radius: var(--f-radius-sm); font-weight: 500; font-size: .85rem; padding: 9px 12px; position: relative; }
+.settings-nav a:hover { background: var(--f-bg); color: var(--f-navy); }
+.settings-nav a.active { background: var(--f-mint); color: var(--f-teal-hover); font-weight: 600; }
+.settings-nav a.active i { color: var(--f-teal-strong); }

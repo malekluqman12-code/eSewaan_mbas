@@ -52,7 +52,7 @@ $rows = [
 <!-- Modal semakan bukti -->
 <div class="modal fade" id="modalSemak" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content" style="border-radius:16px;border:0">
+        <div class="modal-content">
             <div class="modal-header" style="border-color:var(--mbas-border)">
                 <h5 class="modal-title fw-bold">Semakan Bukti Bayaran — BK-0098</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

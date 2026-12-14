@@ -55,24 +55,24 @@ $rows = [
 <!-- Modal tambah premis -->
 <div class="modal fade" id="modalPremis" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <form class="modal-content" style="border-radius:16px;border:0">
-            <div class="modal-header" style="border-color:var(--mbas-border)">
-                <h5 class="modal-title fw-bold">Tambah Premis Baharu</h5>
+        <form class="modal-content needs-validation" novalidate data-demo-save="Premis baharu telah berjaya didaftarkan." data-reset>
+            <div class="modal-header">
+                <h5 class="modal-title">Tambah Premis Baharu</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body p-4">
+            <div class="modal-body">
                 <div class="row g-3">
-                    <div class="col-md-6"><label class="form-label">No. Lot</label><input class="form-control" placeholder="cth: Lot G-14"></div>
-                    <div class="col-md-6"><label class="form-label">Kategori</label><select class="form-select"><option>Kedai</option><option>Gerai</option><option>Restoran</option><option>Kiosk</option></select></div>
-                    <div class="col-md-6"><label class="form-label">Lokasi</label><select class="form-select"><option>Pekan Rabu</option><option>Medan Selera Stadium</option><option>Pasar Besar Alor Setar</option></select></div>
+                    <div class="col-md-6"><label class="form-label">No. Lot <span class="req">*</span></label><input class="form-control" placeholder="cth: Lot G-14" required maxlength="40"><div class="invalid-feedback">Sila masukkan No. Lot.</div></div>
+                    <div class="col-md-6"><label class="form-label">Kategori <span class="req">*</span></label><select class="form-select" required><option value="">— Pilih kategori —</option><option>Kedai</option><option>Gerai</option><option>Restoran</option><option>Kiosk</option></select><div class="invalid-feedback">Sila pilih kategori.</div></div>
+                    <div class="col-md-6"><label class="form-label">Lokasi <span class="req">*</span></label><select class="form-select" required><option value="">— Pilih lokasi —</option><option>Pekan Rabu</option><option>Medan Selera Stadium</option><option>Pasar Besar Alor Setar</option></select><div class="invalid-feedback">Sila pilih lokasi.</div></div>
                     <div class="col-md-6"><label class="form-label">Keluasan</label><input class="form-control" placeholder="cth: 12 x 15 kaki"></div>
-                    <div class="col-md-6"><label class="form-label">Kadar Sewa Bulanan (RM)</label><input type="number" class="form-control" placeholder="0.00"></div>
+                    <div class="col-md-6"><label class="form-label">Kadar Sewa Bulanan (RM) <span class="req">*</span></label><input type="number" class="form-control" placeholder="0.00" min="1" step="0.01" required><div class="invalid-feedback">Sila masukkan kadar sewa yang sah.</div></div>
                     <div class="col-md-6"><label class="form-label">Status</label><select class="form-select"><option>Kosong</option><option>Aktif</option><option>Tidak Aktif</option></select></div>
                     <div class="col-12"><label class="form-label">Catatan</label><textarea class="form-control" rows="3"></textarea></div>
                 </div>
             </div>
-            <div class="modal-footer" style="border-color:var(--mbas-border)">
-                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal">Batal</button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal" data-cancel>Batal</button>
                 <button type="submit" class="btn btn-mbas"><i class="bi bi-check-lg"></i> Simpan</button>
             </div>
         </form>
