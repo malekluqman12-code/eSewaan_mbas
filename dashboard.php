@@ -63,12 +63,12 @@ $terkini = [
         <div class="card-mbas h-100">
             <div class="card-head"><div><h2>Status Premis</h2><div class="sub">Mengikut kategori penghunian</div></div></div>
             <div class="card-body-mbas">
-                <div class="donut" style="background:conic-gradient(#2EAD9B 0 88.6%, #DDF7F0 88.6% 97%, #F4C542 97% 100%)">
+                <div class="donut" style="background:conic-gradient(#174A7E 0 88.6%, #C9DCEF 88.6% 97%, #F4C542 97% 100%)">
                     <div class="donut-inner"><div><strong>88.6%</strong><small>Disewa</small></div></div>
                 </div>
                 <ul class="list-unstyled mt-4 mb-0 small">
-                    <li class="d-flex justify-content-between py-2 border-bottom"><span><span class="swatch me-2" style="background:#2EAD9B;width:12px;height:12px"></span>Disewa</span><strong>1,106</strong></li>
-                    <li class="d-flex justify-content-between py-2 border-bottom"><span><span class="swatch me-2" style="background:#DDF7F0;border:1px solid #BFE2D8;width:12px;height:12px"></span>Kosong</span><strong>104</strong></li>
+                    <li class="d-flex justify-content-between py-2 border-bottom"><span><span class="swatch me-2" style="background:#174A7E;width:12px;height:12px"></span>Disewa</span><strong>1,106</strong></li>
+                    <li class="d-flex justify-content-between py-2 border-bottom"><span><span class="swatch me-2" style="background:#C9DCEF;width:12px;height:12px"></span>Kosong</span><strong>104</strong></li>
                     <li class="d-flex justify-content-between py-2"><span><span class="swatch me-2" style="background:#F4C542;width:12px;height:12px"></span>Dalam Penyelenggaraan</span><strong>38</strong></li>
                 </ul>
             </div>

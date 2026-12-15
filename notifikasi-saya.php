@@ -16,7 +16,7 @@ $items = [
 
 <div class="card-mbas" style="max-width:860px">
     <?php foreach ($items as [$icon, $style, $title, $msg, $time, $unread]): ?>
-        <div class="list-row" style="<?= $unread ? 'background:#F3FBF8' : '' ?>">
+        <div class="list-row" style="<?= $unread ? 'background:#F3F8FE' : '' ?>">
             <span class="stat-icon" style="width:42px;height:42px;font-size:1.05rem;<?= $style ?>"><i class="bi <?= $icon ?>"></i></span>
             <div class="grow">
                 <div class="title"><?= e($title) ?> <?php if ($unread): ?><span class="badge-status badge-info ms-1">Baharu</span><?php endif; ?></div>

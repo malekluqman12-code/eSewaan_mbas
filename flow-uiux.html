@@ -11,35 +11,35 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
 :root{
-  --p:#2EAD9B; --d:#123B65; --l:#DDF7F0; --w:#fff; --bg:#F5FAF8; --t:#263445;
-  --r:#D92732; --y:#F4C542; --m:#5E7B7C; --b:#D5E8E2; --g:#1E8E5A;
+  --p:#174A7E; --d:#102D4F; --l:#EAF3FC; --w:#fff; --bg:#F5F8FC; --t:#263445;
+  --r:#D92732; --y:#F4C542; --m:#5A6B7E; --b:#D8E3EF; --g:#1E8E5A;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,'Segoe UI',sans-serif;color:var(--t);background:var(--bg)}
 button{font-family:inherit}
 
 /* ---------- App chrome ---------- */
-.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:30;display:flex;align-items:center;gap:16px;padding:0 20px;background:#fff;border-bottom:1px solid var(--b);box-shadow:0 1px 2px rgba(18, 59, 101,.05)}
+.topbar{position:fixed;inset:0 0 auto 0;height:64px;z-index:30;display:flex;align-items:center;gap:16px;padding:0 20px;background:#fff;border-bottom:1px solid var(--b);box-shadow:0 1px 2px rgba(16, 45, 79,.05)}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{height:40px;width:auto;display:block}
-.logo-ph{width:40px;height:40px;border:1.5px dashed #A9D3C8;border-radius:9px;background:var(--l);color:#7F96B0;display:grid;place-items:center;font-size:.5rem;font-weight:700;text-align:center;line-height:1.05;text-transform:uppercase}
+.logo-ph{width:40px;height:40px;border:1.5px dashed #A9C2DC;border-radius:9px;background:var(--l);color:#7F96B0;display:grid;place-items:center;font-size:.5rem;font-weight:700;text-align:center;line-height:1.05;text-transform:uppercase}
 .brand h1{margin:0;font-size:1rem;font-weight:800;color:var(--d);white-space:nowrap}
 .brand small{display:block;font-size:.72rem;color:var(--m);font-weight:600}
 .stripe{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
 .stripe i{width:12px;height:3px;border-radius:2px;display:block}
 .filters{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid var(--b);background:#fff;font-size:.78rem;font-weight:700;color:var(--t);cursor:pointer;white-space:nowrap;transition:all .15s}
-.chip:hover{border-color:#BFE9DE;background:var(--l);color:var(--p)}
+.chip:hover{border-color:#C9DCEF;background:var(--l);color:var(--p)}
 .chip.on{background:var(--p);border-color:var(--p);color:#fff}
 .chip .dot{width:8px;height:8px;border-radius:50%}
 .back{font-size:.8rem;font-weight:700;color:var(--p);text-decoration:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;background:var(--l);white-space:nowrap}
 
-.zoombar{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(18, 59, 101,.08)}
+.zoombar{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--b);border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(16, 45, 79,.08)}
 .zoombar button{width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--t);font-size:1rem;cursor:pointer}
 .zoombar button:hover{background:var(--l);color:var(--p)}
 .zoombar span{min-width:52px;text-align:center;font-size:.78rem;font-weight:700;color:var(--m)}
 
-.legend{position:fixed;left:20px;bottom:20px;z-index:30;background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px 14px;box-shadow:0 4px 16px rgba(18, 59, 101,.08);font-size:.74rem;display:grid;gap:7px;min-width:200px}
+.legend{position:fixed;left:20px;bottom:20px;z-index:30;background:#fff;border:1px solid var(--b);border-radius:12px;padding:12px 14px;box-shadow:0 4px 16px rgba(16, 45, 79,.08);font-size:.74rem;display:grid;gap:7px;min-width:200px}
 .legend-toggle{border:0;background:none;padding:0;display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--m);cursor:pointer}
 .legend-toggle .chev{margin-left:auto;transition:transform .2s}
 .legend.collapsed{min-width:0;padding:9px 14px}
@@ -54,7 +54,7 @@ button{font-family:inherit}
 
 /* ---------- Canvas ---------- */
 .viewport{position:fixed;inset:64px 0 0 0;overflow:hidden;cursor:grab;
-  background-color:#F5FAF8;background-image:radial-gradient(rgba(46,173,155,.16) 1px,transparent 1px),url(assets/images/bg-wave-soft.svg);background-size:22px 22px,cover;background-position:0 0,right bottom}
+  background-color:#F5F8FC;background-image:radial-gradient(rgba(37,99,166,.16) 1px,transparent 1px),url(assets/images/bg-wave-soft.svg);background-size:22px 22px,cover;background-position:0 0,right bottom}
 .topbar{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(16px)}
 .legend,.zoombar,.hint{background:rgba(255,255,255,.86)!important;backdrop-filter:blur(12px)}
 .viewport.drag{cursor:grabbing}
@@ -78,12 +78,12 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .elabel{position:absolute;transform:translate(-50%,-50%);font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;background:#fff;border:1px solid;white-space:nowrap;transition:opacity .2s;pointer-events:none}
 
 /* ---------- Screen card ---------- */
-.node{position:absolute;width:200px;height:150px;background:#fff;border:1.5px solid var(--b);border-radius:12px;box-shadow:0 4px 14px rgba(18, 59, 101,.08);cursor:pointer;transition:box-shadow .15s,border-color .15s,opacity .2s,transform .15s;overflow:hidden}
-.node:hover{border-color:var(--p);box-shadow:0 10px 30px rgba(18, 59, 101,.18);transform:translateY(-2px)}
-.node.sel{border-color:var(--p);box-shadow:0 0 0 4px rgba(46, 173, 155,.18),0 10px 30px rgba(18, 59, 101,.18)}
-.node.future{border-style:dashed;border-color:#B5C1CF;box-shadow:none;background:#F7FCFA}
+.node{position:absolute;width:200px;height:150px;background:#fff;border:1.5px solid var(--b);border-radius:12px;box-shadow:0 4px 14px rgba(16, 45, 79,.08);cursor:pointer;transition:box-shadow .15s,border-color .15s,opacity .2s,transform .15s;overflow:hidden}
+.node:hover{border-color:var(--p);box-shadow:0 10px 30px rgba(16, 45, 79,.18);transform:translateY(-2px)}
+.node.sel{border-color:var(--p);box-shadow:0 0 0 4px rgba(37, 99, 166,.18),0 10px 30px rgba(16, 45, 79,.18)}
+.node.future{border-style:dashed;border-color:#B5C1CF;box-shadow:none;background:#FAFCFE}
 .node .cap{position:absolute;left:0;right:0;bottom:0;height:40px;padding:5px 10px;border-top:1px solid var(--b);background:#fff}
-.node.future .cap{background:#F7FCFA}
+.node.future .cap{background:#FAFCFE}
 .node .cap strong{display:block;font-size:.74rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node .cap small{display:block;font-size:.62rem;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .node .tag{position:absolute;top:6px;right:6px;font-size:.52rem;font-weight:800;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em;z-index:2}
@@ -92,23 +92,23 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 
 /* Decision */
 .dec{position:absolute;width:110px;height:110px;cursor:pointer;transition:opacity .2s}
-.dec::before{content:'';position:absolute;inset:16px;background:var(--l);border:2px solid var(--p);transform:rotate(45deg);border-radius:10px;box-shadow:0 4px 14px rgba(18, 59, 101,.1)}
+.dec::before{content:'';position:absolute;inset:16px;background:var(--l);border:2px solid var(--p);transform:rotate(45deg);border-radius:10px;box-shadow:0 4px 14px rgba(16, 45, 79,.1)}
 .dec span{position:relative;display:grid;place-items:center;height:100%;text-align:center;font-size:.68rem;font-weight:800;color:var(--d);line-height:1.2;padding:0 18px}
 
 /* Group */
-.group{position:absolute;background:#fff;border:1.5px solid #BFE9DE;border-radius:14px;padding:14px 16px;box-shadow:0 4px 14px rgba(18, 59, 101,.06);transition:opacity .2s}
+.group{position:absolute;background:#fff;border:1.5px solid #C9DCEF;border-radius:14px;padding:14px 16px;box-shadow:0 4px 14px rgba(16, 45, 79,.06);transition:opacity .2s}
 .group h3{margin:0 0 2px;font-size:.85rem;font-weight:800;color:var(--d);display:flex;align-items:center;gap:8px}
 .group p{margin:0 0 12px;font-size:.7rem;color:var(--m)}
 .group .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .group a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;background:var(--bg);border:1px solid var(--b);text-decoration:none;color:var(--t);font-size:.64rem;font-weight:700;text-align:center;line-height:1.2;transition:all .15s}
 .group a i{font-size:1.05rem;color:var(--p)}
-.group a:hover{background:var(--l);border-color:#BFE9DE;color:var(--p)}
+.group a:hover{background:var(--l);border-color:#C9DCEF;color:var(--p)}
 
 /* ---------- Mini wireframes ---------- */
 .wf{position:absolute;inset:0 0 40px 0;background:var(--bg);display:flex;overflow:hidden}
 .wf .sb{width:30px;background:#fff;border-right:1px solid var(--b);padding:5px 4px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;position:relative}
 .wf .sb::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--p) 70%,var(--y) 70% 85%,var(--r) 85%)}
-.wf .sb .lg{height:12px;border-radius:3px;background:var(--l);border:1px dashed #A9D3C8;margin:2px 0 3px}
+.wf .sb .lg{height:12px;border-radius:3px;background:var(--l);border:1px dashed #A9C2DC;margin:2px 0 3px}
 .wf .sb i{display:block;height:4px;border-radius:2px;background:#E1E7EE}
 .wf .sb i.a{background:var(--p);box-shadow:0 0 0 2px var(--l)}
 .wf .mn{flex:1;padding:6px 7px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -116,7 +116,7 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .wf .h{height:5px;width:55%;border-radius:2px;background:var(--d);opacity:.8}
 .wf .row{display:flex;gap:3px}
 .wf .st{flex:1;height:16px;border-radius:4px;background:#fff;border:1px solid var(--b);position:relative}
-.wf .st::after{content:'';position:absolute;left:3px;top:4px;width:6px;height:6px;border-radius:2px;background:var(--l);box-shadow:0 0 0 1px #BFE9DE}
+.wf .st::after{content:'';position:absolute;left:3px;top:4px;width:6px;height:6px;border-radius:2px;background:var(--l);box-shadow:0 0 0 1px #C9DCEF}
 .wf .st.rd{border-left:2px solid var(--r)}
 .wf .st.yl{border-left:2px solid var(--y)}
 .wf .card{background:#fff;border:1px solid var(--b);border-radius:4px;flex:1;padding:3px;display:flex;flex-direction:column;gap:2px;min-height:0}
@@ -126,15 +126,15 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .wf .bars i{flex:1;background:var(--p);border-radius:1px}
 .wf .fld{height:7px;border-radius:2px;background:#fff;border:1px solid var(--b)}
 .wf .btn{height:7px;width:40%;border-radius:2px;background:var(--p);align-self:flex-end}
-.wf .dz{flex:1;border:1px dashed #8FC2B6;border-radius:3px;background:#fff;display:grid;place-items:center;color:var(--p);font-size:.7rem}
+.wf .dz{flex:1;border:1px dashed #9CB6D4;border-radius:3px;background:#fff;display:grid;place-items:center;color:var(--p);font-size:.7rem}
 .wf .hero{height:24px;border-radius:3px;background:linear-gradient(135deg,var(--p),var(--d));position:relative}
 .wf .hero::after{content:'';position:absolute;left:4px;top:5px;width:30%;height:5px;border-radius:2px;background:rgba(255,255,255,.8);box-shadow:0 7px 0 -1px rgba(244,197,66,.9)}
-.wf .modal{position:absolute;inset:16px 22px 8px 46px;background:#fff;border-radius:4px;box-shadow:0 4px 14px rgba(18, 59, 101,.25);padding:5px;display:flex;gap:4px}
+.wf .modal{position:absolute;inset:16px 22px 8px 46px;background:#fff;border-radius:4px;box-shadow:0 4px 14px rgba(16, 45, 79,.25);padding:5px;display:flex;gap:4px}
 .wf .modal .pv{width:40%;background:var(--l);border-radius:2px;display:grid;place-items:center;color:var(--p);font-size:.7rem}
 .wf .modal .ct{flex:1;display:flex;flex-direction:column;gap:3px}
 .wf .modal .ok{height:6px;border-radius:2px;background:var(--p);margin-top:auto}
 .wf .pk{flex:1;height:9px;border-radius:2px;border:1px solid var(--b);background:#fff;position:relative}
-.wf .pk.on{border-color:var(--p);background:#EFFBF7}
+.wf .pk.on{border-color:var(--p);background:#F3F8FE}
 .wf .pk.on::before{content:'';position:absolute;left:2px;top:2px;width:4px;height:4px;border-radius:1px;background:var(--p)}
 .wf .modal .no{height:6px;border-radius:2px;border:1px solid var(--r)}
 /* login */
@@ -142,7 +142,7 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .wf.login .lh i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.6)}
 .wf.login .lh i:first-child{width:80%;height:5px;background:#fff}
 .wf.login .lp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 10px;background:linear-gradient(180deg,#fff,var(--l))}
-.wf.login .lo{width:16px;height:16px;border-radius:4px;border:1px dashed #8FC2B6;background:#fff}
+.wf.login .lo{width:16px;height:16px;border-radius:4px;border:1px dashed #9CB6D4;background:#fff}
 .wf.login .tt{width:70%;height:4px;border-radius:2px;background:var(--d)}
 .wf.login .tg{width:100%;height:8px;border-radius:3px;background:var(--bg);display:flex;padding:1px;gap:1px}
 .wf.login .tg b{flex:1;border-radius:2px}
@@ -153,13 +153,13 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .wf.doc .pg{background:#fff;border:1px solid var(--b);border-radius:3px;width:100%;padding:5px;display:flex;flex-direction:column;gap:3px}
 .wf.doc .dh{display:flex;gap:4px;align-items:center;padding-bottom:3px;border-bottom:2px solid var(--p);position:relative}
 .wf.doc .dh::after{content:'';position:absolute;left:0;right:0;bottom:-4px;height:1px;background:linear-gradient(90deg,var(--y) 50%,var(--r) 50%)}
-.wf.doc .dl{width:12px;height:12px;border-radius:3px;border:1px dashed #8FC2B6;flex-shrink:0}
+.wf.doc .dl{width:12px;height:12px;border-radius:3px;border:1px dashed #9CB6D4;flex-shrink:0}
 .wf.doc .tot{height:9px;border-radius:2px;background:var(--l);margin-top:2px;position:relative}
 .wf.doc .tot::after{content:'DIBAYAR';position:absolute;right:3px;top:0;font-size:5px;font-weight:800;color:var(--g);border:1px solid var(--g);padding:0 2px;border-radius:1px;transform:rotate(-6deg)}
-.wf.gw{display:grid;place-items:center;color:var(--m);font-size:1.6rem;background:repeating-linear-gradient(45deg,#F5FAF8,#F5FAF8 8px,#EAF3F0 8px,#EAF3F0 16px)}
+.wf.gw{display:grid;place-items:center;color:var(--m);font-size:1.6rem;background:repeating-linear-gradient(45deg,#F5F8FC,#F5F8FC 8px,#EEF2F7 8px,#EEF2F7 16px)}
 
 /* ---------- Detail panel ---------- */
-.panel{position:fixed;top:80px;right:20px;width:340px;max-height:calc(100vh - 160px);overflow:auto;z-index:40;background:#fff;border:1px solid var(--b);border-radius:16px;box-shadow:0 12px 40px rgba(18, 59, 101,.18);transform:translateX(120%);transition:transform .25s ease}
+.panel{position:fixed;top:80px;right:20px;width:340px;max-height:calc(100vh - 160px);overflow:auto;z-index:40;background:#fff;border:1px solid var(--b);border-radius:16px;box-shadow:0 12px 40px rgba(16, 45, 79,.18);transform:translateX(120%);transition:transform .25s ease}
 .panel.open{transform:none}
 .panel .ph{padding:18px 18px 14px;border-bottom:1px solid var(--b);position:relative}
 .panel .ph h3{margin:6px 0 2px;font-size:1.05rem;font-weight:800;color:var(--d)}
@@ -174,14 +174,14 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 .rtag.superadmin{background:var(--d);color:#fff}
 .rtag.admin{background:var(--l);color:var(--p)}
 .group .grid{grid-template-columns:repeat(6,1fr)}
-.group a.sa{background:#EFF7F4;border-style:dashed}
+.group a.sa{background:#F0F5FB;border-style:dashed}
 .rtag.pemilik{background:#FDF5DC;color:#7a5d00}
-.rtag.semua{background:#EAF3F0;color:var(--m)}
+.rtag.semua{background:#EEF2F7;color:var(--m)}
 .panel .open-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:11px;border-radius:10px;background:var(--p);color:#fff;font-weight:700;text-decoration:none;font-size:.85rem}
 .panel .open-btn:hover{background:var(--d)}
 .panel .conn{display:flex;flex-direction:column;gap:4px}
 .panel .conn button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--b);background:#fff;border-radius:8px;padding:7px 10px;font-size:.76rem;cursor:pointer;color:var(--t)}
-.panel .conn button:hover{background:var(--l);border-color:#BFE9DE}
+.panel .conn button:hover{background:var(--l);border-color:#C9DCEF}
 .panel .conn small{margin-left:auto;color:var(--m);font-size:.66rem}
 
 @media (max-width:900px){ .legend,.hint{display:none} .brand small{display:none} .panel{left:12px;right:12px;width:auto} }
@@ -193,14 +193,14 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
   <div class="brand">
     <img class="logo" src="assets/images/mbas-logo.png" alt="Logo MBAS" onerror="this.outerHTML='<div class=&quot;logo-ph&quot;>Logo<br>MBAS</div>'">
     <div>
-      <h1>Aliran UI/UX — eSewaan MBAS <span class="stripe"><i style="background:#F4C542"></i><i style="background:#2EAD9B"></i><i style="background:#D92732"></i></span></h1>
+      <h1>Aliran UI/UX — eSewaan MBAS <span class="stripe"><i style="background:#F4C542"></i><i style="background:#174A7E"></i><i style="background:#D92732"></i></span></h1>
       <small>Majlis Bandaraya Alor Setar · Peta skrin &amp; aliran pengguna</small>
     </div>
   </div>
   <div class="filters" id="filters">
     <button class="chip on" data-f="all">Semua</button>
-    <button class="chip" data-f="superadmin"><span class="dot" style="background:#123B65"></span>Super Admin</button>
-    <button class="chip" data-f="admin"><span class="dot" style="background:#2EAD9B"></span>Admin MBAS</button>
+    <button class="chip" data-f="superadmin"><span class="dot" style="background:#102D4F"></span>Super Admin</button>
+    <button class="chip" data-f="admin"><span class="dot" style="background:#174A7E"></span>Admin MBAS</button>
     <button class="chip" data-f="pemilik"><span class="dot" style="background:#F4C542"></span>Pemilik Premis</button>
     <button class="chip" data-f="bayar"><i class="bi bi-credit-card"></i>Aliran Pembayaran</button>
     <button class="chip" data-f="jemput"><i class="bi bi-envelope-paper"></i>Aliran Jemputan</button>
@@ -221,10 +221,10 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
   <div><span class="lg-screen"></span>Skrin / halaman</div>
   <div><span class="lg-dec"></span>Keputusan sistem</div>
   <div><span class="lg-fut"></span>Belum disambungkan</div>
-  <div><span class="lg-line" style="border-color:#2EAD9B"></span>Aliran utama</div>
+  <div><span class="lg-line" style="border-color:#174A7E"></span>Aliran utama</div>
   <div><span class="lg-line" style="border-color:#1E8E5A"></span>Lulus / berjaya</div>
   <div><span class="lg-line" style="border-color:#D92732"></span>Tolak / tunggakan</div>
-  <div><span class="lg-line" style="border-color:#8AA6A5;border-top-style:dashed"></span>Navigasi menu</div>
+  <div><span class="lg-line" style="border-color:#8B9AAC;border-top-style:dashed"></span>Navigasi menu</div>
 </div>
 <div class="hint"><i class="bi bi-hand-index"></i> Seret untuk alih · Scroll untuk zum · Klik skrin untuk butiran</div>
 <div class="zoombar">
@@ -240,11 +240,11 @@ svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-
 /* =====================================================================
    DATA — skrin, keputusan & aliran
    ===================================================================== */
-const COLORS = {main:'#2EAD9B', ok:'#1E8E5A', no:'#D92732', nav:'#8AA6A5', future:'#8AA6A5'};
+const COLORS = {main:'#174A7E', ok:'#1E8E5A', no:'#D92732', nav:'#8B9AAC', future:'#8B9AAC'};
 
 const LANES = [
-  {id:'superadmin', label:'Super Admin', sub:'Capaian penuh · jemput admin & tetapkan kebenaran', icon:'bi-shield-lock', y:80,  h:340, bg:'#EFF7F4', bd:'#D6DEE8', fg:'#123B65'},
-  {id:'admin',      label:'Admin MBAS',  sub:'Hanya modul yang dibenarkan oleh Super Admin',   icon:'bi-shield-check', y:440, h:320, bg:'#EEFAFD', bd:'#BFE9DE', fg:'#0083AD'},
+  {id:'superadmin', label:'Super Admin', sub:'Capaian penuh · jemput admin & tetapkan kebenaran', icon:'bi-shield-lock', y:80,  h:340, bg:'#F0F5FB', bd:'#D6DEE8', fg:'#102D4F'},
+  {id:'admin',      label:'Admin MBAS',  sub:'Hanya modul yang dibenarkan oleh Super Admin',   icon:'bi-shield-check', y:440, h:320, bg:'#F3F8FE', bd:'#C9DCEF', fg:'#0083AD'},
   {id:'pemilik',    label:'Pemilik Premis', sub:'Portal pemilik — data sendiri',               icon:'bi-shop',         y:780, h:450, bg:'#FFFCF1', bd:'#F3E3AE', fg:'#7a5d00'},
 ];
 
@@ -352,7 +352,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 
 // Tajuk papan & zon
 world.appendChild(el('div', 'board-title', '<h2>Peta Aliran Pengguna</h2><p>Super Admin · Admin (ikut kebenaran) · Pemilik Premis — aliran jemputan &amp; pembayaran</p>'));
-const zone = el('div', 'lane'); Object.assign(zone.style, {left:'20px', top:'80px', width:'440px', height:'1150px', background:'rgba(255,255,255,.6)', borderColor:'#D5E8E2', borderStyle:'dashed'});
+const zone = el('div', 'lane'); Object.assign(zone.style, {left:'20px', top:'80px', width:'440px', height:'1150px', background:'rgba(255,255,255,.6)', borderColor:'#D8E3EF', borderStyle:'dashed'});
 world.appendChild(zone);
 const zt = el('div', 'zone-title', '<i class="bi bi-box-arrow-in-right"></i> Pintu Masuk'); Object.assign(zt.style, {left:'38px', top:'94px'}); world.appendChild(zt);
 
@@ -369,19 +369,19 @@ function wireframe(n) {
   switch (n.type) {
     case 'login': return `<div class="wf login"><div class="lh"><i></i><i></i><i></i><i style="width:60%"></i></div><div class="lp"><div class="lo"></div><div class="tt"></div><div class="tg"><b></b><b></b></div><div class="fld"></div><div class="fld"></div><div class="btn"></div></div></div>`;
     case 'dash': return `<div class="wf">${sb(0)}<div class="mn"><div class="tb"></div><div class="h"></div><div class="row"><div class="st"></div><div class="st"></div><div class="st yl"></div><div class="st rd"></div></div><div class="row" style="flex:1"><div class="card" style="flex:2"><div class="bars"><i style="height:60%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:70%"></i><i style="height:45%"></i></div></div><div class="card">${tr(4)}</div></div></div></div>`;
-    case 'table': return `<div class="wf">${sb(1)}<div class="mn"><div class="tb"></div><div class="h"${n.accent==='r'?' style="background:#D92732"':''}></div><div class="fld" style="background:#F7FCFA"></div><div class="card">${tr(7)}</div></div></div>`;
+    case 'table': return `<div class="wf">${sb(1)}<div class="mn"><div class="tb"></div><div class="h"${n.accent==='r'?' style="background:#D92732"':''}></div><div class="fld" style="background:#FAFCFE"></div><div class="card">${tr(7)}</div></div></div>`;
     case 'form': return `<div class="wf">${sb(2)}<div class="mn"><div class="tb"></div><div class="h"></div><div class="card" style="gap:4px"><div class="row"><div class="fld" style="flex:1"></div><div class="fld" style="flex:1"></div></div><div class="row"><div class="fld" style="flex:1"></div><div class="fld" style="flex:1"></div></div><div class="fld"></div><div class="btn" style="margin-top:auto"></div></div></div></div>`;
     case 'upload': return `<div class="wf">${sb(2)}<div class="mn"><div class="tb"></div><div class="h"></div><div class="row"><div class="fld" style="flex:1"></div><div class="fld" style="flex:1"></div></div><div class="dz"><i class="bi bi-cloud-arrow-up"></i></div><div class="btn"></div></div></div>`;
     case 'review': return `<div class="wf">${sb(1)}<div class="mn"><div class="tb"></div><div class="h"></div><div class="card">${tr(6)}</div></div><div class="modal"><div class="pv"><i class="bi bi-file-earmark-image"></i></div><div class="ct"><div class="ln"></div><div class="ln"></div><div class="ln" style="width:70%"></div><div class="no"></div><div class="ok"></div></div></div></div>`;
     case 'owner': return `<div class="wf">${sb(0)}<div class="mn"><div class="tb"></div><div class="row"><div class="hero" style="flex:1.4"></div><div class="card" style="height:24px;flex:1">${tr(3)}</div></div><div class="row"><div class="st"></div><div class="st"></div><div class="st rd"></div></div><div class="card">${tr(4)}</div></div></div>`;
-    case 'doc': return `<div class="wf doc"><div class="pg"><div class="dh"><div class="dl"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div class="ln" style="background:#123B65;width:70%"></div><div class="ln" style="width:45%"></div></div></div><div style="height:4px"></div>${tr(4)}<div class="tot"></div></div></div>`;
-    case 'list': return `<div class="wf">${sb(2)}<div class="mn"><div class="tb"></div><div class="h"></div>${[0,1,2,3].map(i=>`<div class="row" style="align-items:center"><div style="width:9px;height:9px;border-radius:3px;background:${i===0?'#FDECEE':'#DDF7F0'};border:1px solid ${i===0?'#F6C9CD':'#BFE9DE'}"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div class="ln" style="width:60%;background:#C9D5E2"></div><div class="ln"></div></div></div>`).join('')}</div></div>`;
+    case 'doc': return `<div class="wf doc"><div class="pg"><div class="dh"><div class="dl"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div class="ln" style="background:#102D4F;width:70%"></div><div class="ln" style="width:45%"></div></div></div><div style="height:4px"></div>${tr(4)}<div class="tot"></div></div></div>`;
+    case 'list': return `<div class="wf">${sb(2)}<div class="mn"><div class="tb"></div><div class="h"></div>${[0,1,2,3].map(i=>`<div class="row" style="align-items:center"><div style="width:9px;height:9px;border-radius:3px;background:${i===0?'#FDECEE':'#EAF3FC'};border:1px solid ${i===0?'#F6C9CD':'#C9DCEF'}"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div class="ln" style="width:60%;background:#C9D5E2"></div><div class="ln"></div></div></div>`).join('')}</div></div>`;
     case 'gateway': return `<div class="wf gw"><i class="bi bi-bank"></i></div>`;
-    case 'perms': return `<div class="wf">${sb(3)}<div class="mn"><div class="tb"></div><div class="card" style="opacity:.5">${tr(4)}</div></div><div class="modal" style="flex-direction:column;inset:10px 14px 6px 40px"><div class="ln" style="width:50%;background:#123B65;height:4px"></div><div class="row">${[1,1,0,1].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="row">${[0,1,0,0].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="row">${[1,0,1,0].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="ok"></div></div></div>`;
+    case 'perms': return `<div class="wf">${sb(3)}<div class="mn"><div class="tb"></div><div class="card" style="opacity:.5">${tr(4)}</div></div><div class="modal" style="flex-direction:column;inset:10px 14px 6px 40px"><div class="ln" style="width:50%;background:#102D4F;height:4px"></div><div class="row">${[1,1,0,1].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="row">${[0,1,0,0].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="row">${[1,0,1,0].map(c=>`<div class="pk${c?' on':''}"></div>`).join('')}</div><div class="ok"></div></div></div>`;
   }
 }
 
-const TAG = {superadmin:['Super Admin','#123B65','#fff'], admin:['Admin','#DDF7F0','#2EAD9B'], pemilik:['Pemilik','#FDF5DC','#7a5d00']};
+const TAG = {superadmin:['Super Admin','#102D4F','#fff'], admin:['Admin','#EAF3FC','#174A7E'], pemilik:['Pemilik','#FDF5DC','#7a5d00']};
 NODES.forEach(n => {
   let d;
   if (n.dec) {
@@ -394,7 +394,7 @@ NODES.forEach(n => {
       + (n.n ? `<span class="num">${n.n}</span>` : '')
       + (n.tag ? `<span class="tag" style="background:${TAG[n.tag][1]};color:${TAG[n.tag][2]}">${TAG[n.tag][0]}</span>`
          : n.perm ? `<span class="tag" style="background:#FDF5DC;color:#7a5d00"><i class="bi bi-key-fill"></i> Jika dibenarkan</span>`
-         : (n.future ? `<span class="tag" style="background:#EAF3F0;color:#5E7B7C">Akan datang</span>` : ''))
+         : (n.future ? `<span class="tag" style="background:#EEF2F7;color:#5A6B7E">Akan datang</span>` : ''))
       + `<div class="cap"><strong>${n.title}</strong><small>${n.sub || ''}</small></div>`;
     Object.assign(d.style, {left:n.x + 'px', top:n.y + 'px'});
     n.w = W; n.h = H;
@@ -407,7 +407,7 @@ NODES.forEach(n => {
 // Kumpulan modul operasi
 const g = el('div', 'group');
 Object.assign(g.style, {left:OPS.x + 'px', top:OPS.y + 'px', width:OPS.w + 'px', height:OPS.h + 'px'});
-g.innerHTML = `<h3><i class="bi bi-grid-3x3-gap" style="color:#2EAD9B"></i>Modul Sidebar Pentadbir</h3>
+g.innerHTML = `<h3><i class="bi bi-grid-3x3-gap" style="color:#174A7E"></i>Modul Sidebar Pentadbir</h3>
   <p><span class="rtag superadmin">Super Admin</span> semua modul &nbsp;·&nbsp; <span class="rtag admin">Admin</span> hanya modul yang ditanda <i class="bi bi-key-fill" style="color:#B08A12"></i> oleh Super Admin</p>
   <div class="grid">${OPS.items.map(([i, t, h, sa]) => `<a href="${h}" target="_blank"${sa ? ' class="sa"' : ''}><i class="bi ${i}"></i>${t}${sa ? '<span class="rtag superadmin" style="font-size:.5rem;padding:1px 5px">Super Admin</span>' : ''}</a>`).join('')}</div>`;
 world.appendChild(g);
@@ -452,7 +452,7 @@ EDGES.forEach(e => {
     for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i+1][0] - pts[i][0], pts[i+1][1] - pts[i][1]); if (L > best) { best = L; mid = [(pts[i][0] + pts[i+1][0]) / 2, (pts[i][1] + pts[i+1][1]) / 2]; } }
     if (e.lp) mid = e.lp;
     const lb = el('div', 'elabel', e.label);
-    Object.assign(lb.style, {left:mid[0] + 'px', top:mid[1] + 'px', color:e.k === 'nav' || e.k === 'future' ? '#5E7B7C' : c, borderColor:e.k === 'nav' || e.k === 'future' ? '#D5DFEA' : c + '55'});
+    Object.assign(lb.style, {left:mid[0] + 'px', top:mid[1] + 'px', color:e.k === 'nav' || e.k === 'future' ? '#5A6B7E' : c, borderColor:e.k === 'nav' || e.k === 'future' ? '#D5DFEA' : c + '55'});
     world.appendChild(lb); e.lbl = lb;
   }
 });

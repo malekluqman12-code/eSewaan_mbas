@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', function () {
    Penambahbaikan UX (tema formal) — tidak mengubah fungsi sedia ada
    ========================================================================== */
 
+/** Terjemahan mesej (BM → bahasa semasa). Kamus disediakan oleh includes/lang.php dalam mod EN. */
+window.mbasT = function (s) { var d = window.MBAS_I18N || {}; return d[s] || s; };
+
 /** Mesej berjaya / gagal (toast). Contoh: mbasToast('Rekod disimpan.', true) */
 window.mbasToast = function (msg, ok, title) {
     var wrap = document.querySelector('.mbas-toast-wrap');
@@ -31,8 +34,8 @@ window.mbasToast = function (msg, ok, title) {
     t.className = 'mbas-toast' + (ok === false ? ' err' : '');
     t.setAttribute('role', ok === false ? 'alert' : 'status');
     t.innerHTML = '<i class="bi ' + (ok === false ? 'bi-x-circle-fill' : 'bi-check-circle-fill') + '"></i>'
-        + '<div><strong></strong><span></span></div><button type="button" class="x" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>';
-    t.querySelector('strong').textContent = title || (ok === false ? 'Tidak berjaya' : 'Berjaya');
+        + '<div><strong></strong><span></span></div><button type="button" class="x" aria-label="' + mbasT('Tutup') + '"><i class="bi bi-x-lg"></i></button>';
+    t.querySelector('strong').textContent = title || mbasT(ok === false ? 'Tidak berjaya' : 'Berjaya');
     t.querySelector('span').textContent = msg;
     t.querySelector('.x').onclick = function () { t.remove(); };
     wrap.appendChild(t);
@@ -48,14 +51,14 @@ window.mbasConfirm = function (opts, onYes) {
         m.innerHTML = '<div class="modal-dialog modal-dialog-centered" style="max-width:440px"><div class="modal-content">'
             + '<div class="modal-header"><h5 class="modal-title"></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>'
             + '<div class="modal-body"><p class="mb-0"></p></div>'
-            + '<div class="modal-footer"><button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal">Batal</button>'
+            + '<div class="modal-footer"><button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal">' + mbasT('Batal') + '</button>'
             + '<button type="button" class="btn btn-danger" data-yes></button></div></div></div>';
         document.body.appendChild(m);
     }
-    m.querySelector('.modal-title').textContent = opts.title || 'Pengesahan';
-    m.querySelector('.modal-body p').textContent = opts.text || 'Adakah anda pasti?';
+    m.querySelector('.modal-title').textContent = opts.title || mbasT('Pengesahan');
+    m.querySelector('.modal-body p').textContent = opts.text || mbasT('Adakah anda pasti?');
     var yes = m.querySelector('[data-yes]');
-    yes.innerHTML = '<i class="bi bi-trash"></i> ' + (opts.yes || 'Ya, Padam');
+    yes.innerHTML = '<i class="bi bi-trash"></i> ' + (opts.yes || mbasT('Ya, Padam'));
     var modal = bootstrap.Modal.getOrCreateInstance(m);
     yes.onclick = function () { modal.hide(); onYes(); };
     modal.show();
@@ -70,7 +73,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 ev.preventDefault(); ev.stopPropagation();
                 form.classList.add('was-validated');
                 var first = form.querySelector(':invalid'); if (first) first.focus();
-                mbasToast('Sila lengkapkan semua medan wajib yang bertanda *.', false);
+                mbasToast(mbasT('Sila lengkapkan semua medan wajib yang bertanda *.'), false);
                 return;
             }
             if (form.hasAttribute('data-demo-save')) {
@@ -79,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 var modalEl = form.closest('.modal');
                 if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
                 if (form.hasAttribute('data-reset')) form.reset();
-                mbasToast(form.getAttribute('data-demo-save') || 'Maklumat telah berjaya disimpan.', true);
+                mbasToast(form.getAttribute('data-demo-save') || mbasT('Maklumat telah berjaya disimpan.'), true);
             }
         });
         form.querySelectorAll('[type=reset], [data-cancel]').forEach(function (b) {
@@ -94,9 +97,9 @@ document.addEventListener('DOMContentLoaded', function () {
         ev.preventDefault();
         var row = b.closest('tr, .list-row');
         var name = row ? (row.querySelector('.cell-main, .mono, .title') || {}).textContent : '';
-        mbasConfirm({ title: 'Padam Rekod', text: 'Adakah anda pasti mahu memadam rekod' + (name ? ' "' + name.trim() + '"' : '') + '? Tindakan ini tidak boleh dibatalkan.' }, function () {
+        mbasConfirm({ title: mbasT('Padam Rekod'), text: mbasT('Adakah anda pasti mahu memadam rekod') + (name ? ' "' + name.trim() + '"' : '') + mbasT('? Tindakan ini tidak boleh dibatalkan.') }, function () {
             if (row) { row.style.transition = 'opacity .25s'; row.style.opacity = 0; setTimeout(function () { row.remove(); }, 250); }
-            mbasToast('Rekod telah dipadam.', true);
+            mbasToast(mbasT('Rekod telah dipadam.'), true);
         });
     });
 
@@ -118,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 tr.classList.toggle('tr-hidden', !ok); if (ok) shown++;
             });
             var empty = tbody.querySelector('.table-empty');
-            if (!shown && !empty) { empty = document.createElement('tr'); empty.className = 'table-empty'; empty.innerHTML = '<td colspan="' + cols + '"><i class="bi bi-search me-1"></i> Tiada rekod sepadan dengan carian atau penapis.</td>'; tbody.appendChild(empty); }
+            if (!shown && !empty) { empty = document.createElement('tr'); empty.className = 'table-empty'; empty.innerHTML = '<td colspan="' + cols + '"><i class="bi bi-search me-1"></i> ' + mbasT('Tiada rekod sepadan dengan carian atau penapis.') + '</td>'; tbody.appendChild(empty); }
             if (empty) empty.style.display = shown ? 'none' : '';
         }
         if (search) search.addEventListener('input', apply);

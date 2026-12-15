@@ -57,7 +57,7 @@ $logoReady = is_file(BASE_PATH . '/' . LOGO_PATH);
 
                 <label class="form-label">Palet Warna Korporat</label>
                 <div class="row g-3">
-                    <?php foreach (['Primary Teal' => '#2EAD9B', 'Turquoise' => '#18B8D1', 'Mint Green' => '#DDF7F0', 'Light Mint' => '#EFFBF7', 'Dark Navy' => '#123B65', 'White' => '#FFFFFF', 'Background' => '#F5FAF8', 'Text' => '#263B46', 'Border' => '#D5E8E2', 'Red Accent' => '#D92732', 'Yellow Accent' => '#F4C542'] as $n => $hex): ?>
+                    <?php foreach (['Primary Blue' => '#174A7E', 'Royal Blue' => '#2563A6', 'Light Blue' => '#EAF3FC', 'Background' => '#F5F8FC', 'Dark Navy' => '#102D4F', 'White' => '#FFFFFF', 'Border' => '#D8E3EF', 'Text' => '#26384A', 'Red Accent' => '#D92732', 'Yellow Accent' => '#F4C542'] as $n => $hex): ?>
                         <div class="col-6 col-md-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="swatch" style="background:<?= $hex ?>"></span>

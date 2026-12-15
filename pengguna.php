@@ -213,7 +213,7 @@ function perm_picker($prefix, array $checked)
 
 <?php
 $Y = '<i class="bi bi-check-circle-fill text-success"></i>';
-$N = '<i class="bi bi-dash-circle" style="color:#B9D6CE"></i>';
+$N = '<i class="bi bi-dash-circle" style="color:#B8CCE0"></i>';
 $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
 ?>
 <div class="card-mbas">
@@ -231,7 +231,7 @@ $activeAdmins = array_filter($admins, fn($u) => $u['status'] !== 'Tidak Aktif');
                     <td class="text-center"><?= in_array($k, ['pembayaran', 'sejarah', 'tunggakan']) ? '<span class="small fw-semibold text-mbas">Sendiri sahaja</span>' : $N ?></td></tr>
             <?php endforeach; ?>
             <?php foreach (['Pengurusan Admin', 'Tetapan Sistem'] as $l): ?>
-                <tr style="background:#F7FCFA"><td class="cell-main"><?= $l ?></td><td class="text-center"><?= $Y ?></td><?php foreach ($activeAdmins as $u) echo '<td class="text-center">' . $N . '</td>'; ?><td class="text-center"><?= $N ?></td></tr>
+                <tr style="background:#FAFCFE"><td class="cell-main"><?= $l ?></td><td class="text-center"><?= $Y ?></td><?php foreach ($activeAdmins as $u) echo '<td class="text-center">' . $N . '</td>'; ?><td class="text-center"><?= $N ?></td></tr>
             <?php endforeach; ?>
             </tbody>
         </table>

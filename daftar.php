@@ -57,7 +57,7 @@ function fld_err($errors, $k) { return isset($errors[$k]) ? '<div class="field-e
 function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 ?>
 <!doctype html>
-<html lang="ms">
+<html lang="<?= html_lang() ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -67,11 +67,12 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/mbas.css?v=9" rel="stylesheet">
-    <link href="assets/css/tema-formal.css?v=2" rel="stylesheet">
+    <link href="assets/css/mbas.css?v=10" rel="stylesheet">
+    <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
 <body>
+<?= lang_switcher('lang-switch-float') ?>
 <div class="login-page">
 
     <section class="login-hero">
@@ -198,7 +199,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
         </div>
     </section>
 </div>
-<script src="assets/js/app.js?v=2"></script>
+<script src="assets/js/app.js?v=3"></script>
 <script>
 (function () {
     // Format automatik No. KP: 780512-02-5531

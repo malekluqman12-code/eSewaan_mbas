@@ -11,6 +11,9 @@ define('BASE_PATH', dirname(__DIR__));
 define('LOGO_PATH', 'assets/images/mbas-logo.png');
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/lang.php';
+current_lang(); // tetapkan cookie bahasa sebelum sebarang output
+i18n_start();  // mod EN: terjemah keseluruhan output halaman
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
@@ -51,8 +54,8 @@ function page_header($title, $subtitle = '', $actions = '')
 {
     global $CRUMB;
     echo '<div class="page-header">';
-    echo '<div><nav class="crumb"><a href="' . home_for(user_role()) . '">Utama</a><i class="bi bi-chevron-right"></i><span>' . e($CRUMB ?? $title) . '</span></nav>';
-    echo '<h1 class="page-title">' . e($title) . '</h1>';
+    echo '<div><nav class="crumb"><a href="' . home_for(user_role()) . '">' . e(t('Utama')) . '</a><i class="bi bi-chevron-right"></i><span>' . e(t($CRUMB ?? $title)) . '</span></nav>';
+    echo '<h1 class="page-title">' . e(t($title)) . '</h1>';
     if ($subtitle) echo '<p class="page-subtitle">' . e($subtitle) . '</p>';
     echo '</div>';
     if ($actions) echo '<div class="page-actions">' . $actions . '</div>';
