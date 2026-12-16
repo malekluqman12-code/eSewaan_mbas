@@ -7,17 +7,29 @@
  *   admin      — hanya modul yang dibenarkan oleh Super Admin
  *   pemilik    — portal pemilik premis (data sendiri sahaja)
  *
- * Akaun disimpan dalam data/users.json (sementara, sebelum MySQL).
- * Kata laluan disimpan sebagai hash (password_hash).
+ * Akaun disimpan dalam pangkalan data MySQL (jadual users, roles, owners,
+ * user_permissions, user_invitations). Kata laluan disimpan sebagai hash
+ * (password_hash). Fail data/users.json lama tidak lagi digunakan.
  */
+
+require_once __DIR__ . '/db.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
 
-define('USERS_FILE', BASE_PATH . '/data/users.json');
 define('INVITE_DAYS', 7);
+
+/** Status dalam pangkalan data -> label BM yang dipaparkan (sama seperti sebelum ini). */
+const STATUS_BM = [
+    'active'           => 'Aktif',
+    'invited'          => 'Dijemput',
+    'pending_otp'      => 'Belum Disahkan',
+    'pending_approval' => 'Menunggu',
+    'rejected'         => 'Ditolak',
+    'inactive'         => 'Tidak Aktif',
+];
 
 $ROLES = [
     'superadmin' => 'Super Admin',
@@ -45,46 +57,99 @@ $MODULES = [
 ];
 
 /* --------------------------------------------------------------------------
- * SIMPANAN AKAUN (JSON)
+ * AKAUN (MySQL)
+ *
+ * users_load() memulangkan akaun dalam BENTUK YANG SAMA seperti fail JSON
+ * dahulu, supaya halaman yang hanya membaca (header, dashboard, senarai)
+ * tidak perlu diubah:
+ *   [kunci => ['id','uid','role','name','unit','email','phone','status',
+ *              'perms','akaun','ic','created','last_login','invite_expires']]
+ * Kunci: ID pengguna bagi staf (cth. "admin"), No. KP bagi pemilik.
+ * 'uid' ialah users.id dalam pangkalan data.
  * ------------------------------------------------------------------------ */
-function users_seed()
+const USER_SQL = "
+    SELECT u.id, u.name, u.email, u.username, u.phone, u.position, u.status, u.password_hash,
+           u.email_verified_at, u.last_login_at, u.created_at, r.code AS role,
+           o.id AS owner_id, o.ic_no, o.rejection_reason,
+           (SELECT GROUP_CONCAT(m.code ORDER BY m.sort_order) FROM user_permissions up
+              JOIN modules m ON m.id = up.module_id WHERE up.user_id = u.id) AS perms,
+           (SELECT MAX(i.expires_at) FROM user_invitations i
+             WHERE i.user_id = u.id AND i.used_at IS NULL) AS invite_expires,
+           (SELECT CONCAT(rt.account_no, '|', rt.business_name) FROM rentals rt WHERE rt.owner_id = o.id
+             ORDER BY rt.status = 'active' DESC, rt.end_date DESC LIMIT 1) AS rental
+      FROM users u
+      JOIN roles r ON r.id = u.role_id
+      LEFT JOIN owners o ON o.user_id = u.id";
+
+/** Tukar satu baris pangkalan data kepada bentuk akaun yang digunakan halaman. */
+function user_shape(array $r)
 {
-    $now = date('c');
+    [$akaun, $biz] = array_pad(explode('|', (string)$r['rental'], 2), 2, '');
+    $ic = (string)$r['ic_no'];
+    $key = $r['role'] === 'pemilik' ? ($ic !== '' ? $ic : 'u' . $r['id']) : (string)$r['username'];
     return [
-        'superadmin' => [
-            'role' => 'superadmin', 'name' => 'Pentadbir Sistem', 'unit' => 'Unit Teknologi Maklumat',
-            'email' => 'superadmin@contoh.mbas', 'status' => 'Aktif', 'perms' => [],
-            'password' => password_hash('super123', PASSWORD_DEFAULT), 'created' => $now, 'last_login' => null,
-        ],
-        'admin' => [
-            'role' => 'admin', 'name' => 'Siti Hajar binti Kamal', 'unit' => 'Jabatan Perbendaharaan',
-            'email' => 'sitihajar@contoh.mbas', 'status' => 'Aktif',
-            'perms' => ['pembayaran', 'pengesahan', 'sejarah', 'tunggakan'],
-            'password' => password_hash('admin123', PASSWORD_DEFAULT), 'created' => $now, 'last_login' => null,
-            'invited_by' => 'superadmin',
-        ],
-        '780512025531' => [
-            'role' => 'pemilik', 'name' => 'Mohd Ahmad bin Ismail', 'unit' => 'Kedai Runcit Pak Mat',
-            'email' => '', 'status' => 'Aktif', 'perms' => [],
-            'akaun' => 'AK-100312', 'ic' => '780512-02-5531',
-            'password' => password_hash('pemilik123', PASSWORD_DEFAULT), 'created' => $now, 'last_login' => null,
-        ],
+        'id'             => $key,
+        'uid'            => (int)$r['id'],
+        'role'           => $r['role'],
+        'name'           => $r['name'],
+        'unit'           => $r['role'] === 'pemilik' ? $biz : (string)$r['position'],
+        'email'          => (string)$r['email'],
+        'phone'          => (string)$r['phone'],
+        'status'         => STATUS_BM[$r['status']] ?? $r['status'],
+        'status_code'    => $r['status'],
+        'perms'          => $r['perms'] ? explode(',', $r['perms']) : [],
+        'akaun'          => $akaun,
+        'ic'             => $ic !== '' ? substr($ic, 0, 6) . '-' . substr($ic, 6, 2) . '-' . substr($ic, 8) : '',
+        'owner_id'       => $r['owner_id'] ? (int)$r['owner_id'] : null,
+        'reject_reason'  => (string)$r['rejection_reason'],
+        'email_verified' => $r['email_verified_at'],
+        'created'        => $r['created_at'],
+        'last_login'     => $r['last_login_at'],
+        'invite_expires' => $r['invite_expires'],
     ];
 }
 
+/** Semua akaun (bentuk sama seperti JSON dahulu), dikunci mengikut ID log masuk. */
 function users_load()
 {
-    if (!is_file(USERS_FILE)) {
-        if (!is_dir(dirname(USERS_FILE))) mkdir(dirname(USERS_FILE), 0775, true);
-        users_save(users_seed());
+    $out = [];
+    foreach (db_run(USER_SQL . ' ORDER BY u.id')->fetchAll() as $r) {
+        $u = user_shape($r);
+        $out[$u['id']] = $u;
     }
-    $data = json_decode((string)file_get_contents(USERS_FILE), true);
-    return is_array($data) ? $data : [];
+    return $out;
 }
 
-function users_save(array $users)
+/** Satu akaun mengikut users.id (atau null). */
+function user_by_id($uid)
 {
-    file_put_contents(USERS_FILE, json_encode($users, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    $r = db_row(USER_SQL . ' WHERE u.id = ?', [(int)$uid]);
+    return $r ? user_shape($r) : null;
+}
+
+/** Satu akaun mengikut kunci (ID pengguna staf / No. KP pemilik), atau null. */
+function user_by_key($key)
+{
+    $key = normalize_login($key);
+    $r = ctype_digit($key) && strlen($key) === 12
+        ? db_row(USER_SQL . ' WHERE o.ic_no = ?', [$key])
+        : db_row(USER_SQL . ' WHERE u.username = ?', [$key]);
+    return $r ? user_shape($r) : null;
+}
+
+/**
+ * Cari akaun untuk log masuk. Pulangkan baris mentah (termasuk password_hash).
+ *  - mengandungi "@"  -> e-mel (semua peranan)
+ *  - 12 digit         -> No. KP pemilik
+ *  - lain-lain        -> ID pengguna staf
+ */
+function user_for_login($login)
+{
+    $login = trim((string)$login);
+    if (strpos($login, '@') !== false) return db_row(USER_SQL . ' WHERE u.email = ?', [$login]);
+    $key = normalize_login($login);
+    if (ctype_digit($key) && strlen($key) === 12) return db_row(USER_SQL . ' WHERE o.ic_no = ?', [$key]);
+    return $key === '' ? null : db_row(USER_SQL . ' WHERE u.username = ?', [$key]);
 }
 
 /** Normalkan ID log masuk: huruf kecil; No. KP tanpa sengkang/ruang */
@@ -94,25 +159,69 @@ function normalize_login($id)
     return preg_match('/^[\d\-\s]+$/', $id) ? preg_replace('/[\-\s]/', '', $id) : $id;
 }
 
+/** ID peranan dalam jadual roles. */
+function role_id($code)
+{
+    static $ids = null;
+    if ($ids === null) $ids = db_run('SELECT code, id FROM roles')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return (int)($ids[$code] ?? 0);
+}
+
+/** Simpan modul yang dibenarkan untuk seorang admin (ganti senarai lama). */
+function user_set_perms($uid, array $codes, $grantedBy = null)
+{
+    db_run('DELETE FROM user_permissions WHERE user_id = ?', [$uid]);
+    if (!$codes) return;
+    $in = implode(',', array_fill(0, count($codes), '?'));
+    db_run("INSERT INTO user_permissions (user_id, module_id, granted_by)
+            SELECT ?, id, ? FROM modules WHERE code IN ($in)", array_merge([$uid, $grantedBy], $codes));
+}
+
+/** Catat jejak audit (tidak menghentikan proses jika gagal). */
+function audit_log($action, $table = null, $recordId = null, $old = null, $new = null, $userId = null)
+{
+    try {
+        db_run('INSERT INTO audit_logs (user_id, action, table_name, record_id, old_values, new_values, ip_address, user_agent)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [
+            $userId ?? (current_user()['uid'] ?? null), $action, $table, $recordId,
+            $old === null ? null : json_encode($old, JSON_UNESCAPED_UNICODE),
+            $new === null ? null : json_encode($new, JSON_UNESCAPED_UNICODE),
+            $_SERVER['REMOTE_ADDR'] ?? null, mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255),
+        ]);
+    } catch (Throwable $e) {
+        error_log('[eSewaan MBAS] audit_log gagal: ' . $e->getMessage());
+    }
+}
+
 /* --------------------------------------------------------------------------
  * SESI
  * ------------------------------------------------------------------------ */
-/** Pengguna semasa — dibaca semula dari simpanan supaya perubahan kebenaran berkuat kuasa serta-merta */
+/** Log masuk: simpan users.id dalam sesi. */
+function login_user($uid)
+{
+    session_regenerate_id(true);
+    $_SESSION['uid'] = (int)$uid;
+    db_run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [(int)$uid]);
+    audit_log('login', 'users', (int)$uid, null, null, (int)$uid);
+}
+
+/** Pengguna semasa — dibaca semula dari pangkalan data supaya perubahan kebenaran berkuat kuasa serta-merta */
 function current_user()
 {
     static $cache = false;
     if ($cache !== false) return $cache;
-    $id = $_SESSION['uid'] ?? null;
-    if (!$id) return $cache = null;
-    $users = users_load();
-    $u = $users[$id] ?? null;
-    if (!$u || $u['status'] !== 'Aktif') { // dipadam / dinyahaktif -> tamatkan sesi
+    $uid = $_SESSION['uid'] ?? null;
+    if (!is_int($uid)) {                       // tiada sesi / sesi format lama (JSON)
+        unset($_SESSION['uid']);
+        return $cache = null;
+    }
+    $u = user_by_id($uid);
+    if (!$u || $u['status_code'] !== 'active') { // dipadam / dinyahaktif -> tamatkan sesi
         unset($_SESSION['uid']);
         $_SESSION['flash'] = 'Akaun anda tidak lagi aktif. Sila hubungi Super Admin.';
         return $cache = null;
     }
-    unset($u['password'], $u['invite_token']);
-    return $cache = ['id' => $id] + $u;
+    return $cache = $u;
 }
 function user_role()    { return current_user()['role'] ?? null; }
 function is_role(...$r) { return in_array(user_role(), $r, true); }

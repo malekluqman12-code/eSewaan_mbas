@@ -16,11 +16,13 @@ function invite_url($token)
     $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
     return $scheme . '://' . $_SERVER['HTTP_HOST'] . $dir . '/jemputan.php?token=' . $token;
 }
-function new_invite(array &$u)
+/** Jana jemputan baharu (pautan lama dibatalkan). Pulangkan token asal untuk pautan. */
+function new_invite($uid, $by)
 {
     $token = bin2hex(random_bytes(24));
-    $u['invite_token'] = hash('sha256', $token);           // simpan hash sahaja
-    $u['invite_expires'] = date('c', strtotime('+' . INVITE_DAYS . ' days'));
+    db_run('UPDATE user_invitations SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [$uid]);
+    db_run('INSERT INTO user_invitations (user_id, token_hash, expires_at, created_by) VALUES (?, ?, NOW() + INTERVAL ? DAY, ?)',
+           [$uid, hash('sha256', $token), INVITE_DAYS, $by]);   // simpan hash sahaja
     return $token;
 }
 function invite_box($name, $token)
@@ -34,11 +36,10 @@ function invite_box($name, $token)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_access(['superadmin']);
     csrf_check();
-    $users = users_load();
-    $me = current_user()['id'];
+    $me = current_user()['uid'];
     $act = $_POST['action'] ?? '';
     $id = normalize_login($_POST['id'] ?? '');
-    $target = $users[$id] ?? null;
+    $target = $id !== '' ? user_by_key($id) : null;
     $errors = [];
 
     if ($act === 'invite') {
@@ -51,8 +52,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($name === '') $errors[] = 'Nama penuh diperlukan.';
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Alamat e-mel tidak sah.';
         if (!preg_match('/^[a-z][a-z0-9._]{2,29}$/', $uid)) $errors[] = 'ID pengguna mesti 3–30 aksara, bermula dengan huruf (a-z, 0-9, titik, garis bawah).';
-        elseif (isset($users[$uid])) $errors[] = 'ID pengguna "' . $uid . '" telah digunakan.';
-        foreach ($users as $u) if ($email !== '' && strcasecmp($u['email'] ?? '', $email) === 0) { $errors[] = 'E-mel ini telah didaftarkan.'; break; }
+        elseif (db_value('SELECT 1 FROM users WHERE username = ?', [$uid])) $errors[] = 'ID pengguna "' . $uid . '" telah digunakan.';
+        if ($email !== '' && db_value('SELECT 1 FROM users WHERE email = ?', [$email])) $errors[] = 'E-mel ini telah didaftarkan.';
         if (!$perms) $errors[] = 'Pilih sekurang-kurangnya satu modul untuk admin ini.';
 
         if ($errors) {
@@ -60,11 +61,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash(implode('<br>', array_map('e', $errors)), false);
             header('Location: pengguna.php#jemput'); exit;
         }
-        $new = ['role' => 'admin', 'name' => $name, 'unit' => $unit, 'email' => $email, 'status' => 'Dijemput',
-                'perms' => $perms, 'password' => null, 'created' => date('c'), 'last_login' => null, 'invited_by' => $me];
-        $token = new_invite($new);
-        $users[$uid] = $new;
-        users_save($users);
+        $pdo = db();
+        $pdo->beginTransaction();
+        db_run("INSERT INTO users (role_id, name, email, username, position, status, created_by) VALUES (?, ?, ?, ?, ?, 'invited', ?)",
+               [role_id('admin'), $name, $email, $uid, $unit !== '' ? $unit : null, $me]);
+        $newId = (int)$pdo->lastInsertId();
+        user_set_perms($newId, $perms, $me);
+        $token = new_invite($newId, $me);
+        $pdo->commit();
+        audit_log('admin.invite', 'users', $newId, null, ['username' => $uid, 'email' => $email, 'perms' => $perms]);
         set_flash(invite_box($name, $token));
     }
     elseif (!$target || $target['role'] !== 'admin') {
@@ -72,23 +77,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     elseif ($act === 'perms') {
         $perms = clean_perms($_POST['perms'] ?? []);
-        $users[$id]['perms'] = $perms;
-        users_save($users);
+        user_set_perms($target['uid'], $perms, $me);
+        audit_log('admin.permissions', 'users', $target['uid'], ['perms' => $target['perms']], ['perms' => $perms]);
         set_flash('Kebenaran <strong>' . e($target['name']) . '</strong> dikemaskini: ' . count($perms) . ' modul. Perubahan berkuat kuasa serta-merta.');
     }
     elseif ($act === 'toggle' && $target['status'] !== 'Dijemput') {
-        $users[$id]['status'] = $target['status'] === 'Aktif' ? 'Tidak Aktif' : 'Aktif';
-        users_save($users);
-        set_flash('Akaun <strong>' . e($target['name']) . '</strong> kini ' . strtolower($users[$id]['status']) . '.');
+        $new = $target['status_code'] === 'active' ? 'inactive' : 'active';
+        db_run('UPDATE users SET status = ? WHERE id = ?', [$new, $target['uid']]);
+        audit_log('admin.status', 'users', $target['uid'], ['status' => $target['status_code']], ['status' => $new]);
+        set_flash('Akaun <strong>' . e($target['name']) . '</strong> kini ' . strtolower(STATUS_BM[$new]) . '.');
     }
     elseif ($act === 'reinvite' && $target['status'] === 'Dijemput') {
-        $token = new_invite($users[$id]);
-        users_save($users);
+        $token = new_invite($target['uid'], $me);
+        audit_log('admin.reinvite', 'users', $target['uid']);
         set_flash(invite_box($target['name'], $token));
     }
     elseif ($act === 'revoke' && $target['status'] === 'Dijemput') {
-        unset($users[$id]);
-        users_save($users);
+        // Kebenaran & jemputan dipadam bersama (ON DELETE CASCADE)
+        db_run("DELETE FROM users WHERE id = ? AND status = 'invited'", [$target['uid']]);
+        audit_log('admin.revoke', 'users', $target['uid'], ['username' => $target['id'], 'email' => $target['email']]);
         set_flash('Jemputan untuk <strong>' . e($target['name']) . '</strong> telah dibatalkan.');
     }
     header('Location: pengguna.php'); exit;
@@ -179,7 +186,7 @@ function perm_picker($prefix, array $checked)
                     <td>
                         <?= status_badge($u['status']) ?>
                         <?php if ($u['status'] === 'Dijemput' && !empty($u['invite_expires'])):
-                            $exp = strtotime($u['invite_expires']) < time(); ?>
+                            $exp = $u['invite_expires'] < db_value('SELECT NOW()'); ?>
                             <div class="cell-sub mt-1 <?= $exp ? 'text-danger' : '' ?>"><?= $exp ? 'Pautan tamat tempoh' : 'Tamat ' . date('d/m/Y', strtotime($u['invite_expires'])) ?></div>
                         <?php endif; ?>
                     </td>

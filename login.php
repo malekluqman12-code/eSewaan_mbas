@@ -9,19 +9,23 @@ $jenis = $_POST['jenis'] ?? 'staf';
 $username = trim($_POST['username'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $users = users_load();
-    $key   = normalize_login($username);
-    $acc   = $users[$key] ?? null;
+    // Staf: ID pengguna atau e-mel. Pemilik: e-mel (atau No. KP).
+    $acc = user_for_login($username);
     $isOwnerAcc = $acc && $acc['role'] === 'pemilik';
 
-    if (!$acc || empty($acc['password']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password'])) {
+    if (!$acc || empty($acc['password_hash']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password_hash'])) {
         $error = 'ID pengguna atau kata laluan tidak sah.';
-    } elseif ($acc['status'] !== 'Aktif') {
+    } elseif ($acc['status'] === 'pending_otp') {
+        // Kata laluan betul tetapi e-mel belum disahkan -> terus ke halaman OTP
+        $_SESSION['otp_uid'] = (int)$acc['id'];
+        header('Location: sahkan-otp.php');
+        exit;
+    } elseif ($acc['status'] !== 'active') {
         $error = [
-            'Dijemput' => 'Akaun ini belum diaktifkan. Sila gunakan pautan jemputan untuk menetapkan kata laluan.',
-            'Menunggu' => 'Pendaftaran anda sedang menunggu pengesahan pihak MBAS (1–3 hari bekerja).',
-            'Ditolak'  => 'Pendaftaran anda tidak diluluskan. Sila hubungi kaunter MBAS untuk maklumat lanjut.',
-        ][$acc['status']] ?? ($acc['role'] === 'pemilik'
+            'invited'          => 'Akaun ini belum diaktifkan. Sila gunakan pautan jemputan untuk menetapkan kata laluan.',
+            'pending_approval' => 'Pendaftaran anda sedang menunggu pengesahan pihak MBAS (1–3 hari bekerja).',
+            'rejected'         => 'Pendaftaran anda tidak diluluskan. Sila hubungi kaunter MBAS untuk maklumat lanjut.',
+        ][$acc['status']] ?? ($isOwnerAcc
             ? 'Akaun ini telah dinyahaktifkan. Sila hubungi kaunter MBAS.'
             : 'Akaun ini telah dinyahaktifkan. Sila hubungi Super Admin.');
     } elseif (($jenis === 'pemilik') !== $isOwnerAcc) {
@@ -29,10 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? 'Akaun ini ialah akaun Pemilik Premis. Sila pilih tab "Pemilik Premis".'
             : 'Akaun ini ialah akaun pentadbir MBAS. Sila pilih tab "Pentadbir MBAS".';
     } else {
-        session_regenerate_id(true);
-        $_SESSION['uid'] = $key;
-        $users[$key]['last_login'] = date('c');
-        users_save($users);
+        login_user($acc['id']);
         header('Location: ' . home_for($acc['role']));
         exit;
     }
@@ -97,11 +98,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <div class="mb-3">
-                    <label class="form-label" for="username" id="username-label"><?= e(t($jenis === 'pemilik' ? 'No. Kad Pengenalan' : 'ID Pengguna')) ?></label>
+                    <label class="form-label" for="username" id="username-label"><?= e(t($jenis === 'pemilik' ? 'E-mel' : 'ID Pengguna')) ?></label>
                     <div class="input-icon">
                         <i class="bi bi-person"></i>
                         <input type="text" class="form-control" id="username" name="username" value="<?= e($username) ?>"
-                               placeholder="<?= e(t($jenis === 'pemilik' ? 'cth: 780512-02-5531' : 'Masukkan ID pengguna')) ?>" required>
+                               placeholder="<?= e(t($jenis === 'pemilik' ? 'nama@contoh.com' : 'Masukkan ID pengguna')) ?>" required>
                     </div>
                 </div>
 
@@ -131,13 +132,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <i class="bi bi-arrow-right"></i>
             </a>
 
-            <!-- Akaun demo: buang bahagian ini apabila login sebenar (pangkalan data) siap -->
+            <!-- Akaun demo (data contoh pangkalan data): buang bahagian ini sebelum sistem digunakan secara sebenar -->
             <div class="demo-box">
                 <div class="demo-title"><i class="bi bi-info-circle"></i> <?= e(t('Akaun Demo')) ?></div>
                 <table>
                     <tr><td><?= e(t('Super Admin')) ?></td><td><code>superadmin</code> / <code>super123</code> <button type="button" class="demo-fill" data-demo="staf|superadmin|super123"><?= e(t('Isi')) ?></button></td></tr>
                     <tr><td><?= e(t('Admin MBAS')) ?></td><td><code>admin</code> / <code>admin123</code> <button type="button" class="demo-fill" data-demo="staf|admin|admin123"><?= e(t('Isi')) ?></button></td></tr>
-                    <tr><td><?= e(t('Pemilik Premis')) ?></td><td><code>780512-02-5531</code> / <code>pemilik123</code> <button type="button" class="demo-fill" data-demo="pemilik|780512-02-5531|pemilik123"><?= e(t('Isi')) ?></button></td></tr>
+                    <tr><td><?= e(t('Pemilik Premis')) ?></td><td><code>ahmad@contoh.mbas</code> / <code>pemilik123</code> <button type="button" class="demo-fill" data-demo="pemilik|ahmad@contoh.mbas|pemilik123"><?= e(t('Isi')) ?></button></td></tr>
                 </table>
             </div>
 
@@ -151,8 +152,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     var label = document.getElementById('username-label'), input = document.getElementById('username');
     function sync() {
         var owner = document.getElementById('r-pemilik').checked;
-        label.textContent = owner ? <?= json_encode(t('No. Kad Pengenalan')) ?> : <?= json_encode(t('ID Pengguna')) ?>;
-        input.placeholder = owner ? <?= json_encode(t('cth: 780512-02-5531')) ?> : <?= json_encode(t('Masukkan ID pengguna')) ?>;
+        label.textContent = owner ? <?= json_encode(t('E-mel')) ?> : <?= json_encode(t('ID Pengguna')) ?>;
+        input.placeholder = owner ? <?= json_encode(t('nama@contoh.com')) ?> : <?= json_encode(t('Masukkan ID pengguna')) ?>;
     }
     document.querySelectorAll('input[name=jenis]').forEach(function (r) { r.addEventListener('change', sync); });
     document.querySelectorAll('[data-demo]').forEach(function (b) {

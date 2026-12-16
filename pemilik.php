@@ -6,28 +6,33 @@ require_once __DIR__ . '/includes/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_access(STAFF, 'pemilik');
     csrf_check();
-    $users = users_load();
-    $id = preg_replace('/\D/', '', (string)($_POST['id'] ?? ''));
-    $u = $users[$id] ?? null;
+    $id = preg_replace('/\D/', '', (string)($_POST['id'] ?? ''));   // No. KP pemohon
+    $u = strlen($id) === 12 ? user_by_key($id) : null;
     $act = $_POST['action'] ?? '';
-    if (!$u || $u['role'] !== 'pemilik' || $u['status'] !== 'Menunggu') {
+    $me = current_user()['uid'];
+    if (!$u || $u['role'] !== 'pemilik' || $u['status_code'] !== 'pending_approval') {
         set_flash('Permohonan tidak dijumpai atau telah diproses.', false);
     } elseif ($act === 'approve') {
-        $users[$id]['status'] = 'Aktif';
-        $users[$id]['reviewed_by'] = current_user()['id'];
-        $users[$id]['reviewed_at'] = date('c');
-        users_save($users);
-        set_flash('Akaun portal <strong>' . e($u['name']) . '</strong> telah diluluskan. Pemilik kini boleh log masuk menggunakan No. KP.');
+        $pdo = db();
+        $pdo->beginTransaction();
+        db_run("UPDATE users SET status = 'active' WHERE id = ?", [$u['uid']]);
+        db_run('UPDATE owners SET approved_by = ?, approved_at = NOW(), rejection_reason = NULL WHERE user_id = ?', [$me, $u['uid']]);
+        db_run("INSERT INTO notifications (user_id, type, title, message, link) VALUES (?, 'account_approved', ?, ?, 'portal.php')",
+               [$u['uid'], 'Akaun portal diluluskan', 'Akaun portal anda telah diluluskan. Anda kini boleh log masuk menggunakan e-mel dan kata laluan.']);
+        $pdo->commit();
+        audit_log('owner.approve', 'users', $u['uid'], ['status' => 'pending_approval'], ['status' => 'active']);
+        set_flash('Akaun portal <strong>' . e($u['name']) . '</strong> telah diluluskan. Pemilik kini boleh log masuk menggunakan e-mel.');
     } elseif ($act === 'reject') {
         $reason = trim((string)($_POST['reason'] ?? ''));
         if ($reason === '') {
             set_flash('Sila nyatakan sebab penolakan.', false);
         } else {
-            $users[$id]['status'] = 'Ditolak';
-            $users[$id]['reject_reason'] = mb_substr($reason, 0, 300);
-            $users[$id]['reviewed_by'] = current_user()['id'];
-            $users[$id]['reviewed_at'] = date('c');
-            users_save($users);
+            $pdo = db();
+            $pdo->beginTransaction();
+            db_run("UPDATE users SET status = 'rejected' WHERE id = ?", [$u['uid']]);
+            db_run('UPDATE owners SET approved_by = ?, approved_at = NULL, rejection_reason = ? WHERE user_id = ?', [$me, mb_substr($reason, 0, 255), $u['uid']]);
+            $pdo->commit();
+            audit_log('owner.reject', 'users', $u['uid'], ['status' => 'pending_approval'], ['status' => 'rejected', 'reason' => $reason]);
             set_flash('Permohonan <strong>' . e($u['name']) . '</strong> telah ditolak.');
         }
     }

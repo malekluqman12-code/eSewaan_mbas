@@ -1,10 +1,16 @@
 <?php
 /**
- * Pendaftaran akaun portal Pemilik Premis.
- * Akaun baharu berstatus "Menunggu" sehingga diluluskan oleh Admin
- * (modul Pengurusan Pemilik). Admin tidak mendaftar di sini — Admin dijemput oleh Super Admin.
+ * Pendaftaran akaun portal Pemilik Premis (pangkalan data + OTP e-mel).
+ *
+ * Aliran:
+ *   1. Pemilik isi borang -> akaun dicipta dengan status `pending_otp`
+ *      (BELUM berdaftar: tidak boleh log masuk, tidak dipaparkan kepada Admin).
+ *   2. Kod OTP 6 digit dihantar ke e-mel -> halaman sahkan-otp.php.
+ *   3. Selepas OTP disahkan -> status `pending_approval` (Admin semak & luluskan).
+ * Admin tidak mendaftar di sini — Admin dijemput oleh Super Admin.
  */
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/otp.php';
 
 if (current_user()) { header('Location: ' . home_for(user_role())); exit; }
 
@@ -12,12 +18,22 @@ $f = [
     'name' => trim($_POST['name'] ?? ''),
     'ic' => trim($_POST['ic'] ?? ''),
     'phone' => trim($_POST['phone'] ?? ''),
-    'email' => trim($_POST['email'] ?? ''),
-    'akaun' => strtoupper(trim($_POST['akaun'] ?? '')),
-    'biz' => trim($_POST['biz'] ?? ''),
+    'email' => strtolower(trim($_POST['email'] ?? '')),
 ];
 $errors = [];
-$done = false;
+
+/**
+ * Akaun `pending_otp` yang tidak pernah disahkan boleh diganti oleh pendaftaran
+ * baharu (supaya e-mel / No. KP tidak "terkunci" oleh pendaftaran yang terbengkalai).
+ */
+function remove_unverified($uid)
+{
+    // Profil pemilik yang dicipta oleh pendaftaran itu (tiada sewaan) dipadam;
+    // profil yang direkod Admin (ada sewaan) dikekalkan — user_id dikosongkan oleh FK.
+    db_run('DELETE o FROM owners o WHERE o.user_id = ? AND o.approved_at IS NULL
+              AND NOT EXISTS (SELECT 1 FROM rentals r WHERE r.owner_id = o.id)', [$uid]);
+    db_run("DELETE FROM users WHERE id = ? AND status = 'pending_otp'", [$uid]);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -25,31 +41,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phoneDigits = preg_replace('/\D/', '', $f['phone']);
     $p1 = (string)($_POST['password'] ?? '');
     $p2 = (string)($_POST['password2'] ?? '');
-    $users = users_load();
+
+    // Rekod sedia ada dengan e-mel / No. KP yang sama
+    $byEmail = filter_var($f['email'], FILTER_VALIDATE_EMAIL) ? db_row('SELECT id, status FROM users WHERE email = ?', [$f['email']]) : null;
+    $byIc = preg_match('/^\d{12}$/', $icDigits)
+        ? db_row('SELECT o.id AS owner_id, u.id AS user_id, u.status FROM owners o LEFT JOIN users u ON u.id = o.user_id WHERE o.ic_no = ?', [$icDigits])
+        : null;
 
     if (mb_strlen($f['name']) < 3) $errors['name'] = 'Sila masukkan nama penuh seperti dalam kad pengenalan.';
     if (!preg_match('/^\d{12}$/', $icDigits)) $errors['ic'] = 'No. kad pengenalan mesti 12 digit (cth: 780512-02-5531).';
-    elseif (isset($users[$icDigits])) $errors['ic'] = 'No. kad pengenalan ini telah didaftarkan. Sila log masuk atau hubungi MBAS.';
+    elseif ($byIc && $byIc['user_id'] && $byIc['status'] !== 'pending_otp') $errors['ic'] = 'No. kad pengenalan ini telah didaftarkan. Sila log masuk atau hubungi MBAS.';
     if (!preg_match('/^0\d{8,10}$/', $phoneDigits)) $errors['phone'] = 'No. telefon tidak sah (cth: 012-345 6789).';
     if (!filter_var($f['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Alamat e-mel tidak sah.';
-    else foreach ($users as $u) if (strcasecmp($u['email'] ?? '', $f['email']) === 0) { $errors['email'] = 'E-mel ini telah didaftarkan.'; break; }
-    if (!preg_match('/^AK-\d{6}$/', $f['akaun'])) $errors['akaun'] = 'No. akaun sewaan mesti dalam format AK-123456 (lihat bil atau perjanjian sewaan).';
-    if (mb_strlen($f['biz']) < 2) $errors['biz'] = 'Sila masukkan nama perniagaan.';
+    elseif ($byEmail && $byEmail['status'] !== 'pending_otp') $errors['email'] = 'E-mel ini telah didaftarkan.';
     if (strlen($p1) < 8 || !preg_match('/[A-Za-z]/', $p1) || !preg_match('/\d/', $p1)) $errors['password'] = 'Kata laluan mesti sekurang-kurangnya 8 aksara dengan huruf dan nombor.';
     elseif ($p1 !== $p2) $errors['password2'] = 'Pengesahan kata laluan tidak sepadan.';
     if (empty($_POST['setuju'])) $errors['setuju'] = 'Sila sahkan maklumat dan persetujuan sebelum mendaftar.';
 
     if (!$errors) {
-        $users[$icDigits] = [
-            'role' => 'pemilik', 'name' => $f['name'], 'unit' => $f['biz'],
-            'email' => $f['email'], 'phone' => $f['phone'], 'status' => 'Menunggu', 'perms' => [],
-            'akaun' => $f['akaun'],
-            'ic' => substr($icDigits, 0, 6) . '-' . substr($icDigits, 6, 2) . '-' . substr($icDigits, 8),
-            'password' => password_hash($p1, PASSWORD_DEFAULT),
-            'created' => date('c'), 'last_login' => null, 'self_registered' => true,
-        ];
-        users_save($users);
-        $done = true;
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            // Ganti pendaftaran lama yang tidak pernah disahkan (e-mel / No. KP sama)
+            if ($byEmail) remove_unverified((int)$byEmail['id']);
+            if ($byIc && $byIc['user_id'] && $byIc['status'] === 'pending_otp') remove_unverified((int)$byIc['user_id']);
+
+            db_run("INSERT INTO users (role_id, name, email, phone, password_hash, status)
+                    VALUES (?, ?, ?, ?, ?, 'pending_otp')",
+                   [role_id('pemilik'), $f['name'], $f['email'], $f['phone'], password_hash($p1, PASSWORD_DEFAULT)]);
+            $uid = (int)$pdo->lastInsertId();
+
+            // Profil pemilik: pautkan kepada rekod sedia ada (direkod Admin) jika No. KP sama
+            $ownerId = db_value('SELECT id FROM owners WHERE ic_no = ? AND user_id IS NULL', [$icDigits]);
+            if ($ownerId) {
+                db_run('UPDATE owners SET user_id = ? WHERE id = ?', [$uid, $ownerId]);
+            } else {
+                db_run('INSERT INTO owners (user_id, full_name, ic_no, phone) VALUES (?, ?, ?, ?)', [$uid, $f['name'], $icDigits, $f['phone']]);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            error_log('[eSewaan MBAS] Pendaftaran gagal: ' . $e->getMessage());
+            $errors['email'] = 'Pendaftaran tidak dapat disimpan. Sila cuba lagi.';
+        }
+
+        if (!$errors) {
+            audit_log('owner.register', 'users', $uid, null, ['email' => $f['email']], $uid);
+            $_SESSION['otp_uid'] = $uid;
+            $sent = otp_issue(['uid' => $uid, 'name' => $f['name'], 'email' => $f['email']]);
+            if (!$sent['ok']) set_flash($sent['error'], false);
+            header('Location: sahkan-otp.php');
+            exit;
+        }
     }
 }
 
@@ -84,9 +127,9 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
             <h2>Daftar akaun portal Pemilik Premis.</h2>
             <p>Urus sewaan premis anda secara dalam talian — semak bil, buat pembayaran dan muat turun resit rasmi pada bila-bila masa.</p>
             <div class="hero-features">
-                <div><i class="bi bi-1-circle"></i> Isi maklumat diri &amp; no. akaun sewaan</div>
+                <div><i class="bi bi-1-circle"></i> Isi maklumat diri &amp; sahkan e-mel dengan kod OTP</div>
                 <div><i class="bi bi-2-circle"></i> MBAS mengesahkan maklumat anda (1–3 hari bekerja)</div>
-                <div><i class="bi bi-3-circle"></i> Log masuk menggunakan No. KP &amp; kata laluan</div>
+                <div><i class="bi bi-3-circle"></i> Log masuk menggunakan e-mel &amp; kata laluan</div>
             </div>
         </div>
         <div class="hero-foot">&copy; <?= date('Y') ?> <?= ORG_NAME ?></div>
@@ -95,25 +138,11 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
     <section class="login-panel">
         <div class="login-card" style="max-width:520px">
             <div class="login-brand">
-                <?= mbas_logo('md') ?>
+                <?= mbas_logo('lg') ?>
                 <h1>Daftar Akaun <span>Pemilik Premis</span></h1>
                 <p>Sistem eSewaan MBAS · <?= ORG_NAME ?></p>
             </div>
 
-        <?php if ($done): ?>
-            <div class="login-box text-center text-lg-start">
-                <div class="stat-icon mb-3 mx-auto mx-lg-0" style="width:60px;height:60px;font-size:1.6rem;background:#E8F6EF;color:#1E8E5A"><i class="bi bi-check-lg"></i></div>
-                <h2 class="h5 fw-bold">Pendaftaran Diterima</h2>
-                <p class="text-muted">Terima kasih, <strong><?= e($f['name']) ?></strong>. Permohonan akaun anda sedang <strong>menunggu pengesahan</strong> oleh pihak MBAS dalam tempoh 1–3 hari bekerja.</p>
-                <dl class="info-grid p-3 rounded-3 my-4 text-start" style="background:var(--mbas-bg)">
-                    <div><dt>ID Log Masuk</dt><dd class="mono text-mbas"><?= e($users[preg_replace('/\D/', '', $f['ic'])]['ic']) ?></dd></div>
-                    <div><dt>No. Akaun Sewaan</dt><dd class="mono"><?= e($f['akaun']) ?></dd></div>
-                    <div style="grid-column:1/-1"><dt>Status</dt><dd><?= status_badge('Menunggu') ?></dd></div>
-                </dl>
-                <p class="small text-muted">Anda boleh log masuk selepas akaun diluluskan. Gunakan No. KP sebagai ID pengguna.</p>
-                <a href="login.php" class="btn btn-mbas btn-login"><i class="bi bi-box-arrow-in-right"></i> Ke Halaman Log Masuk</a>
-            </div>
-        <?php else: ?>
             <?php if ($errors): ?>
                 <div class="login-error"><i class="bi bi-exclamation-circle-fill"></i> Sila semak semula <?= count($errors) ?> maklumat yang ditanda.</div>
             <?php endif; ?>
@@ -141,21 +170,6 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                         <label class="form-label" for="email">E-mel <span class="req">*</span></label>
                         <input type="email" class="form-control<?= inv($errors, 'email') ?>" id="email" name="email" value="<?= e($f['email']) ?>" placeholder="nama@contoh.com" autocomplete="email" required>
                         <?= fld_err($errors, 'email') ?>
-                    </div>
-                </div>
-
-                <div class="form-section">Maklumat Sewaan</div>
-                <div class="row g-3 mb-1">
-                    <div class="col-sm-6">
-                        <label class="form-label" for="akaun">No. Akaun Sewaan <span class="req">*</span></label>
-                        <input class="form-control mono<?= inv($errors, 'akaun') ?>" id="akaun" name="akaun" value="<?= e($f['akaun']) ?>" placeholder="AK-100312" required>
-                        <div class="form-text">Tertera pada bil atau perjanjian sewaan.</div>
-                        <?= fld_err($errors, 'akaun') ?>
-                    </div>
-                    <div class="col-sm-6">
-                        <label class="form-label" for="biz">Nama Perniagaan <span class="req">*</span></label>
-                        <input class="form-control<?= inv($errors, 'biz') ?>" id="biz" name="biz" value="<?= e($f['biz']) ?>" placeholder="cth: Kedai Runcit Pak Mat" required>
-                        <?= fld_err($errors, 'biz') ?>
                     </div>
                 </div>
 
@@ -192,7 +206,6 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 
                 <button type="submit" class="btn btn-mbas btn-login"><i class="bi bi-person-plus"></i> Daftar Akaun</button>
             </form>
-        <?php endif; ?>
 
             <p class="login-help">Sudah mempunyai akaun? <a href="login.php" class="fw-semibold">Log masuk di sini</a></p>
             <p class="login-help mt-2" style="font-size:.74rem">Pendaftaran ini untuk <strong>Pemilik Premis</strong> sahaja. Akaun pentadbir MBAS diwujudkan melalui jemputan Super Admin.</p>
@@ -210,9 +223,6 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
         if (d.length > 8) o += '-' + d.slice(8);
         ic.value = o;
     });
-    // No. akaun huruf besar
-    var ak = document.getElementById('akaun');
-    if (ak) ak.addEventListener('input', function () { ak.value = ak.value.toUpperCase(); });
     // Meter kekuatan kata laluan
     var pw = document.getElementById('password'), m = document.getElementById('pwMeter');
     if (pw) pw.addEventListener('input', function () {

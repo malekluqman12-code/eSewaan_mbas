@@ -319,7 +319,8 @@ return [
     'Permintaan tidak sah (CSRF). Sila muat semula halaman.' => 'Invalid request (CSRF). Please reload the page.',
     'Daftar akaun portal Pemilik Premis.' => 'Register a Premises Owner portal account.',
     'Urus sewaan premis anda secara dalam talian — semak bil, buat pembayaran dan muat turun resit rasmi pada bila-bila masa.' => 'Manage your premises tenancy online — view bills, make payments and download official receipts at any time.',
-    'Isi maklumat diri & no. akaun sewaan' => 'Fill in your details & rental account no.', 'MBAS mengesahkan maklumat anda (1–3 hari bekerja)' => 'MBAS verifies your information (1–3 working days)',
+    'Isi maklumat diri & no. akaun sewaan' => 'Fill in your details & rental account no.',
+    'Isi maklumat diri' => 'Fill in your personal details', 'MBAS mengesahkan maklumat anda (1–3 hari bekerja)' => 'MBAS verifies your information (1–3 working days)',
     'Log masuk menggunakan No. KP & kata laluan' => 'Log in using your IC No. & password', 'Selepas disahkan' => 'Once verified',
     'Maklumat Pemilik' => 'Owner Information', 'No. telefon & e-mel' => 'Phone no. & email', 'cth: Kedai Runcit Pak Mat' => 'e.g. Kedai Runcit Pak Mat',
     'Tertera pada bil atau perjanjian sewaan.' => 'Shown on your bill or tenancy agreement.',
@@ -359,6 +360,33 @@ return [
     'telah dijana. Salin pautan di bawah dan hantar kepada admin tersebut (sah selama 7 hari):' => 'has been generated. Copy the link below and send it to the admin (valid for 7 days):',
     'kini aktif.' => 'is now active.', 'kini tidak aktif.' => 'is now inactive.',
 
+    // ---------- Pendaftaran & pengesahan OTP e-mel ----------
+    'Pengesahan E-mel' => 'Email Verification', 'Kod Pengesahan' => 'Verification Code', 'Sahkan Kod' => 'Verify Code',
+    'Kod pengesahan 6 digit telah dihantar ke' => 'A 6-digit verification code has been sent to',
+    '. Masukkan kod tersebut untuk melengkapkan pendaftaran.' => '. Enter the code to complete your registration.',
+    'Kod tamat dalam' => 'Code expires in', 'Kod telah tamat tempoh.' => 'The code has expired.',
+    'Tiada kod aktif. Sila minta kod baharu.' => 'No active code. Please request a new code.',
+    'Tidak menerima kod?' => "Didn't receive the code?", 'Hantar semula kod' => 'Resend code',
+    'Had hantar semula telah dicapai. Sila cuba lagi selepas 1 jam.' => 'Resend limit reached. Please try again after 1 hour.',
+    'Kod baharu telah dihantar ke e-mel anda.' => 'A new code has been sent to your email.',
+    'Sila masukkan kod 6 digit.' => 'Please enter the 6-digit code.',
+    'Kod telah tamat tempoh. Sila minta kod baharu.' => 'The code has expired. Please request a new code.',
+    'Terlalu banyak cubaan salah. Sila minta kod baharu.' => 'Too many incorrect attempts. Please request a new code.',
+    'Kod tidak sah. Had cubaan telah dicapai. Sila minta kod baharu.' => 'Invalid code. The attempt limit has been reached. Please request a new code.',
+    'E-mel tidak dapat dihantar. Sila cuba lagi sebentar lagi.' => 'The email could not be sent. Please try again shortly.',
+    'Pendaftaran tidak dapat disimpan. Sila cuba lagi.' => 'The registration could not be saved. Please try again.',
+    'Peti mel pembangunan (MAIL_MODE = log)' => 'Development mailbox (MAIL_MODE = log)',
+    'E-mel belum dihantar secara sebenar. Kandungan disimpan dalam' => 'The email was not actually sent. Its content is stored in',
+    '. Bahagian ini hilang apabila MAIL_MODE ditukar kepada' => '. This section disappears when MAIL_MODE is changed to',
+    'Salah alamat e-mel?' => 'Wrong email address?', 'Daftar semula' => 'Register again', 'Log masuk' => 'Log in',
+    'Pendaftaran Diterima' => 'Registration Received', 'Terima kasih,' => 'Thank you,', 'ID Log Masuk' => 'Login ID',
+    '. E-mel anda telah disahkan. Permohonan akaun anda sedang' => '. Your email has been verified. Your account application is',
+    'menunggu pengesahan' => 'awaiting verification', 'oleh pihak MBAS dalam tempoh 1–3 hari bekerja.' => 'by MBAS within 1–3 working days.',
+    'Anda boleh log masuk menggunakan e-mel dan kata laluan selepas akaun diluluskan.' => 'You can log in with your email and password once your account is approved.',
+    'Isi maklumat diri & sahkan e-mel dengan kod OTP' => 'Fill in your details & verify your email with an OTP code',
+    'Log masuk menggunakan e-mel & kata laluan' => 'Log in using your email & password',
+    'Belum Disahkan' => 'Unverified',
+    'telah diluluskan. Pemilik kini boleh log masuk menggunakan e-mel.' => 'has been approved. The owner can now log in using their email.',
     // ---------- Mesej JavaScript (app.js) ----------
     'Tutup' => 'Close', 'Adakah anda pasti?' => 'Are you sure?',
     'Sila lengkapkan semua medan wajib yang bertanda *.' => 'Please complete all required fields marked *.',
@@ -370,6 +398,10 @@ return [
 
 /* Teks dinamik: regex (tanpa delimiter, dipadankan pada keseluruhan teks) => gantian */
 'patterns' => [
+    'Baki cubaan: (\d+)\.?' => 'Attempts left: $1',
+    'Baki hantar semula: (\d+)' => 'Resends left: $1',
+    'Kod tidak sah\. Baki cubaan: (\d+)\.' => 'Invalid code. Attempts left: $1.',
+    'Sila tunggu (\d+) saat sebelum meminta kod baharu\.' => 'Please wait $1 seconds before requesting a new code.',
     'Memaparkan (\S+) daripada (\S+) rekod' => 'Showing $1 of $2 records',
     'Selamat datang, (.+)' => 'Welcome, $1',
     '(\d+) daripada (\d+) bulan' => '$1 of $2 months',
@@ -401,6 +433,7 @@ return [
 
 /* Frasa yang dipecah oleh tag HTML (susunan perkataan EN berbeza) */
 'html' => [
+    'Pengesahan <span>E-mel</span>' => '<span>Email</span> Verification',
     'Daftar Akaun <span>Pemilik Premis</span>' => '<span>Premises Owner</span> Registration',
     'SISTEM <span>eSEWAAN</span> MBAS' => '<span>eSEWAAN</span> MBAS SYSTEM',
 ],

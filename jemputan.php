@@ -5,16 +5,17 @@
 require_once __DIR__ . '/includes/config.php';
 
 $token = (string)($_GET['token'] ?? $_POST['token'] ?? '');
-$users = users_load();
-$uid = null;
+$acc = null;
+$inv = null;
 if (preg_match('/^[a-f0-9]{48}$/', $token)) {
-    $h = hash('sha256', $token);
-    foreach ($users as $id => $u) {
-        if (($u['status'] ?? '') === 'Dijemput' && !empty($u['invite_token']) && hash_equals($u['invite_token'], $h)) { $uid = $id; break; }
-    }
+    // Token disimpan sebagai hash SHA-256 dalam jadual user_invitations
+    $inv = db_row("SELECT i.id, i.user_id, i.expires_at, (i.expires_at < NOW()) AS expired FROM user_invitations i
+                     JOIN users u ON u.id = i.user_id
+                    WHERE i.token_hash = ? AND i.used_at IS NULL AND u.status = 'invited'", [hash('sha256', $token)]);
+    $acc = $inv ? user_by_id($inv['user_id']) : null;
 }
-$acc = $uid ? $users[$uid] : null;
-$expired = $acc && strtotime($acc['invite_expires']) < time();
+$uid = $acc ? $acc['id'] : null;   // ID pengguna (dipaparkan pada halaman)
+$expired = $acc && (int)$inv['expired'] === 1;   // dibandingkan dalam MySQL (zon waktu sama)
 $errors = [];
 $done = false;
 
@@ -26,11 +27,13 @@ if ($acc && !$expired && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!preg_match('/[A-Za-z]/', $p1) || !preg_match('/\d/', $p1)) $errors[] = 'Kata laluan mesti mengandungi huruf dan nombor.';
     if ($p1 !== $p2) $errors[] = 'Pengesahan kata laluan tidak sepadan.';
     if (!$errors) {
-        $users[$uid]['password'] = password_hash($p1, PASSWORD_DEFAULT);
-        $users[$uid]['status'] = 'Aktif';
-        $users[$uid]['activated'] = date('c');
-        unset($users[$uid]['invite_token'], $users[$uid]['invite_expires']);
-        users_save($users);
+        $pdo = db();
+        $pdo->beginTransaction();
+        db_run("UPDATE users SET password_hash = ?, status = 'active', email_verified_at = NOW() WHERE id = ? AND status = 'invited'",
+               [password_hash($p1, PASSWORD_DEFAULT), $acc['uid']]);
+        db_run('UPDATE user_invitations SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [$acc['uid']]);
+        $pdo->commit();
+        audit_log('admin.activate', 'users', $acc['uid'], ['status' => 'invited'], ['status' => 'active'], $acc['uid']);
         $done = true;
     }
 }
