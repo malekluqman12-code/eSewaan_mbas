@@ -579,3 +579,45 @@ img.mbas-logo { background: #fff; border-radius: 8px; padding: 3px; box-shadow: 
     .login-hero .hero-crest { height: 112px; }
     .login-hero .hero-top { margin-bottom: 28px; }
 }
+
+/* Daftar Akaun: logo rasmi MBAS di atas teks "PORTAL RASMI ..." (saiz sederhana) */
+.login-hero .hero-top-crest { flex-direction: column; align-items: flex-start; gap: 18px; }
+.login-hero .hero-top-crest .hero-crest { height: 128px; }
+.login-hero .hero-top-crest .hero-portal { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 1199.98px) {
+    .login-hero .hero-top-crest .hero-crest { height: 108px; }
+    .login-hero .hero-top-crest { gap: 14px; }
+}
+
+/* Daftar Akaun: kekuatan kata laluan, syarat & padanan */
+.pw-strength { margin-top: 6px; font-size: .74rem; color: var(--f-muted); }
+.pw-strength strong { font-weight: 700; color: var(--f-faint); }
+.pw-strength strong.lv1 { color: #B4202A; }
+.pw-strength strong.lv2 { color: #9A6700; }
+.pw-strength strong.lv3 { color: #1E7A4C; }
+.pw-rules { list-style: none; padding: 0; margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: .76rem; color: var(--f-muted); }
+.pw-rules li { display: flex; align-items: center; gap: 6px; }
+.pw-rules li i { font-size: .8rem; color: var(--f-faint); }
+.pw-rules li.ok { color: #1E7A4C; }
+.pw-rules li.ok i { color: #1E7A4C; }
+.pw-match { min-height: 0; margin-top: 6px; font-size: .74rem; font-weight: 600; display: flex; gap: 5px; align-items: center; }
+.pw-match:empty { display: none; }
+.pw-match.ok { color: #1E7A4C; }
+.pw-match.no { color: #9A6700; }
+.login-box .input-icon .form-control[autocomplete="new-password"] { padding-right: 44px; background-image: none; }
+
+/* Pengesahan OTP: 6 kotak digit & pemasa */
+.otp-boxes { display: flex; justify-content: center; gap: 10px; }
+.otp-box { width: 52px; height: 60px; padding: 0; text-align: center; font-family: 'Roboto Mono', monospace; font-size: 1.5rem; font-weight: 600; color: var(--f-navy);
+           border: 1px solid var(--f-border); border-radius: var(--f-radius-sm); background: var(--f-white); }
+.otp-box:focus { outline: 0; border-color: var(--f-royal); box-shadow: 0 0 0 3px rgba(37, 99, 166, .15); }
+.otp-box.filled { border-color: var(--f-primary); background: var(--f-light); }
+.otp-boxes.is-invalid .otp-box { border-color: #B4202A; }
+.otp-box:disabled { background: var(--f-bg); color: var(--f-faint); cursor: not-allowed; }
+.otp-timer-bar { height: 4px; border-radius: 4px; background: var(--f-line); overflow: hidden; margin-top: 12px; }
+.otp-timer-bar i { display: block; height: 100%; background: var(--f-royal); transition: width 1s linear; }
+.otp-timer-bar.low i { background: #C98A00; }
+@media (max-width: 420px) {
+    .otp-boxes { gap: 6px; }
+    .otp-box { width: 44px; height: 52px; font-size: 1.3rem; }
+}

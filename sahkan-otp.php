@@ -64,7 +64,10 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (!$done) $st = otp_status($user['uid']);
+if (!$done) {
+    $st = otp_status($user['uid']);
+    $st['ttl_secs'] = otp_rules()['ttl'] * 60;   // 5 minit = 300 saat (bar pemasa)
+}
 
 /** Sembunyikan sebahagian e-mel: ah***@contoh.mbas */
 function mask_email($email)
@@ -85,7 +88,7 @@ function mask_email($email)
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/mbas.css?v=10" rel="stylesheet">
-    <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
+    <link href="assets/css/tema-formal.css?v=11" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
 <body>
@@ -142,19 +145,23 @@ function mask_email($email)
                 <label class="form-label" for="code">Kod Pengesahan <span class="req">*</span></label>
                 <input class="form-control mono text-center<?= $error ? ' is-invalid' : '' ?>" id="code" name="code"
                        inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus required
-                       placeholder="••••••" style="font-size:1.6rem;letter-spacing:.5em;padding:12px">
+                       placeholder="••••••" style="font-size:1.6rem;letter-spacing:.5em;padding:12px"<?= $st['usable'] ? '' : ' disabled' ?>>
+                <div class="field-error d-none" id="codeError"><i class="bi bi-exclamation-circle"></i> <span></span></div>
+                <?php if ($st['usable']): ?>
+                    <div class="otp-timer-bar" aria-hidden="true"><i id="otpBar" style="width:<?= round(100 * $st['secs_left'] / max(1, $st['ttl_secs'])) ?>%"></i></div>
+                <?php endif; ?>
                 <div class="form-text d-flex justify-content-between mt-2">
-                    <span>
+                    <span id="otpTimer">
                     <?php if ($st['usable']): ?>
-                        <i class="bi bi-clock"></i> Kod tamat dalam <strong data-countdown="<?= $st['secs_left'] ?>" data-expired="Kod telah tamat tempoh."><?= sprintf('%d:%02d', intdiv($st['secs_left'], 60), $st['secs_left'] % 60) ?></strong>
+                        <i class="bi bi-clock"></i> Kod tamat dalam <strong data-countdown="<?= $st['secs_left'] ?>" data-total="<?= $st['ttl_secs'] ?>"><?= sprintf('%d:%02d', intdiv($st['secs_left'], 60), $st['secs_left'] % 60) ?></strong>
                     <?php else: ?>
                         <span class="text-danger"><i class="bi bi-exclamation-circle"></i> Tiada kod aktif. Sila minta kod baharu.</span>
                     <?php endif; ?>
                     </span>
-                    <?php if ($st['usable']): ?><span>Baki cubaan: <?= $st['tries_left'] ?></span><?php endif; ?>
+                    <?php if ($st['usable']): ?><span id="otpTries">Baki cubaan: <?= $st['tries_left'] ?></span><?php endif; ?>
                 </div>
 
-                <button type="submit" class="btn btn-mbas btn-login mt-4"><i class="bi bi-shield-check"></i> Sahkan Kod</button>
+                <button type="submit" class="btn btn-mbas btn-login mt-4" id="verifyBtn"<?= $st['usable'] ? '' : ' disabled' ?>><i class="bi bi-shield-check"></i> Sahkan Kod</button>
             </form>
 
             <form method="post" action="sahkan-otp.php" class="text-center mt-3">
@@ -187,24 +194,93 @@ function mask_email($email)
 <script src="assets/js/app.js?v=3"></script>
 <script>
 (function () {
-    // Kiraan detik: masa tamat kod & masa menunggu hantar semula
+    var MSG_EXPIRED = 'Kod telah tamat tempoh. Sila minta kod baharu.';
+    var MSG_INCOMPLETE = 'Sila masukkan kod 6 digit.';
+    var code = document.getElementById('code'), verifyBtn = document.getElementById('verifyBtn'), boxes = [];
+
+    // Kotak kod 6 digit (input asal disembunyikan tetapi tetap dihantar sebagai "code")
+    if (code) {
+        var wrap = document.createElement('div');
+        wrap.className = 'otp-boxes' + (code.classList.contains('is-invalid') ? ' is-invalid' : String());
+        wrap.setAttribute('role', 'group');
+        wrap.setAttribute('aria-label', 'Kod Pengesahan');
+        for (var i = 0; i < 6; i++) {
+            var b = document.createElement('input');
+            b.type = 'text'; b.className = 'otp-box'; b.inputMode = 'numeric'; b.maxLength = i === 0 ? 6 : 1;
+            b.autocomplete = i === 0 ? 'one-time-code' : 'off';
+            b.setAttribute('aria-label', 'Digit ' + (i + 1));
+            b.disabled = code.disabled;
+            wrap.appendChild(b); boxes.push(b);
+        }
+        code.parentNode.insertBefore(wrap, code);
+        code.type = 'hidden'; code.removeAttribute('autofocus');
+
+        var sync = function () {
+            code.value = boxes.map(function (x) { return x.value; }).join(String());
+            boxes.forEach(function (x) { x.classList.toggle('filled', !!x.value); });
+            if (code.value.length === 6) { wrap.classList.remove('is-invalid'); hideErr(); }
+        };
+        var fill = function (from, digits) {
+            for (var k = 0; k < digits.length && from + k < 6; k++) boxes[from + k].value = digits[k];
+            sync();
+            boxes[Math.min(from + digits.length, 5)].focus();
+        };
+        boxes.forEach(function (b, idx) {
+            b.addEventListener('input', function () {
+                var d = b.value.replace(/\D/g, String());
+                b.value = String();
+                if (d) fill(idx, d); else sync();
+            });
+            b.addEventListener('keydown', function (e) {
+                if (e.key === 'Backspace' && !b.value && idx > 0) { boxes[idx - 1].value = String(); boxes[idx - 1].focus(); sync(); e.preventDefault(); }
+                if (e.key === 'ArrowLeft' && idx > 0) boxes[idx - 1].focus();
+                if (e.key === 'ArrowRight' && idx < 5) boxes[idx + 1].focus();
+            });
+            b.addEventListener('paste', function (e) {
+                var d = ((e.clipboardData || window.clipboardData).getData('text') || String()).replace(/\D/g, String());
+                if (d) { e.preventDefault(); fill(idx, d.slice(0, 6 - idx)); }
+            });
+            b.addEventListener('focus', function () { b.select(); });
+        });
+        if (!code.disabled) boxes[0].focus();
+
+        code.form.addEventListener('submit', function (e) {
+            sync();
+            if (code.value.length !== 6) {
+                e.preventDefault();
+                wrap.classList.add('is-invalid');
+                showErr(MSG_INCOMPLETE);
+                var first = boxes.filter(function (x) { return !x.value; })[0];
+                if (first) first.focus();
+            }
+        });
+    }
+    function showErr(m) { var el = document.getElementById('codeError'); if (!el) return; el.querySelector('span').textContent = m; el.classList.remove('d-none'); }
+    function hideErr() { var el = document.getElementById('codeError'); if (el) el.classList.add('d-none'); }
+
+    // Kiraan detik: masa tamat kod (dengan bar pemasa) & masa menunggu hantar semula
     document.querySelectorAll('[data-countdown]').forEach(function (el) {
         var s = parseInt(el.getAttribute('data-countdown'), 10), mmss = el.textContent.indexOf(':') > -1;
+        var total = parseInt(el.getAttribute('data-total') || '0', 10), bar = document.getElementById('otpBar');
         var t = setInterval(function () {
             s--;
+            if (bar && total) { bar.style.width = Math.max(0, 100 * s / total) + '%'; bar.parentNode.classList.toggle('low', s <= 60); }
             if (s <= 0) {
                 clearInterval(t);
                 var btn = el.getAttribute('data-enable');
-                if (btn) { document.getElementById(btn).disabled = false; var w = document.getElementById('resendWait'); if (w) w.remove(); }
-                else el.parentNode.innerHTML = '<span class="text-danger">' + el.getAttribute('data-expired') + '</span>';
+                if (btn) { document.getElementById(btn).disabled = false; var w = document.getElementById('resendWait'); if (w) w.remove(); return; }
+                // Kod tamat: kunci kotak & butang, minta kod baharu
+                var timer = document.getElementById('otpTimer');
+                timer.innerHTML = '<span class="text-danger"><i class="bi bi-exclamation-circle"></i> </span>';
+                timer.firstChild.appendChild(document.createTextNode(MSG_EXPIRED));
+                var tries = document.getElementById('otpTries'); if (tries) tries.remove();
+                boxes.forEach(function (x) { x.disabled = true; });
+                if (verifyBtn) verifyBtn.disabled = true;
                 return;
             }
             el.textContent = mmss ? Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) : s;
         }, 1000);
     });
-    // Hanya digit dalam kotak kod
-    var c = document.getElementById('code');
-    if (c) c.addEventListener('input', function () { c.value = c.value.replace(/\D/g, '').slice(0, 6); });
 })();
 </script>
 </body>

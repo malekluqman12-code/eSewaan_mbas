@@ -370,6 +370,12 @@ return [
     'Had hantar semula telah dicapai. Sila cuba lagi selepas 1 jam.' => 'Resend limit reached. Please try again after 1 hour.',
     'Kod baharu telah dihantar ke e-mel anda.' => 'A new code has been sent to your email.',
     'Sila masukkan kod 6 digit.' => 'Please enter the 6-digit code.',
+    // Daftar Akaun: kekuatan kata laluan & pengesahan input
+    'Kekuatan kata laluan:' => 'Password strength:', 'Lemah' => 'Weak', 'Sederhana' => 'Fair', 'Kuat' => 'Strong',
+    'Sekurang-kurangnya 8 aksara' => 'At least 8 characters', 'Mengandungi huruf' => 'Contains letters', 'Mengandungi nombor' => 'Contains numbers',
+    'Kata laluan sepadan.' => 'Passwords match.', 'Kata laluan belum sepadan.' => 'Passwords do not match yet.',
+    'Sila masukkan semula kata laluan.' => 'Please re-enter your password.',
+    'Sila semak semula maklumat yang ditanda.' => 'Please review the highlighted fields.',
     'Kod telah tamat tempoh. Sila minta kod baharu.' => 'The code has expired. Please request a new code.',
     'Terlalu banyak cubaan salah. Sila minta kod baharu.' => 'Too many incorrect attempts. Please request a new code.',
     'Kod tidak sah. Had cubaan telah dicapai. Sila minta kod baharu.' => 'Invalid code. The attempt limit has been reached. Please request a new code.',
@@ -400,6 +406,7 @@ return [
 'patterns' => [
     'Baki cubaan: (\d+)\.?' => 'Attempts left: $1',
     'Baki hantar semula: (\d+)' => 'Resends left: $1',
+    'Sila semak semula (\d+) maklumat yang ditanda\.' => 'Please review the $1 highlighted field(s).',
     'Kod tidak sah\. Baki cubaan: (\d+)\.' => 'Invalid code. Attempts left: $1.',
     'Sila tunggu (\d+) saat sebelum meminta kod baharu\.' => 'Please wait $1 seconds before requesting a new code.',
     'Memaparkan (\S+) daripada (\S+) rekod' => 'Showing $1 of $2 records',

@@ -111,7 +111,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/mbas.css?v=10" rel="stylesheet">
-    <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
+    <link href="assets/css/tema-formal.css?v=11" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
 <body>
@@ -119,9 +119,13 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 <div class="login-page">
 
     <section class="login-hero">
-        <div class="hero-top">
-            <span class="stripe"><i style="background:#F4C542"></i><i style="background:#fff"></i><i style="background:#D92732"></i></span>
-            PORTAL RASMI <?= strtoupper(ORG_NAME) ?>
+        <div class="hero-top hero-top-crest">
+            <img src="assets/images/logo-rasmi-mbas-daftar.png" class="hero-crest" width="576" height="589"
+                 alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
+            <span class="hero-portal">
+                <span class="stripe"><i style="background:#F4C542"></i><i style="background:#fff"></i><i style="background:#D92732"></i></span>
+                PORTAL RASMI <?= strtoupper(ORG_NAME) ?>
+            </span>
         </div>
         <div class="hero-content">
             <h2>Daftar akaun portal Pemilik Premis.</h2>
@@ -144,7 +148,9 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
             </div>
 
             <?php if ($errors): ?>
-                <div class="login-error"><i class="bi bi-exclamation-circle-fill"></i> Sila semak semula <?= count($errors) ?> maklumat yang ditanda.</div>
+                <div class="login-error" id="formError"><i class="bi bi-exclamation-circle-fill"></i> <span>Sila semak semula <?= count($errors) ?> maklumat yang ditanda.</span></div>
+            <?php else: ?>
+                <div class="login-error d-none" id="formError" role="alert"><i class="bi bi-exclamation-circle-fill"></i> <span></span></div>
             <?php endif; ?>
 
             <form class="login-box" method="post" action="daftar.php" novalidate>
@@ -182,7 +188,8 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                             <input type="password" class="form-control<?= inv($errors, 'password') ?>" id="password" name="password" minlength="8" autocomplete="new-password" required>
                             <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
                         </div>
-                        <div class="pw-meter" id="pwMeter"><i></i><i></i><i></i></div>
+                        <div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i></div>
+                        <div class="pw-strength" id="pwStrength" aria-live="polite"><span>Kekuatan kata laluan:</span> <strong>—</strong></div>
                         <?= fld_err($errors, 'password') ?>
                     </div>
                     <div class="col-sm-6">
@@ -190,10 +197,18 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                         <div class="input-icon">
                             <i class="bi bi-lock"></i>
                             <input type="password" class="form-control<?= inv($errors, 'password2') ?>" id="password2" name="password2" minlength="8" autocomplete="new-password" required>
+                            <button type="button" class="pw-toggle" data-toggle-password="password2" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
                         </div>
+                        <div class="pw-match" id="pwMatch" aria-live="polite"></div>
                         <?= fld_err($errors, 'password2') ?>
                     </div>
-                    <div class="col-12"><div class="form-text mt-0">Sekurang-kurangnya 8 aksara, gabungan huruf dan nombor.</div></div>
+                    <div class="col-12">
+                        <ul class="pw-rules" id="pwRules">
+                            <li data-rule="len"><i class="bi bi-circle"></i> Sekurang-kurangnya 8 aksara</li>
+                            <li data-rule="alpha"><i class="bi bi-circle"></i> Mengandungi huruf</li>
+                            <li data-rule="digit"><i class="bi bi-circle"></i> Mengandungi nombor</li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="form-check consent mt-4 mb-4<?= isset($errors['setuju']) ? ' is-invalid' : '' ?>">
@@ -218,19 +233,85 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
     // Format automatik No. KP: 780512-02-5531
     var ic = document.getElementById('ic');
     if (ic) ic.addEventListener('input', function () {
-        var d = ic.value.replace(/\D/g, '').slice(0, 12), o = d.slice(0, 6);
+        var d = ic.value.replace(/\D/g, String()).slice(0, 12), o = d.slice(0, 6);
         if (d.length > 6) o += '-' + d.slice(6, 8);
         if (d.length > 8) o += '-' + d.slice(8);
         ic.value = o;
     });
-    // Meter kekuatan kata laluan
-    var pw = document.getElementById('password'), m = document.getElementById('pwMeter');
-    if (pw) pw.addEventListener('input', function () {
-        var v = pw.value, s = 0;
-        if (v.length >= 8) s++;
-        if (/[A-Za-z]/.test(v) && /\d/.test(v)) s++;
-        if (v.length >= 12 || /[^A-Za-z0-9]/.test(v)) s++;
-        m.className = 'pw-meter s' + (v ? s : 0);
+    var form = document.querySelector('form.login-box');
+    var pw = document.getElementById('password'), pw2 = document.getElementById('password2');
+
+    // Meter & label kekuatan kata laluan + senarai syarat
+    var meter = document.getElementById('pwMeter'), label = document.querySelector('#pwStrength strong');
+    var LEVEL = [null, 'Lemah', 'Sederhana', 'Kuat'];
+    function strength() {
+        var v = pw.value, ok = { len: v.length >= 8, alpha: /[A-Za-z]/.test(v), digit: /\d/.test(v) }, s = 0;
+        if (ok.len) s++;
+        if (ok.alpha && ok.digit) s++;
+        if (s === 2 && (v.length >= 12 || /[^A-Za-z0-9]/.test(v))) s++;
+        if (v && s === 0) s = 1;
+        meter.className = 'pw-meter s' + (v ? s : 0);
+        label.textContent = v ? LEVEL[s] : '\u2014';
+        label.className = v ? 'lv' + s : String();
+        document.querySelectorAll('#pwRules li').forEach(function (li) {
+            var pass = ok[li.getAttribute('data-rule')];
+            li.classList.toggle('ok', pass);
+            li.querySelector('i').className = pass ? 'bi bi-check-circle-fill' : 'bi bi-circle';
+        });
+    }
+    function match() {
+        var box = document.getElementById('pwMatch');
+        if (!pw2.value) { box.textContent = String(); box.className = 'pw-match'; return; }
+        var same = pw.value === pw2.value;
+        if (!same && pw2.classList.contains("is-invalid")) { box.textContent = String(); box.className = "pw-match"; return; }   // ralat sudah dipaparkan di bawah
+        box.innerHTML = '<i class="bi ' + (same ? 'bi-check-circle-fill' : 'bi-x-circle-fill') + '"></i> ';
+        box.appendChild(document.createTextNode(same ? 'Kata laluan sepadan.' : 'Kata laluan belum sepadan.'));
+        box.className = 'pw-match ' + (same ? 'ok' : 'no');
+    }
+    pw.addEventListener('input', function () { strength(); match(); });
+    pw2.addEventListener('input', match);
+    if (pw.value) strength();
+
+    // Pengesahan input di pelayar (syarat sama seperti pelayan dalam daftar.php)
+    var RULES = {
+        name: function (v) { return v.trim().length >= 3 ? 0 : 'Sila masukkan nama penuh seperti dalam kad pengenalan.'; },
+        ic: function (v) { return /^\d{12}$/.test(v.replace(/\D/g, String())) ? 0 : 'No. kad pengenalan mesti 12 digit (cth: 780512-02-5531).'; },
+        phone: function (v) { return /^0\d{8,10}$/.test(v.replace(/\D/g, String())) ? 0 : 'No. telefon tidak sah (cth: 012-345 6789).'; },
+        email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? 0 : 'Alamat e-mel tidak sah.'; },
+        password: function (v) { return v.length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v) ? 0 : 'Kata laluan mesti sekurang-kurangnya 8 aksara dengan huruf dan nombor.'; },
+        password2: function (v) { return !v ? 'Sila masukkan semula kata laluan.' : (v === pw.value ? 0 : 'Pengesahan kata laluan tidak sepadan.'); },
+        setuju: function (v, el) { return el.checked ? 0 : 'Sila sahkan maklumat dan persetujuan sebelum mendaftar.'; }
+    };
+    function holder(el) { return el.type === 'checkbox' ? el.closest('.consent') : el.closest('[class*="col-"]'); }
+    function check(el) {
+        var msg = RULES[el.name](el.value, el), h = holder(el), box = h.querySelector('.field-error');
+        el.classList.toggle('is-invalid', !!msg);
+        if (el.type === 'checkbox') h.classList.toggle('is-invalid', !!msg);
+        if (el === pw2) match();
+        if (!msg) { if (box) box.remove(); return true; }
+        if (!box) { box = document.createElement('div'); box.className = 'field-error'; h.appendChild(box); }
+        box.innerHTML = '<i class="bi bi-exclamation-circle"></i> ';
+        box.appendChild(document.createTextNode(msg));
+        return false;
+    }
+    Object.keys(RULES).forEach(function (n) {
+        var el = form.elements[n];
+        if (!el) return;
+        // Semak apabila pengguna meninggalkan medan; selepas itu semak semasa menaip
+        el.addEventListener(el.type === 'checkbox' ? 'change' : 'blur', function () { el.dataset.touched = 1; check(el); });
+        el.addEventListener('input', function () { if (el.dataset.touched || el.classList.contains('is-invalid')) check(el); });
+    });
+    pw.addEventListener('input', function () { if (pw2.dataset.touched) check(pw2); });
+
+    form.addEventListener('submit', function (ev) {
+        var bad = Object.keys(RULES).map(function (n) { return form.elements[n]; })
+            .filter(function (el) { return el && !check(el); });
+        var fe = document.getElementById('formError');
+        if (!bad.length) { fe.classList.add('d-none'); return; }
+        ev.preventDefault();
+        fe.querySelector('span').textContent = 'Sila semak semula maklumat yang ditanda.';
+        fe.classList.remove('d-none');
+        bad[0].focus();
     });
 })();
 </script>
