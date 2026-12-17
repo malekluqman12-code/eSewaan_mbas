@@ -126,7 +126,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                         <li><a class="dropdown-item" href="pengguna.php"><i class="bi bi-person-gear"></i> <?= e(t('Pengurusan Admin')) ?></a></li>
                         <li><a class="dropdown-item" href="tetapan.php"><i class="bi bi-gear"></i> <?= e(t('Tetapan Sistem')) ?></a></li>
                     <?php endif; ?>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-key"></i> <?= e(t('Tukar Kata Laluan')) ?></a></li>
+                    <li><a class="dropdown-item" href="tukar-kata-laluan.php"><i class="bi bi-key"></i> <?= e(t('Tukar Kata Laluan')) ?></a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item text-danger" href="logout.php"><i class="bi bi-box-arrow-left"></i> <?= e(t('Log Keluar')) ?></a></li>
                 </ul>

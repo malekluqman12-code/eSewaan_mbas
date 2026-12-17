@@ -1,0 +1,7 @@
+# eSewaan MBAS — perlindungan asas (Apache Laragon)
+# Sekat fail & folder tersembunyi seperti .git, .gitignore, .env dan .htaccess
+RedirectMatch 404 /\.(?!well-known/)
+# Sekat fail pangkalan data / log jika tersalah letak di luar folder database/
+<FilesMatch "\.(sql|log)$">
+    Require all denied
+</FilesMatch>

@@ -113,6 +113,6 @@ if ($acc && !$expired && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="login-help">Pautan jemputan sah selama <?= INVITE_DAYS ?> hari dan hanya boleh digunakan sekali.</p>
     </div>
 </div>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/app.js?v=5"></script>
 </body>
 </html>

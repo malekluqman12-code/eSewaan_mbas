@@ -191,7 +191,7 @@ function mask_email($email)
         </div>
     </section>
 </div>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/app.js?v=5"></script>
 <script>
 (function () {
     var MSG_EXPIRED = 'Kod telah tamat tempoh. Sila minta kod baharu.';

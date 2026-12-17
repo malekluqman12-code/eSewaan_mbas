@@ -38,7 +38,7 @@ function status_badge($status)
 {
     $map = [
         'Aktif' => 'success', 'Dibayar' => 'success', 'Selesai' => 'success', 'Berjaya' => 'success',
-        'Kosong' => 'info', 'Baharu' => 'info',
+        'Kosong' => 'info', 'Baharu' => 'info', 'Disewa' => 'success', 'Penyelenggaraan' => 'warning',
         'Diluluskan' => 'success', 'Ditolak' => 'danger', 'Dalam Semakan' => 'warning', 'Dijemput' => 'warning',
         'Belum Bayar' => 'warning', 'Menunggu' => 'warning', 'Hampir Tamat' => 'warning', 'Separa' => 'warning',
         'Tunggakan' => 'danger', 'Tamat' => 'danger', 'Tidak Aktif' => 'danger', 'Gagal' => 'danger', 'Kritikal' => 'danger',
@@ -95,6 +95,30 @@ function filter_bar($placeholder = 'Cari...', $filters = [])
     }
     $h .= '<button class="btn btn-light-mbas"><i class="bi bi-funnel"></i> Tapis</button></div>';
     return $h;
+}
+
+/**
+ * Pagination sebenar (pautan ?page=N, parameter GET lain dikekalkan).
+ * Pulangkan HTML footer jadual yang sama gaya dengan pager().
+ */
+function pager_nav($total, $page, $perPage)
+{
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page = min(max(1, (int)$page), $pages);
+    $from = $total ? ($page - 1) * $perPage + 1 : 0;
+    $to = min($total, $page * $perPage);
+    $url = function ($p) { $q = $_GET; $q['page'] = $p; unset($q['lang']); return '?' . e(http_build_query($q)); };
+    $h = '<div class="table-footer"><span>Memaparkan ' . ($from ? $from . '–' . $to : '0') . ' daripada ' . number_format($total) . ' rekod</span>';
+    if ($pages > 1) {
+        $h .= '<ul class="pagination pagination-sm mb-0">';
+        $h .= '<li class="page-item' . ($page <= 1 ? ' disabled' : '') . '"><a class="page-link" href="' . $url($page - 1) . '" aria-label="Sebelum"><i class="bi bi-chevron-left"></i></a></li>';
+        for ($p = max(1, $page - 2); $p <= min($pages, $page + 2); $p++) {
+            $h .= '<li class="page-item' . ($p === $page ? ' active' : '') . '"><a class="page-link" href="' . $url($p) . '">' . $p . '</a></li>';
+        }
+        $h .= '<li class="page-item' . ($page >= $pages ? ' disabled' : '') . '"><a class="page-link" href="' . $url($page + 1) . '" aria-label="Seterusnya"><i class="bi bi-chevron-right"></i></a></li>';
+        $h .= '</ul>';
+    }
+    return $h . '</div>';
 }
 
 /** Pagination standard (paparan) */

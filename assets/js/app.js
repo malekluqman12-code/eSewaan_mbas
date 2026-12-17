@@ -93,7 +93,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2) Pengesahan sebelum padam (butang Padam dalam jadual)
     document.addEventListener('click', function (ev) {
         var b = ev.target.closest('.row-actions .btn-icon.danger');
-        if (!b) return;
+        // Butang dalam <form> sebenar (cth. Nyahaktifkan / Batalkan jemputan Admin) dihantar
+        // ke pelayan seperti biasa — jangan pintas.
+        if (!b || b.closest('form')) return;
         ev.preventDefault();
         var row = b.closest('tr, .list-row');
         var name = row ? (row.querySelector('.cell-main, .mono, .title') || {}).textContent : '';
@@ -104,7 +106,8 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // 3) Carian & penapis jadual (sisi pelanggan) pada setiap .filter-bar
-    document.querySelectorAll('.filter-bar').forEach(function (bar) {
+    // (Bar bertanda data-server-filter ditapis oleh pelayan melalui GET — tidak disentuh di sini.)
+    document.querySelectorAll('.filter-bar:not([data-server-filter])').forEach(function (bar) {
         var card = bar.closest('.card-mbas') || bar.parentElement;
         var tbody = card && card.querySelector('table tbody');
         if (!tbody) return;

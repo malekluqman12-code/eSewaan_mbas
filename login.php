@@ -146,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </section>
 </div>
-<script src="assets/js/app.js?v=3"></script>
+<script src="assets/js/app.js?v=5"></script>
 <script>
 (function () {
     var label = document.getElementById('username-label'), input = document.getElementById('username');

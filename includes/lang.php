@@ -275,7 +275,7 @@ function i18n_translate_html($html)
 /** Terjemah atribut yang dipaparkan kepada pengguna dalam satu tag. */
 function i18n_attrs($tag)
 {
-    $tag = preg_replace_callback('~\b(placeholder|title|aria-label|alt|data-confirm|data-demo-save|data-title|data-bs-original-title)="([^"]*)"~i',
+    $tag = preg_replace_callback('~\b(placeholder|title|aria-label|alt|data-confirm|data-demo-save|data-title|data-title-new|data-title-edit|data-bs-original-title)="([^"]*)"~i',
         fn($m) => $m[1] . '="' . i18n_html_text($m[2]) . '"', $tag);
     // Butang input (value dipaparkan sebagai teks butang)
     if (preg_match('~^<input\b[^>]*\btype="(submit|button|reset)"~i', $tag)) {

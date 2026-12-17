@@ -13,3 +13,6 @@ Thumbs.db
 
 # E-mel pembangunan (MAIL_MODE = log) — mengandungi kod OTP
 data/mail/
+
+# Backup database (mengandungi hash kata laluan) — jangan naikkan ke GitHub
+database/backup/
