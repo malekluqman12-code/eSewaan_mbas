@@ -1,5 +1,10 @@
 <?php
 $PAGE = 'dashboard'; $TITLE = 'Dashboard'; $CRUMB = 'Dashboard';
+require_once __DIR__ . '/includes/config.php';
+require_access(STAFF);
+require_once __DIR__ . '/includes/notif.php';
+// Peringatan sewaan hampir tamat (sekali bagi setiap perjanjian; hanya jika tetapan notif_auto aktif)
+notif_rental_expiring();
 require __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/dash_data.php';
 

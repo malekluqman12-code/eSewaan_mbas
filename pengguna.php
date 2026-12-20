@@ -37,6 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_access(['superadmin']);
     csrf_check();
     $me = current_user()['uid'];
+    require_once __DIR__ . '/includes/notif.php';
+    $meName = current_user()['name'];
     $act = $_POST['action'] ?? '';
     $id = normalize_login($_POST['id'] ?? '');
     $target = $id !== '' ? user_by_key($id) : null;
@@ -70,6 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token = new_invite($newId, $me);
         $pdo->commit();
         audit_log('admin.invite', 'users', $newId, null, ['username' => $uid, 'email' => $email, 'perms' => $perms]);
+        notif_admin_activity('admin_invite', 'Admin baharu dijemput', $meName . ' menjemput ' . $name . ' (' . $uid . ') sebagai Admin MBAS.', $me);
         set_flash(invite_box($name, $token));
     }
     elseif (!$target || $target['role'] !== 'admin') {
@@ -79,12 +82,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $perms = clean_perms($_POST['perms'] ?? []);
         user_set_perms($target['uid'], $perms, $me);
         audit_log('admin.permissions', 'users', $target['uid'], ['perms' => $target['perms']], ['perms' => $perms]);
+        notif_admin_activity('admin_permissions', 'Kebenaran Admin dikemaskini', 'Kebenaran ' . $target['name'] . ' (' . $target['id'] . ') dikemaskini kepada ' . count($perms) . ' modul oleh ' . $meName . '.', $me);
+        notif_admin_perms_changed($target['uid'], count($perms));
         set_flash('Kebenaran <strong>' . e($target['name']) . '</strong> dikemaskini: ' . count($perms) . ' modul. Perubahan berkuat kuasa serta-merta.');
     }
     elseif ($act === 'toggle' && $target['status'] !== 'Dijemput') {
         $new = $target['status_code'] === 'active' ? 'inactive' : 'active';
         db_run('UPDATE users SET status = ? WHERE id = ?', [$new, $target['uid']]);
         audit_log('admin.status', 'users', $target['uid'], ['status' => $target['status_code']], ['status' => $new]);
+        notif_admin_activity('admin_status', 'Status akaun Admin dikemaskini', 'Akaun ' . $target['name'] . ' (' . $target['id'] . ') kini ' . STATUS_BM[$new] . '.', $me);
         set_flash('Akaun <strong>' . e($target['name']) . '</strong> kini ' . strtolower(STATUS_BM[$new]) . '.');
     }
     elseif ($act === 'reinvite' && $target['status'] === 'Dijemput') {
@@ -96,6 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Kebenaran & jemputan dipadam bersama (ON DELETE CASCADE)
         db_run("DELETE FROM users WHERE id = ? AND status = 'invited'", [$target['uid']]);
         audit_log('admin.revoke', 'users', $target['uid'], ['username' => $target['id'], 'email' => $target['email']]);
+        notif_admin_activity('admin_revoke', 'Jemputan Admin dibatalkan', 'Jemputan untuk ' . $target['name'] . ' (' . $target['id'] . ') telah dibatalkan oleh ' . $meName . '.', $me);
         set_flash('Jemputan untuk <strong>' . e($target['name']) . '</strong> telah dibatalkan.');
     }
     header('Location: pengguna.php'); exit;

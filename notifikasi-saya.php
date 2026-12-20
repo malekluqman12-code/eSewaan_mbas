@@ -1,30 +1,31 @@
 <?php
+/**
+ * Notifikasi (Pemilik Premis): hanya notifikasi milik pemilik yang log masuk.
+ */
 $PAGE = 'notifikasi-saya'; $TITLE = 'Notifikasi'; $ALLOW = ['pemilik'];
-require __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/config.php';
+require_access($ALLOW);
+require_once __DIR__ . '/includes/notif.php';
 
-$items = [
-    ['bi-hourglass-split', 'background:#FDF5DC;color:#8A6A00', 'Bukti pembayaran diterima', 'Bukti BK-0101 bagi bil September 2026 sedang disemak oleh pihak MBAS.', '10/12/2026', true],
-    ['bi-receipt', '', 'Resit pembayaran', 'Pembayaran RM 450.00 bagi bil Disember 2026 berjaya. Resit RS-2026-01284 tersedia.', '10/12/2026', true],
-    ['bi-calendar-event', '', 'Bil baharu dikeluarkan', 'Bil Januari 2027 berjumlah RM 450.00 telah dikeluarkan. Tarikh akhir 31/01/2027.', '01/12/2026', false],
-    ['bi-file-earmark-text', 'background:#FDF5DC;color:#8A6A00', 'Perjanjian hampir tamat', 'Perjanjian SW-2024-0311 akan tamat pada 31/12/2026. Sila mohon pembaharuan.', '01/12/2026', false],
-    ['bi-x-circle', 'background:#FDECEE;color:#D92732', 'Bukti pembayaran ditolak', 'Bukti BK-0071 ditolak: gambar tidak jelas. Sila hantar semula.', '05/10/2026', false],
-];
+$uid = (int)current_user()['uid'];
+$self = 'notifikasi-saya.php';
+notif_handle_post($uid, $self);
+[$notifs, $total, $counts, $page] = notif_load($uid, 'semua', $_GET['page'] ?? 1);
+
+require __DIR__ . '/includes/header.php';
 ?>
 
 <?php page_header('Notifikasi', 'Makluman berkaitan akaun sewaan anda.',
-    '<button class="btn btn-light-mbas"><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button>'); ?>
+    '<form method="post" action="' . e($self) . '" class="d-inline">' . csrf_field()
+  . '<input type="hidden" name="action" value="read_all">'
+  . '<button type="submit" class="btn btn-light-mbas"' . ($counts['belum'] ? '' : ' disabled') . '><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button></form>'); ?>
 
 <div class="card-mbas" style="max-width:860px">
-    <?php foreach ($items as [$icon, $style, $title, $msg, $time, $unread]): ?>
-        <div class="list-row" style="<?= $unread ? 'background:#F3F8FE' : '' ?>">
-            <span class="stat-icon" style="width:42px;height:42px;font-size:1.05rem;<?= $style ?>"><i class="bi <?= $icon ?>"></i></span>
-            <div class="grow">
-                <div class="title"><?= e($title) ?> <?php if ($unread): ?><span class="badge-status badge-info ms-1">Baharu</span><?php endif; ?></div>
-                <div class="meta mt-1" style="color:var(--mbas-text)"><?= e($msg) ?></div>
-                <div class="meta mt-1"><i class="bi bi-clock me-1"></i><?= $time ?></div>
-            </div>
-        </div>
-    <?php endforeach; ?>
+    <?php foreach ($notifs as $n) echo notif_row($n, $self); ?>
+    <?php if (!$notifs): ?>
+        <div class="list-row"><div class="grow text-center meta py-3">Tiada notifikasi.</div></div>
+    <?php endif; ?>
+    <?php if ($total > NOTIF_PER_PAGE) echo pager_nav($total, $page, NOTIF_PER_PAGE); ?>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

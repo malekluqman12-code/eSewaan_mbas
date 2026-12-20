@@ -34,6 +34,8 @@ if ($acc && !$expired && $_SERVER['REQUEST_METHOD'] === 'POST') {
         db_run('UPDATE user_invitations SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [$acc['uid']]);
         $pdo->commit();
         audit_log('admin.activate', 'users', $acc['uid'], ['status' => 'invited'], ['status' => 'active'], $acc['uid']);
+        require_once __DIR__ . '/includes/notif.php';
+        notif_admin_activity('admin_activated', 'Akaun Admin diaktifkan', $acc['name'] . ' (' . $acc['id'] . ') telah mengaktifkan akaun Admin MBAS.', $acc['uid']);
         $done = true;
     }
 }

@@ -1,51 +1,49 @@
 <?php
+/**
+ * Notifikasi (staf): notifikasi milik pengguna yang log masuk, daripada jadual `notifications`.
+ * Akses: semua staf (peti notifikasi peribadi, ditapis ikut peranan & modul). Hebahan & tetapan: modul `notifikasi`.
+ * Tab (GET ?tab=): semua, belum, pembayaran, tunggakan, sewaan. Tindakan: lihat includes/notif.php.
+ */
 $PAGE = 'notifikasi'; $TITLE = 'Notifikasi';
+$PERM = false;   // peti notifikasi peribadi: semua staf; modul `notifikasi` untuk hebahan & tetapan sahaja
+require_once __DIR__ . '/includes/config.php';
+require_access(STAFF);
+$canManage = can('notifikasi');
+require_once __DIR__ . '/includes/notif.php';
+
+$uid = (int)current_user()['uid'];
+$tab = isset(NOTIF_TABS[$_GET['tab'] ?? '']) ? $_GET['tab'] : 'semua';
+$self = 'notifikasi.php' . ($tab !== 'semua' ? '?tab=' . $tab : '');
+notif_handle_post($uid, $self);
+[$notifs, $total, $counts, $page] = notif_load($uid, $tab, $_GET['page'] ?? 1);
+
 require __DIR__ . '/includes/header.php';
 
-$items = [
-    ['bi-exclamation-octagon', 'danger', 'Tunggakan melebihi 3 bulan', 'Akaun AK-100340 (Warung Kopi Mak Long) telah tertunggak selama 5 bulan. Jumlah baki RM 1,100.00.', '10 minit lalu', true],
-    ['bi-cash-coin', 'blue', 'Pembayaran diterima', 'Bayaran RM 450.00 diterima daripada Kedai Runcit Pak Mat melalui FPX.', '1 jam lalu', true],
-    ['bi-hourglass-split', 'yellow', 'Perjanjian hampir tamat', 'Perjanjian SW-2024-0311 (Lot G-12, Pekan Rabu) akan tamat pada 31/12/2026.', '3 jam lalu', true],
-    ['bi-file-earmark-plus', 'blue', 'Permohonan sewaan baharu', 'Lim Chee Keong memohon sewaan Lot G-20, Pekan Rabu. Menunggu semakan.', 'Semalam', false],
-    ['bi-envelope-check', 'blue', 'Notis peringatan dihantar', '24 notis peringatan tunggakan telah dihantar melalui SMS dan e-mel.', 'Semalam', false],
-    ['bi-gear', 'neutral', 'Kemaskini sistem', 'Kadar sewa baharu bagi Pasar Besar Alor Setar berkuat kuasa 1 Januari 2027.', '3 hari lalu', false],
-];
-$iconStyle = [
-    'danger'  => 'background:#FDECEE;color:#D92732',
-    'yellow'  => 'background:#FDF5DC;color:#8A6A00',
-    'blue'    => '',
-    'neutral' => 'background:#EEF2F7;color:#5A6B7E',
-];
+$readAll = '<form method="post" action="' . e($self) . '" class="d-inline">' . csrf_field()
+         . '<input type="hidden" name="action" value="read_all">'
+         . '<button type="submit" class="btn btn-light-mbas"' . ($counts['belum'] ? '' : ' disabled') . '><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button></form>';
 ?>
 
 <?php page_header('Notifikasi', 'Makluman sistem, pembayaran dan peringatan.',
-    '<button class="btn btn-light-mbas"><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button>'
-  . '<button class="btn btn-mbas"><i class="bi bi-megaphone"></i> Hantar Hebahan</button>'); ?>
+    $readAll . ($canManage ? '<button class="btn btn-mbas"><i class="bi bi-megaphone"></i> Hantar Hebahan</button>' : '')); ?>
 
 <div class="row g-4">
-    <div class="col-lg-8">
+    <div class="col-lg-<?= $canManage ? 8 : 12 ?>">
         <div class="card-mbas">
             <div class="nav-tabs-mbas">
-                <a href="#" class="active">Semua</a>
-                <a href="#">Belum Dibaca <span class="nav-pill">3</span></a>
-                <a href="#">Pembayaran</a>
-                <a href="#">Tunggakan</a>
-                <a href="#">Sewaan</a>
+                <?php foreach (NOTIF_TABS as $k => [$label]): ?>
+                    <a href="notifikasi.php<?= $k !== 'semua' ? '?tab=' . $k : '' ?>"<?= $tab === $k ? ' class="active" aria-current="page"' : '' ?> data-tab="<?= $k ?>"><?= e($label) ?><?php if ($k === 'belum' && $counts['belum']): ?> <span class="nav-pill"><?= (int)$counts['belum'] ?></span><?php endif; ?></a>
+                <?php endforeach; ?>
             </div>
-            <?php foreach ($items as [$icon, $tone, $title, $msg, $time, $unread]): ?>
-                <div class="list-row" style="<?= $unread ? 'background:#F3F8FE' : '' ?>">
-                    <span class="stat-icon" style="width:42px;height:42px;font-size:1.05rem;<?= $iconStyle[$tone] ?>"><i class="bi <?= $icon ?>"></i></span>
-                    <div class="grow">
-                        <div class="title"><?= e($title) ?> <?php if ($unread): ?><span class="badge-status badge-info ms-1">Baharu</span><?php endif; ?></div>
-                        <div class="meta mt-1" style="color:var(--mbas-text)"><?= e($msg) ?></div>
-                        <div class="meta mt-1"><i class="bi bi-clock me-1"></i><?= $time ?></div>
-                    </div>
-                    <button class="btn-icon" title="Pilihan"><i class="bi bi-three-dots"></i></button>
-                </div>
-            <?php endforeach; ?>
+            <?php foreach ($notifs as $n) echo notif_row($n, $self); ?>
+            <?php if (!$notifs): ?>
+                <div class="list-row"><div class="grow text-center meta py-3"><?= $tab === 'semua' ? 'Tiada notifikasi.' : 'Tiada notifikasi dalam kategori ini.' ?></div></div>
+            <?php endif; ?>
+            <?php if ($total > NOTIF_PER_PAGE) echo pager_nav($total, $page, NOTIF_PER_PAGE); ?>
         </div>
     </div>
 
+    <?php if ($canManage): ?>
     <div class="col-lg-4">
         <div class="card-mbas">
             <div class="card-head"><div><h2>Tetapan Pemberitahuan</h2><div class="sub">Saluran notifikasi automatik</div></div></div>
@@ -60,6 +58,7 @@ $iconStyle = [
             </div>
         </div>
     </div>
+    <?php endif; ?>
 </div>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>

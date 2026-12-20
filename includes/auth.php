@@ -313,6 +313,11 @@ function menu_for($user)
     foreach ($MODULES as $key => [$label, $icon, $file, $group]) {
         if (can($key)) $menu[$group][$key] = [$label, $icon, $file];
     }
+    // Peti notifikasi peribadi untuk semua staf (modul `notifikasi` hanya untuk hebahan & tetapan pemberitahuan)
+    if (!isset($menu['Lain-lain']['notifikasi'])) {
+        [$label, $icon, $file] = $MODULES['notifikasi'];
+        $menu['Lain-lain'] = ['notifikasi' => [$label, $icon, $file]] + ($menu['Lain-lain'] ?? []);
+    }
     if ($user['role'] === 'superadmin') {
         $menu['Pentadbiran'] = [
             'pengguna' => ['Pengurusan Admin', 'bi-person-gear', 'pengguna.php'],

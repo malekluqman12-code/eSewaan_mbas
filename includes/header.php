@@ -9,7 +9,8 @@
  */
 require_once __DIR__ . '/config.php';
 $PAGE  = $PAGE  ?? 'dashboard';
-require_access($ALLOW ?? STAFF, $PERM ?? (isset($MODULES[$PAGE]) ? $PAGE : null));
+$PERM = $PERM ?? (isset($MODULES[$PAGE]) ? $PAGE : null);   // false = tiada modul diperlukan
+require_access($ALLOW ?? STAFF, $PERM === false ? null : $PERM);
 
 $TITLE = $TITLE ?? 'Dashboard';
 $CRUMB = $CRUMB ?? $TITLE;
@@ -118,11 +119,12 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
         <div class="topbar-right">
             <span class="topbar-date d-none d-xl-inline"><i class="bi bi-calendar3"></i> <?= date('d/m/Y') ?></span>
             <?= lang_switcher() ?>
-            <?php if ($isOwner || can('notifikasi')):
-                // Titik merah hanya jika ada notifikasi belum dibaca (pengguna semasa sahaja)
-                $nUnread = (int)db_value('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [(int)$USER['uid']]); ?>
+            <?php
+                // Peti notifikasi peribadi untuk semua peranan. Titik merah hanya jika ada notifikasi belum dibaca
+                // yang boleh dilihat oleh pengguna semasa (ikut peranan & modul; lihat includes/notif.php).
+                require_once __DIR__ . '/notif.php';
+                $nUnread = notif_unread_count($USER['uid']); ?>
             <a href="<?= $isOwner ? 'notifikasi-saya.php' : 'notifikasi.php' ?>" class="topbar-icon" title="<?= e(t('Notifikasi')) ?><?= $nUnread ? ' (' . $nUnread . ')' : '' ?>"><i class="bi bi-bell"></i><?php if ($nUnread): ?><span class="dot"></span><?php endif; ?></a>
-            <?php endif; ?>
             <div class="dropdown">
                 <button class="topbar-user" data-bs-toggle="dropdown">
                     <span class="avatar"><?= e($initials) ?></span>

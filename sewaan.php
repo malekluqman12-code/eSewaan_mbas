@@ -16,6 +16,7 @@
 $PAGE = 'sewaan'; $TITLE = 'Pengurusan Sewaan';
 require_once __DIR__ . '/includes/config.php';
 require_access(STAFF, 'sewaan');
+require_once __DIR__ . '/includes/notif.php';
 
 const SEWAAN_STATUS = ['pending' => 'Menunggu', 'active' => 'Aktif', 'expired' => 'Tamat', 'terminated' => 'Ditamatkan'];
 const SEWAAN_NEW_STATUS = ['pending' => 'Menunggu', 'active' => 'Aktif'];   // status yang dibenarkan untuk perjanjian baharu
@@ -185,6 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', array_merge($vals, [current_user()['uid']]));
                 $newId = (int)db()->lastInsertId();
                 audit_log('rentals.create', 'rentals', $newId, null, array_combine($keys, $vals));
+                notif_rental_created($newId);   // hanya jika tetapan notif_auto aktif
                 sewaan_sync_premise($prem['id']);
                 db()->commit();
                 set_flash('Perjanjian sewaan ' . $new['agreement_no'] . ' telah berjaya didaftarkan.');
@@ -243,6 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($changed) {
                     db_run('UPDATE rentals SET business_name = ?, start_date = ?, end_date = ?, monthly_rent = ?, deposit = ?, status = ? WHERE id = ?', array_merge($vals, [$id]));
                     audit_log('rentals.update', 'rentals', $id, array_intersect_key($before, array_flip($changed)), array_intersect_key($after, array_flip($changed)));
+                    notif_rental_updated($id, $before, $after);   // hanya jika tetapan notif_auto aktif
                 }
                 // Status premis diselaraskan setiap kali disimpan (status atau tempoh mungkin berubah)
                 sewaan_sync_premise($cur['premise_id']);
