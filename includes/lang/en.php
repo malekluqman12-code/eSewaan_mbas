@@ -443,6 +443,8 @@ return [
     'Lokasi tidak dijumpai.' => 'Location not found.', 'Kod lokasi ini telah digunakan.' => 'This location code is already in use.',
     'Sila masukkan nama lokasi (maksimum 150 aksara).' => 'Please enter the location name (maximum 150 characters).',
     'Nama lokasi ini sudah wujud.' => 'This location name already exists.',
+    'Nama lokasi terlalu panjang (maksimum 150 aksara).' => 'Location name is too long (maximum 150 characters).',
+    'No. Lot terlalu panjang (maksimum 30 aksara).' => 'Lot No. is too long (maximum 30 characters).',
     'Alamat terlalu panjang (maksimum 255 aksara).' => 'Address is too long (maximum 255 characters).',
     'Zon terlalu panjang (maksimum 50 aksara).' => 'Zone is too long (maximum 50 characters).',
     'Sila pilih status yang sah.' => 'Please select a valid status.',

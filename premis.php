@@ -124,7 +124,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^PR-\d{4,6}$/', $old['code'])) $errors['code'] = 'Kod premis mesti dalam format PR-0000.';
         elseif (db_value('SELECT id FROM premises WHERE code = ? AND id <> ?', [$old['code'], $id])) $errors['code'] = 'Kod premis ini telah digunakan.';
 
-        if ($old['lot_no'] === '' || mb_strlen($old['lot_no']) > 30) $errors['lot_no'] = 'Sila masukkan No. Lot (maksimum 30 aksara).';
+        if ($old['lot_no'] === '') $errors['lot_no'] = 'Sila masukkan No. Lot.';
+        elseif (mb_strlen($old['lot_no']) > 30) $errors['lot_no'] = 'No. Lot terlalu panjang (maksimum 30 aksara).';
         if (!isset(PREMIS_CATEGORIES[$old['category']])) $errors['category'] = 'Sila pilih kategori.';
 
         $loc = $old['location_id'] ? db_row('SELECT id, status FROM locations WHERE id = ?', [$old['location_id']]) : null;
@@ -195,7 +196,9 @@ if ($rows) {
 }
 $RENTAL_STATUS = ['active' => 'Aktif', 'expired' => 'Tamat', 'terminated' => 'Ditamatkan', 'pending' => 'Menunggu'];
 
-function p_err($errors, $k) { return isset($errors[$k]) ? '<div class="invalid-feedback d-block">' . e($errors[$k]) . '</div>' : ''; }
+function p_err($errors, $k) { return isset($errors[$k]) ? '<div class="invalid-feedback d-block" data-server-error>' . e($errors[$k]) . '</div>' : ''; }
+/** Mesej lalai (validasi pelayar) disembunyikan jika pelayan sudah memberi ralat untuk medan ini — elak dua mesej serentak. */
+function p_fb($errors, $k, $default) { return '<div class="invalid-feedback' . (isset($errors[$k]) ? ' d-none' : '') . '">' . e($default) . '</div>' . p_err($errors, $k); }
 function p_inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 $form = $old ?? ['id' => 0, 'code' => premis_next_code(), 'lot_no' => '', 'category' => '', 'location_id' => 0, 'size_desc' => '', 'monthly_rent' => '', 'status' => 'vacant', 'notes' => ''];
 ?>
@@ -294,12 +297,12 @@ $form = $old ?? ['id' => 0, 'code' => premis_next_code(), 'lot_no' => '', 'categ
             </div>
             <div class="modal-body">
                 <div class="row g-3">
-                    <div class="col-md-6"><label class="form-label" for="f_code">Kod Premis <span class="req">*</span></label><input class="form-control mono<?= p_inv($errors, 'code') ?>" id="f_code" name="code" value="<?= e($form['code']) ?>" required pattern="PR-[0-9]{4,6}" maxlength="10" data-next="<?= e(premis_next_code()) ?>"><div class="invalid-feedback">Kod premis mesti dalam format PR-0000.</div><?= p_err($errors, 'code') ?></div>
-                    <div class="col-md-6"><label class="form-label" for="f_lot">No. Lot <span class="req">*</span></label><input class="form-control<?= p_inv($errors, 'lot_no') ?>" id="f_lot" name="lot_no" value="<?= e($form['lot_no']) ?>" placeholder="cth: Lot G-14" required maxlength="30"><div class="invalid-feedback">Sila masukkan No. Lot.</div><?= p_err($errors, 'lot_no') ?></div>
-                    <div class="col-md-6"><label class="form-label" for="f_cat">Kategori <span class="req">*</span></label><select class="form-select<?= p_inv($errors, 'category') ?>" id="f_cat" name="category" required><option value="">— Pilih kategori —</option><?php foreach (PREMIS_CATEGORIES as $k => $v): ?><option value="<?= $k ?>"<?= $form['category'] === $k ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select><div class="invalid-feedback">Sila pilih kategori.</div><?= p_err($errors, 'category') ?></div>
-                    <div class="col-md-6"><label class="form-label" for="f_loc">Lokasi <span class="req">*</span></label><select class="form-select<?= p_inv($errors, 'location_id') ?>" id="f_loc" name="location_id" required><option value="">— Pilih lokasi —</option><?php foreach ($locations as $l): ?><option value="<?= (int)$l['id'] ?>"<?= (int)$form['location_id'] === (int)$l['id'] ? ' selected' : '' ?><?= $l['status'] !== 'active' ? ' data-inactive="1"' : '' ?>><?= e($l['name']) ?><?= $l['status'] !== 'active' ? ' (Tidak Aktif)' : '' ?></option><?php endforeach; ?></select><div class="invalid-feedback">Sila pilih lokasi.</div><?= p_err($errors, 'location_id') ?></div>
+                    <div class="col-md-6"><label class="form-label" for="f_code">Kod Premis <span class="req">*</span></label><input class="form-control mono<?= p_inv($errors, 'code') ?>" id="f_code" name="code" value="<?= e($form['code']) ?>" required pattern="PR-[0-9]{4,6}" maxlength="10" data-next="<?= e(premis_next_code()) ?>"><?= p_fb($errors, 'code', 'Kod premis mesti dalam format PR-0000.') ?></div>
+                    <div class="col-md-6"><label class="form-label" for="f_lot">No. Lot <span class="req">*</span></label><input class="form-control<?= p_inv($errors, 'lot_no') ?>" id="f_lot" name="lot_no" value="<?= e($form['lot_no']) ?>" placeholder="cth: Lot G-14" required maxlength="30"><?= p_fb($errors, 'lot_no', 'Sila masukkan No. Lot.') ?></div>
+                    <div class="col-md-6"><label class="form-label" for="f_cat">Kategori <span class="req">*</span></label><select class="form-select<?= p_inv($errors, 'category') ?>" id="f_cat" name="category" required><option value="">— Pilih kategori —</option><?php foreach (PREMIS_CATEGORIES as $k => $v): ?><option value="<?= $k ?>"<?= $form['category'] === $k ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select><?= p_fb($errors, 'category', 'Sila pilih kategori.') ?></div>
+                    <div class="col-md-6"><label class="form-label" for="f_loc">Lokasi <span class="req">*</span></label><select class="form-select<?= p_inv($errors, 'location_id') ?>" id="f_loc" name="location_id" required><option value="">— Pilih lokasi —</option><?php foreach ($locations as $l): ?><option value="<?= (int)$l['id'] ?>"<?= (int)$form['location_id'] === (int)$l['id'] ? ' selected' : '' ?><?= $l['status'] !== 'active' ? ' data-inactive="1"' : '' ?>><?= e($l['name']) ?><?= $l['status'] !== 'active' ? ' (Tidak Aktif)' : '' ?></option><?php endforeach; ?></select><?= p_fb($errors, 'location_id', 'Sila pilih lokasi.') ?></div>
                     <div class="col-md-6"><label class="form-label" for="f_size">Keluasan</label><input class="form-control<?= p_inv($errors, 'size_desc') ?>" id="f_size" name="size_desc" value="<?= e($form['size_desc']) ?>" placeholder="cth: 12 x 15 kaki" maxlength="50"><?= p_err($errors, 'size_desc') ?></div>
-                    <div class="col-md-6"><label class="form-label" for="f_rent">Kadar Sewa Bulanan (RM) <span class="req">*</span></label><input type="number" class="form-control<?= p_inv($errors, 'monthly_rent') ?>" id="f_rent" name="monthly_rent" value="<?= e($form['monthly_rent']) ?>" placeholder="0.00" min="0.01" max="99999999.99" step="0.01" required><div class="invalid-feedback">Sila masukkan kadar sewa yang sah.</div><?= p_err($errors, 'monthly_rent') ?></div>
+                    <div class="col-md-6"><label class="form-label" for="f_rent">Kadar Sewa Bulanan (RM) <span class="req">*</span></label><input type="number" class="form-control<?= p_inv($errors, 'monthly_rent') ?>" id="f_rent" name="monthly_rent" value="<?= e($form['monthly_rent']) ?>" placeholder="0.00" min="0.01" max="99999999.99" step="0.01" required><?= p_fb($errors, 'monthly_rent', 'Sila masukkan kadar sewa yang sah.') ?></div>
                     <div class="col-md-6"><label class="form-label" for="f_status">Status</label>
                         <select class="form-select<?= p_inv($errors, 'status') ?>" id="f_status" name="status">
                             <?php foreach (PREMIS_EDITABLE_STATUS as $k): ?><option value="<?= $k ?>"<?= $form['status'] === $k ? ' selected' : '' ?>><?= e(PREMIS_STATUS[$k]) ?></option><?php endforeach; ?>
@@ -356,6 +359,14 @@ $form = $old ?? ['id' => 0, 'code' => premis_next_code(), 'lot_no' => '', 'categ
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var form = document.getElementById('premisForm'), modalEl = document.getElementById('modalPremis');
+    // Apabila medan yang ditolak oleh pelayan diubah: buang mesej pelayan, kembalikan validasi biasa (satu mesej sahaja)
+    function clearServerError(ev) {
+        var box = ev.target.closest('[class*=col-]'), s = box && box.querySelector('[data-server-error]');
+        if (!s) return;
+        s.remove(); ev.target.classList.remove('is-invalid');
+        var d = box.querySelector('.invalid-feedback.d-none'); if (d) d.classList.remove('d-none');
+    }
+    form.addEventListener('input', clearServerError); form.addEventListener('change', clearServerError);
     var viewEl = document.getElementById('modalPremisView'), current = null;
     var EMPTY = '—';
     function data(btn) { return JSON.parse(btn.closest('[data-premis]').getAttribute('data-premis')); }
@@ -369,7 +380,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function fill(p) {
         form.reset(); form.classList.remove('was-validated');
         form.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
-        form.querySelectorAll('.invalid-feedback.d-block').forEach(function (el) { el.remove(); });
+        form.querySelectorAll('[data-server-error]').forEach(function (el) { el.remove(); });
+        form.querySelectorAll('.invalid-feedback.d-none').forEach(function (el) { el.classList.remove('d-none'); });
         var title = form.querySelector('.modal-title');
         form.elements.action.value = p ? 'update' : 'create';
         form.elements.id.value = p ? p.id : 0;
