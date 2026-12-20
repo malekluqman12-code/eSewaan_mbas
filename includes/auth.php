@@ -322,5 +322,5 @@ function menu_for($user)
     return $menu;
 }
 
-/** Kiraan lencana pada menu sidebar (demo) */
-$MENU_BADGES = ['tunggakan' => 12, 'pengesahan' => 5, 'tunggakan-saya' => 1];
+/** Lencana menu sidebar (kiraan sebenar diisi oleh includes/header.php) */
+$MENU_BADGES = [];   // diisi dengan kiraan sebenar dalam includes/header.php

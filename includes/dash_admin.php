@@ -2,33 +2,61 @@
 /**
  * Dashboard Admin MBAS (dimuat oleh dashboard.php).
  * Setiap widget hanya dipapar jika Admin mempunyai kebenaran modul berkaitan.
+ * Semua angka dibaca daripada pangkalan data (SELECT sahaja) — lihat includes/dash_data.php.
  */
 $myMods = array_values(array_filter(array_keys($MODULES), 'can'));
+$today = date('Y-m-d'); $tomorrow = date('Y-m-d', strtotime('+1 day'));
+$monthStart = date('Y-m-01'); $nextMonth = date('Y-m-01', strtotime('+1 month', strtotime($monthStart)));
 
-$stats = [
-    'pengesahan' => ['Bukti Bayaran Untuk Disemak', '5', 'bi-patch-check', 'Dimuat naik oleh pemilik premis', 'yellow'],
-    'pembayaran' => ['Kutipan Hari Ini', 'RM 3,280', 'bi-cash-stack', '11 transaksi', 'blue'],
-    'tunggakan'  => ['Notis Tunggakan Perlu Dihantar', '23', 'bi-envelope-exclamation', 'Tunggakan melebihi 3 bulan', 'red'],
-    'sewaan'     => ['Permohonan Sewaan Baharu', '8', 'bi-file-earmark-plus', 'Menunggu semakan', 'blue'],
-    'premis'     => ['Premis Kosong', '104', 'bi-house-dash', 'Sedia untuk ditawarkan', 'blue'],
-    'pemilik'    => ['Pemilik Berdaftar', '982', 'bi-people', '142 dengan tunggakan', 'blue'],
-    'sejarah'    => ['Transaksi Bulan Ini', '1,024', 'bi-clock-history', 'RM 412,560 dikutip', 'blue'],
-];
-$tasks = [
-    'tunggakan'  => ['bi-envelope-exclamation', 'background:#FDECEE;color:#D92732', 'Hantar Notis 2 tunggakan', '23 akaun > 3 bulan', 'tunggakan.php'],
-    'pengesahan' => ['bi-patch-check', 'background:#FDF5DC;color:#8A6A00', 'Sahkan bukti bayaran', '5 menunggu', 'pengesahan.php'],
-    'sewaan'     => ['bi-hourglass-split', '', 'Proses pembaharuan perjanjian', '17 tamat dalam 30 hari', 'sewaan.php'],
-    'premis'     => ['bi-house-dash', '', 'Tawarkan premis kosong', '104 premis', 'premis.php'],
-];
-$bukti = [
-    ['Butik Aisyah Collection', 'AK-100325', 'Dis 2026', 520, 'Pindahan Bank', '10/12/2026 09:14'],
-    ['Kedai Kasut Hafiz', 'AK-100402', 'Nov – Dis 2026', 900, 'DuitNow QR', '10/12/2026 08:51'],
-    ['Gerai Buah Pak Din', 'AK-100511', 'Okt 2026', 180, 'Pindahan Bank', '09/12/2026 17:20'],
-];
-$kaunter = [
-    ['RS-2026-01283', 'Restoran Nasi Kandar Salmah', 680, '15:10'],
-    ['RS-2026-01281', 'Kedai Gunting Rambut Ali', 90, '09:30'],
-];
+$stats = []; $tasks = [];
+$pr = can_any(['premis']) ? dash_premis() : null;
+$sw = can('sewaan') ? dash_sewaan() : null;
+
+if (can('pengesahan')) {
+    $nReview = (int)db_value("SELECT COUNT(*) FROM payments WHERE status IN ('pending', 'under_review')");
+    $stats['pengesahan'] = ['Bukti Bayaran Untuk Disemak', dash_num($nReview), 'bi-patch-check', 'Dimuat naik oleh pemilik premis', 'yellow'];
+    $tasks['pengesahan'] = ['bi-patch-check', 'background:#FDF5DC;color:#8A6A00', 'Sahkan bukti bayaran', $nReview . ' menunggu', 'pengesahan.php'];
+}
+if (can('pembayaran')) {
+    $kHari = dash_kutipan($today, $tomorrow);
+    $stats['pembayaran'] = ['Kutipan Hari Ini', rm($kHari['amount']), 'bi-cash-stack', dash_num($kHari['n']) . ' transaksi', 'blue'];
+}
+if (can('tunggakan')) {
+    $tg3 = dash_tunggakan(3);
+    $stats['tunggakan'] = ['Notis Tunggakan Perlu Dihantar', dash_num($tg3['accounts']), 'bi-envelope-exclamation', 'Tunggakan melebihi 3 bulan', 'red'];
+    $tasks['tunggakan'] = ['bi-envelope-exclamation', 'background:#FDECEE;color:#D92732', 'Hantar notis tunggakan', $tg3['accounts'] . ' akaun > 3 bulan', 'tunggakan.php'];
+}
+if ($sw) {
+    $stats['sewaan'] = ['Permohonan Sewaan Baharu', dash_num($sw['pending']), 'bi-file-earmark-plus', 'Menunggu semakan', 'blue'];
+    $tasks['sewaan'] = ['bi-hourglass-split', '', 'Proses pembaharuan perjanjian', $sw['expiring'] . ' tamat dalam ' . DASH_HAMPIR_HARI . ' hari', 'sewaan.php?tab=hampir'];
+}
+if ($pr) {
+    $stats['premis'] = ['Premis Kosong', dash_num($pr['vacant']), 'bi-house-dash', 'Sedia untuk ditawarkan', 'blue'];
+    $tasks['premis'] = ['bi-house-dash', '', 'Tawarkan premis kosong', $pr['vacant'] . ' premis', 'premis.php?status=vacant'];
+}
+if (can('pemilik')) {
+    // Sama seperti senarai Pengurusan Pemilik: pemohon portal yang belum diluluskan & tiada sewaan tidak dikira.
+    $o = db_row("SELECT COUNT(*) AS n,
+                        SUM(EXISTS (SELECT 1 FROM rental_bills b JOIN rentals r ON r.id = b.rental_id
+                                     WHERE r.owner_id = o.id AND b.status IN ('unpaid', 'partial') AND b.due_date < CURDATE())) AS arrears
+                   FROM owners o LEFT JOIN users u ON u.id = o.user_id
+                  WHERE NOT (u.status IS NOT NULL AND u.status IN ('pending_otp', 'pending_approval', 'rejected')
+                             AND NOT EXISTS (SELECT 1 FROM rentals r WHERE r.owner_id = o.id))");
+    $stats['pemilik'] = ['Pemilik Berdaftar', dash_num($o['n']), 'bi-people', dash_num($o['arrears']) . ' dengan tunggakan', 'blue'];
+}
+if (can('sejarah')) {
+    $kBulan = dash_kutipan($monthStart, $nextMonth);
+    $stats['sejarah'] = ['Transaksi Bulan Ini', dash_num($kBulan['n']), 'bi-clock-history', rm($kBulan['amount']) . ' dikutip', 'blue'];
+}
+// Susunan paparan kekal seperti asal
+$stats = array_merge(array_intersect_key(array_flip(['pengesahan', 'pembayaran', 'tunggakan', 'sewaan', 'premis', 'pemilik', 'sejarah']), $stats), $stats);
+$tasks = array_merge(array_intersect_key(array_flip(['tunggakan', 'pengesahan', 'sewaan', 'premis']), $tasks), $tasks);
+
+$bukti   = can('pengesahan') ? dash_bayaran_terkini(3, null, ['pending', 'under_review']) : [];
+$kaunter = can('pembayaran') ? dash_bayaran_terkini(10, null, [], true) : [];
+if (can_any(['pembayaran', 'sejarah', 'laporan'])) {
+    $pNow = dash_prestasi(1)[0];   // bil bulan semasa: dikeluarkan vs dijelaskan
+}
 
 $actions = '';
 if (can('pengesahan')) $actions .= '<a href="pengesahan.php" class="btn btn-outline-mbas"><i class="bi bi-patch-check"></i> Sahkan Bayaran</a>';
@@ -47,9 +75,9 @@ if (can('pembayaran')) $actions .= '<a href="pembayaran.php" class="btn btn-mbas
     </div>
 <?php else: ?>
 
-<?php $myStats = array_intersect_key($stats, array_flip($myMods)); if ($myStats): ?>
+<?php if ($stats): ?>
 <div class="stat-grid">
-    <?php foreach ($myStats as [$l, $v, $i, $n, $a]) echo stat_card($l, $v, $i, $n, $a); ?>
+    <?php foreach ($stats as [$l, $v, $i, $n, $a]) echo stat_card($l, $v, $i, $n, $a); ?>
 </div>
 <?php endif; ?>
 
@@ -61,17 +89,20 @@ if (can('pembayaran')) $actions .= '<a href="pembayaran.php" class="btn btn-mbas
                 <div><h2>Bukti Bayaran Menunggu Pengesahan</h2><div class="sub">Sahkan supaya resit rasmi dikeluarkan kepada pemilik</div></div>
                 <a href="pengesahan.php" class="btn btn-light-mbas btn-sm">Lihat Semua <i class="bi bi-arrow-right"></i></a>
             </div>
-            <?php foreach ($bukti as [$biz, $ak, $bln, $amt, $kaedah, $masa]): ?>
+            <?php foreach ($bukti as $py): ?>
                 <div class="list-row">
                     <span class="proof-thumb"><i class="bi bi-file-earmark-image"></i></span>
                     <div class="grow">
-                        <div class="title"><?= e($biz) ?> <span class="mono small text-mbas ms-1"><?= $ak ?></span></div>
-                        <div class="meta"><?= e($bln) ?> · <?= e($kaedah) ?> · <?= $masa ?></div>
+                        <div class="title"><?= e($py['business_name']) ?> <span class="mono small text-mbas ms-1"><?= e($py['account_no']) ?></span></div>
+                        <div class="meta"><?= e(dash_bil_label($py['bill_months'])) ?> · <?= e(dash_pay_method($py)) ?> · <?= e(date('d/m/Y H:i', strtotime($py['created_at']))) ?></div>
                     </div>
-                    <strong class="me-2"><?= rm($amt) ?></strong>
+                    <strong class="me-2"><?= rm($py['amount']) ?></strong>
                     <a href="pengesahan.php" class="btn btn-mbas btn-sm">Semak</a>
                 </div>
             <?php endforeach; ?>
+            <?php if (!$bukti): ?>
+                <div class="list-row"><div class="grow text-muted small">Tiada bukti bayaran menunggu pengesahan.</div></div>
+            <?php endif; ?>
         </div>
         <?php endif; ?>
 
@@ -82,9 +113,12 @@ if (can('pembayaran')) $actions .= '<a href="pembayaran.php" class="btn btn-mbas
                 <table class="table table-mbas">
                     <thead><tr><th>No. Resit</th><th>Premis</th><th>Masa</th><th class="text-end">Amaun</th></tr></thead>
                     <tbody>
-                    <?php foreach ($kaunter as [$no, $biz, $amt, $t]): ?>
-                        <tr><td><a href="resit.php" class="mono"><?= $no ?></a></td><td class="cell-main"><?= e($biz) ?></td><td class="text-muted"><?= $t ?></td><td class="text-end fw-bold"><?= rm($amt) ?></td></tr>
+                    <?php foreach ($kaunter as $py): ?>
+                        <tr><td><span class="mono"><?= e(dash_pay_label($py)) ?></span></td><td class="cell-main"><?= e($py['business_name']) ?></td><td class="text-muted"><?= e(dash_pay_date($py, 'H:i')) ?></td><td class="text-end fw-bold"><?= rm($py['amount']) ?></td></tr>
                     <?php endforeach; ?>
+                    <?php if (!$kaunter): ?>
+                        <tr class="table-empty"><td colspan="4">Tiada transaksi kaunter hari ini.</td></tr>
+                    <?php endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -109,25 +143,25 @@ if (can('pembayaran')) $actions .= '<a href="pembayaran.php" class="btn btn-mbas
     </div>
 
     <div class="col-xl-4">
-        <?php $myTasks = array_intersect_key($tasks, array_flip($myMods)); if ($myTasks): ?>
+        <?php if ($tasks): ?>
         <div class="card-mbas mb-4">
             <div class="card-head"><div><h2>Senarai Tugasan</h2><div class="sub">Disusun mengikut keutamaan</div></div></div>
-            <?php foreach ($myTasks as [$ic, $st, $t, $m, $href]): ?>
+            <?php foreach ($tasks as [$ic, $st, $t, $m, $href]): ?>
                 <div class="list-row">
                     <span class="stat-icon" style="width:40px;height:40px;font-size:1rem;<?= $st ?>"><i class="bi <?= $ic ?>"></i></span>
                     <div class="grow"><div class="title"><?= e($t) ?></div><div class="meta"><?= e($m) ?></div></div>
-                    <a href="<?= $href ?>" class="btn-icon"><i class="bi bi-chevron-right"></i></a>
+                    <a href="<?= e($href) ?>" class="btn-icon"><i class="bi bi-chevron-right"></i></a>
                 </div>
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
 
-        <?php if (can_any(['pembayaran', 'sejarah', 'laporan'])): ?>
+        <?php if (isset($pNow)): $pPct = dash_pct($pNow['paid'], $pNow['billed']); ?>
         <div class="card-mbas mb-4">
             <div class="card-body-mbas">
-                <div class="d-flex justify-content-between small mb-2"><span class="fw-bold">Sasaran Kutipan Disember</span><span class="text-mbas fw-bold">82.7%</span></div>
-                <div class="progress mb-2"><div class="progress-bar" style="width:82.7%"></div></div>
-                <div class="small text-muted">RM 412,560 daripada RM 498,900</div>
+                <div class="d-flex justify-content-between small mb-2"><span class="fw-bold">Kutipan Bil <?= e(dash_bulan(time())) ?></span><span class="text-mbas fw-bold"><?= $pPct ?>%</span></div>
+                <div class="progress mb-2"><div class="progress-bar" style="width:<?= $pPct ?>%"></div></div>
+                <div class="small text-muted"><?= $pNow['billed'] > 0 ? rm($pNow['paid']) . ' daripada ' . rm($pNow['billed']) : 'Tiada bil dikeluarkan bagi bulan ini.' ?></div>
             </div>
         </div>
         <?php endif; ?>

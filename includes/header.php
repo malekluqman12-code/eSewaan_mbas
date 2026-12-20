@@ -20,6 +20,17 @@ if ($ROLE !== 'pemilik' && can('pemilik')) { // lencana: permohonan akaun pemili
     $nPending = count(array_filter(users_load(), fn($u) => $u['role'] === 'pemilik' && $u['status'] === 'Menunggu'));
     if ($nPending) $MENU_BADGES['pemilik'] = $nPending;
 }
+// Lencana menu daripada pangkalan data (baca sahaja)
+if ($ROLE !== 'pemilik' && can('pengesahan')) {
+    $MENU_BADGES['pengesahan'] = (int)db_value("SELECT COUNT(*) FROM payments WHERE status IN ('pending', 'under_review')");
+}
+if ($ROLE !== 'pemilik' && can('tunggakan')) {
+    $MENU_BADGES['tunggakan'] = (int)db_value("SELECT COUNT(DISTINCT rental_id) FROM rental_bills WHERE status IN ('unpaid', 'partial') AND due_date < CURDATE()");
+}
+if ($ROLE === 'pemilik') {
+    $MENU_BADGES['tunggakan-saya'] = (int)db_value("SELECT COUNT(*) FROM rental_bills b JOIN rentals r ON r.id = b.rental_id JOIN owners o ON o.id = r.owner_id
+                                                     WHERE o.user_id = ? AND b.status IN ('unpaid', 'partial') AND b.due_date < CURDATE()", [(int)$USER['uid']]);
+}
 $isOwner = $ROLE === 'pemilik';
 
 $words = array_values(array_filter(explode(' ', $USER['name']), fn($w) => !in_array(strtolower($w), ['bin', 'binti', 'a/l', 'a/p'])));
@@ -99,16 +110,18 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                 <span class="text-muted"><?= e(t('No. Akaun')) ?></span> <span class="mono"><?= e($USER['akaun']) ?></span>
             </div>
         <?php else: ?>
-            <div class="topbar-search d-none d-md-flex">
+            <form class="topbar-search d-none d-md-flex" action="carian.php" method="get" role="search">
                 <i class="bi bi-search"></i>
-                <input type="search" placeholder="<?= e(t('Cari premis, pemilik atau no. akaun...')) ?>">
-            </div>
+                <input type="search" name="q" maxlength="100" value="<?= e($PAGE === 'carian' ? trim((string)($_GET['q'] ?? '')) : '') ?>" placeholder="<?= e(t('Cari premis, pemilik atau no. akaun...')) ?>" aria-label="<?= e(t('Carian')) ?>">
+            </form>
         <?php endif; ?>
         <div class="topbar-right">
             <span class="topbar-date d-none d-xl-inline"><i class="bi bi-calendar3"></i> <?= date('d/m/Y') ?></span>
             <?= lang_switcher() ?>
-            <?php if ($isOwner || can('notifikasi')): ?>
-            <a href="<?= $isOwner ? 'notifikasi-saya.php' : 'notifikasi.php' ?>" class="topbar-icon" title="<?= e(t('Notifikasi')) ?>"><i class="bi bi-bell"></i><span class="dot"></span></a>
+            <?php if ($isOwner || can('notifikasi')):
+                // Titik merah hanya jika ada notifikasi belum dibaca (pengguna semasa sahaja)
+                $nUnread = (int)db_value('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [(int)$USER['uid']]); ?>
+            <a href="<?= $isOwner ? 'notifikasi-saya.php' : 'notifikasi.php' ?>" class="topbar-icon" title="<?= e(t('Notifikasi')) ?><?= $nUnread ? ' (' . $nUnread . ')' : '' ?>"><i class="bi bi-bell"></i><?php if ($nUnread): ?><span class="dot"></span><?php endif; ?></a>
             <?php endif; ?>
             <div class="dropdown">
                 <button class="topbar-user" data-bs-toggle="dropdown">
