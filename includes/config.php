@@ -41,7 +41,7 @@ function status_badge($status)
         'Kosong' => 'info', 'Baharu' => 'info', 'Disewa' => 'success', 'Penyelenggaraan' => 'warning',
         'Diluluskan' => 'success', 'Ditolak' => 'danger', 'Dalam Semakan' => 'warning', 'Dijemput' => 'warning',
         'Belum Bayar' => 'warning', 'Menunggu' => 'warning', 'Hampir Tamat' => 'warning', 'Separa' => 'warning',
-        'Tunggakan' => 'danger', 'Tamat' => 'danger', 'Tidak Aktif' => 'danger', 'Gagal' => 'danger', 'Kritikal' => 'danger',
+        'Tunggakan' => 'danger', 'Tamat' => 'danger', 'Ditamatkan' => 'danger', 'Tidak Aktif' => 'danger', 'Gagal' => 'danger', 'Kritikal' => 'danger',
     ];
     $t = $map[$status] ?? 'neutral';
     return '<span class="badge-status badge-' . $t . '">' . e($status) . '</span>';
