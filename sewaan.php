@@ -17,6 +17,9 @@ $PAGE = 'sewaan'; $TITLE = 'Pengurusan Sewaan';
 require_once __DIR__ . '/includes/config.php';
 require_access(STAFF, 'sewaan');
 require_once __DIR__ . '/includes/notif.php';
+require_once __DIR__ . '/includes/premis_status.php';
+// Penyelarasan berkala status premis (hanya jika tetapan premis_sync_auto aktif)
+if ($_SERVER['REQUEST_METHOD'] === 'GET') premis_sync_all();
 
 const SEWAAN_STATUS = ['pending' => 'Menunggu', 'active' => 'Aktif', 'expired' => 'Tamat', 'terminated' => 'Ditamatkan'];
 const SEWAAN_NEW_STATUS = ['pending' => 'Menunggu', 'active' => 'Aktif'];   // status yang dibenarkan untuk perjanjian baharu
@@ -47,14 +50,7 @@ function sewaan_label(array $r)
  */
 function sewaan_sync_premise($premiseId)
 {
-    $p = db_row('SELECT id, status, (SELECT COUNT(*) FROM rentals r WHERE r.premise_id = p.id AND r.status = \'active\'
-                        AND r.start_date <= CURDATE() AND r.end_date >= CURDATE()) AS n_active FROM premises p WHERE p.id = ?', [$premiseId]);
-    if (!$p || in_array($p['status'], ['maintenance', 'inactive'], true)) return;
-    $new = $p['n_active'] > 0 ? 'rented' : 'vacant';
-    if ($new !== $p['status']) {
-        db_run('UPDATE premises SET status = ? WHERE id = ?', [$new, $premiseId]);
-        audit_log('premises.status_sync', 'premises', (int)$premiseId, ['status' => $p['status']], ['status' => $new]);
-    }
+    premis_sync_status($premiseId);   // definisi bersama: includes/premis_status.php
 }
 function sewaan_date($s)
 {

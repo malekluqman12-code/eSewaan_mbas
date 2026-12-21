@@ -440,6 +440,7 @@ return [
     'Maklumat premis tidak dapat disimpan. Sila semak semula dan cuba lagi.' => 'The premises details could not be saved. Please check and try again.',
     'Status Disewa ditetapkan secara automatik melalui modul Sewaan.' => 'The Rented status is set automatically through the Rental module.',
     'Premis ini mempunyai sewaan aktif. Status dikemaskini melalui modul Sewaan.' => 'This premises has an active rental. Its status is updated through the Rental module.',
+    'Tiada sewaan aktif bagi tempoh semasa. Status akan disimpan sebagai Kosong.' => 'There is no active rental for the current period. The status will be saved as Vacant.',
     'Kemaskini Premis' => 'Update Premises', 'Butiran Premis' => 'Premises Details', 'Alamat Lokasi' => 'Location Address',
     'Dikemaskini' => 'Last Updated', 'Rekod Sewaan' => 'Rental Records', 'Perniagaan' => 'Business',
     'Tiada rekod sewaan.' => 'No rental records.', 'Padam Premis' => 'Delete Premises', 'Set semula' => 'Reset',

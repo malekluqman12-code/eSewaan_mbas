@@ -5,6 +5,9 @@ require_access(STAFF);
 require_once __DIR__ . '/includes/notif.php';
 // Peringatan sewaan hampir tamat (sekali bagi setiap perjanjian; hanya jika tetapan notif_auto aktif)
 notif_rental_expiring();
+// Penyelarasan berkala status premis (hanya jika tetapan premis_sync_auto aktif)
+require_once __DIR__ . '/includes/premis_status.php';
+premis_sync_all();
 require __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/dash_data.php';
 

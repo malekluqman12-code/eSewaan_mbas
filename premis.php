@@ -5,14 +5,18 @@
  *
  * Tindakan (POST + CSRF): create, update, delete. Eksport CSV melalui ?export=csv.
  * Peraturan:
- *  - Status "Disewa" (rented) ditentukan oleh rekod sewaan aktif — tidak boleh dipilih manual,
- *    dan premis yang ada sewaan aktif tidak boleh ditukar kepada status lain.
+ *  - Status "Disewa" (rented) ditentukan oleh sewaan Aktif yang meliputi tarikh hari ini
+ *    (includes/premis_status.php) — tidak boleh dipilih manual, dan premis yang ada sewaan
+ *    aktif semasa tidak boleh ditukar kepada status lain.
  *  - Premis yang mempunyai sebarang rekod sewaan tidak boleh dipadam (FK RESTRICT);
  *    tukar status kepada Tidak Aktif sebagai ganti.
  */
 $PAGE = 'premis'; $TITLE = 'Pengurusan Premis';
 require_once __DIR__ . '/includes/config.php';
 require_access(STAFF, 'premis');
+require_once __DIR__ . '/includes/premis_status.php';
+// Penyelarasan berkala status premis (hanya jika tetapan premis_sync_auto aktif)
+if ($_SERVER['REQUEST_METHOD'] === 'GET') premis_sync_all();
 
 const PREMIS_CATEGORIES = ['kedai' => 'Kedai', 'gerai' => 'Gerai', 'restoran' => 'Restoran', 'kiosk' => 'Kiosk'];
 const PREMIS_STATUS = ['vacant' => 'Kosong', 'rented' => 'Disewa', 'maintenance' => 'Penyelenggaraan', 'inactive' => 'Tidak Aktif'];
@@ -86,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     $id = (int)($_POST['id'] ?? 0);
     $cur = $id ? db_row('SELECT p.*, (SELECT COUNT(*) FROM rentals r WHERE r.premise_id = p.id) AS n_rentals,
-                                (SELECT COUNT(*) FROM rentals r WHERE r.premise_id = p.id AND r.status = \'active\') AS n_active
+                                (SELECT COUNT(*) FROM rentals r WHERE ' . PREMIS_SQL_ACTIVE_NOW . ') AS n_active
                            FROM premises p WHERE p.id = ?', [$id]) : null;
 
     if ($action === 'delete') {
@@ -179,7 +183,8 @@ $total = (int)db_value("SELECT COUNT(*) FROM premises p JOIN locations l ON l.id
 $page = min(max(1, (int)($_GET['page'] ?? 1)), max(1, (int)ceil($total / PREMIS_PER_PAGE)));
 $offset = ($page - 1) * PREMIS_PER_PAGE;
 $rows = db_run("SELECT p.*, l.name AS location_name, l.address AS location_address,
-                       (SELECT COUNT(*) FROM rentals r WHERE r.premise_id = p.id) AS n_rentals
+                       (SELECT COUNT(*) FROM rentals r WHERE r.premise_id = p.id) AS n_rentals,
+                       (SELECT COUNT(*) FROM rentals r WHERE " . PREMIS_SQL_ACTIVE_NOW . ") AS n_active
                   FROM premises p JOIN locations l ON l.id = p.location_id
                   $where ORDER BY p.code LIMIT " . PREMIS_PER_PAGE . " OFFSET $offset", $params)->fetchAll();
 
@@ -250,7 +255,7 @@ $form = $old ?? ['id' => 0, 'code' => premis_next_code(), 'lot_no' => '', 'categ
                     'location_id' => (int)$r['location_id'], 'location' => $r['location_name'], 'address' => $r['location_address'],
                     'size_desc' => $r['size_desc'], 'monthly_rent' => $r['monthly_rent'], 'rent_label' => rm($r['monthly_rent']),
                     'status' => $r['status'], 'status_label' => t(PREMIS_STATUS[$r['status']] ?? $r['status']),
-                    'notes' => $r['notes'], 'n_rentals' => (int)$r['n_rentals'],
+                    'notes' => $r['notes'], 'n_rentals' => (int)$r['n_rentals'], 'n_active' => (int)$r['n_active'],
                     'updated' => date('d/m/Y H:i', strtotime($r['updated_at'])),
                     'rentals' => array_map(fn($x) => [
                         'account' => $x['account_no'], 'business' => $x['business_name'], 'owner' => $x['full_name'],
@@ -370,11 +375,14 @@ document.addEventListener('DOMContentLoaded', function () {
     var viewEl = document.getElementById('modalPremisView'), current = null;
     var EMPTY = '—';
     function data(btn) { return JSON.parse(btn.closest('[data-premis]').getAttribute('data-premis')); }
-    function setStatus(st, locked) {
+    // Status dikunci "Disewa" hanya jika ada sewaan Aktif yang meliputi hari ini (n_active).
+    // Premis bertanda Disewa tanpa sewaan aktif semasa → dicadangkan Kosong dan boleh disunting.
+    function setStatus(st, locked, stale) {
         var sel = form.elements.status, rented = sel.querySelector('option[value=rented]');
         rented.disabled = !locked; sel.value = st; sel.disabled = locked;
         document.getElementById('f_status_note').textContent = locked
             ? 'Premis ini mempunyai sewaan aktif. Status dikemaskini melalui modul Sewaan.'
+            : stale ? 'Tiada sewaan aktif bagi tempoh semasa. Status akan disimpan sebagai Kosong.'
             : 'Status Disewa ditetapkan secara automatik melalui modul Sewaan.';
     }
     function fill(p) {
@@ -393,7 +401,8 @@ document.addEventListener('DOMContentLoaded', function () {
         form.elements.size_desc.value = p ? (p.size_desc || String()) : String();
         form.elements.monthly_rent.value = p ? p.monthly_rent : String();
         form.elements.notes.value = p ? (p.notes || String()) : String();
-        setStatus(p ? p.status : 'vacant', !!p && p.status === 'rented');
+        var locked = !!p && p.n_active > 0, stale = !!p && !locked && p.status === 'rented';
+        setStatus(locked ? 'rented' : (stale ? 'vacant' : (p ? p.status : 'vacant')), locked, stale);
         // Lokasi tidak aktif hanya boleh dikekalkan bagi premis sedia ada di lokasi itu
         form.querySelectorAll('#f_loc option[data-inactive]').forEach(function (o) { o.disabled = !(p && String(p.location_id) === o.value); });
     }

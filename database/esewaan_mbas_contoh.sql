@@ -39,12 +39,15 @@ INSERT INTO locations (id, code, name, address, zone) VALUES
     (2, 'LK-02', 'Medan Selera Stadium',    'Jalan Stadium, 05100 Alor Setar',       'Zon Bandar'),
     (3, 'LK-03', 'Pasar Besar Alor Setar',  'Jalan Pasar, 05000 Alor Setar',         'Zon Bandar');
 
+-- Status premis mesti sepadan dengan sewaan: Disewa hanya jika ada sewaan Aktif yang meliputi hari ini.
+-- PR-0211: sewaan SW-2023-0918 telah Tamat (30/09/2026) → Kosong. Selepas tarikh tamat sewaan lain berlalu,
+-- penyelarasan berkala (tetapan premis_sync_auto) mengemas kini status secara automatik.
 INSERT INTO premises (id, code, location_id, lot_no, category, size_desc, monthly_rent, status) VALUES
     (1, 'PR-0012', 1, 'Lot G-12', 'kedai',    '12 x 15 kaki', 450.00, 'rented'),
     (2, 'PR-0013', 1, 'Lot G-13', 'kedai',    '12 x 15 kaki', 450.00, 'vacant'),
     (3, 'PR-0031', 1, 'Lot F-05', 'kedai',    '12 x 15 kaki', 520.00, 'rented'),
     (4, 'PR-0105', 2, 'Lot 3',    'restoran', '20 x 30 kaki', 680.00, 'rented'),
-    (5, 'PR-0211', 3, 'Gerai 18', 'gerai',    '6 x 8 kaki',   180.00, 'rented');
+    (5, 'PR-0211', 3, 'Gerai 18', 'gerai',    '6 x 8 kaki',   180.00, 'vacant');
 
 -- ---------- Sewaan ----------
 INSERT INTO rentals (id, agreement_no, account_no, premise_id, owner_id, business_name, start_date, end_date, monthly_rent, deposit, status, created_by) VALUES
