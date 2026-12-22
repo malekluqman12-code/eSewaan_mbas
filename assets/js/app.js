@@ -58,7 +58,8 @@ window.mbasConfirm = function (opts, onYes) {
     m.querySelector('.modal-title').textContent = opts.title || mbasT('Pengesahan');
     m.querySelector('.modal-body p').textContent = opts.text || mbasT('Adakah anda pasti?');
     var yes = m.querySelector('[data-yes]');
-    yes.innerHTML = '<i class="bi bi-trash"></i> ' + (opts.yes || mbasT('Ya, Padam'));
+    yes.className = 'btn ' + (opts.btn || 'btn-danger');
+    yes.innerHTML = '<i class="bi ' + (opts.icon || 'bi-trash') + '"></i> ' + (opts.yes || mbasT('Ya, Padam'));
     var modal = bootstrap.Modal.getOrCreateInstance(m);
     yes.onclick = function () { modal.hide(); onYes(); };
     modal.show();

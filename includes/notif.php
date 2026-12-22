@@ -37,7 +37,7 @@ const NOTIF_TYPE_MODULES = [
     'system\\_%'    => [],
     'setting%'      => [],
 ];
-const NOTIF_OWNER_TYPES = ['account\\_%', 'rental\\_status', 'rental\\_expiring', 'agreement\\_%',
+const NOTIF_OWNER_TYPES = ['announcement', 'account\\_%', 'rental\\_status', 'rental\\_expiring', 'agreement\\_%',
                            'bill\\_%', 'payment\\_%', 'receipt\\_%', 'arrears\\_%', 'overdue%'];
 
 /** Syarat SQL tambahan (n = notifications) bagi pengguna semasa. Dibina daripada senarai tetap; tiada input pengguna. */
@@ -72,6 +72,7 @@ function notif_icon($type)
         'payment_verified'  => ['bi-receipt', ''],
         'payment_rejected'  => ['bi-x-circle', $danger],
         'bill_new'          => ['bi-calendar-event', ''],
+        'announcement'      => ['bi-megaphone', ''],
         'owner_application' => ['bi-person-plus', ''],
         'account_approved'  => ['bi-person-check', ''],
         'account_permissions' => ['bi-shield-lock', ''],

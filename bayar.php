@@ -223,7 +223,12 @@ $picked = array_map('intval', (array)($_POST['bil'] ?? []));
             <div class="card-body-mbas">
                 <div class="alert-mbas mb-4">
                     <i class="bi bi-bank2"></i>
-                    <div>Pindahan ke akaun <strong>[Nama bank &amp; no. akaun rasmi MBAS]</strong>. Nyatakan no. akaun sewaan <strong class="mono"><?= e($acc['account_no'] ?? '—') ?></strong> sebagai rujukan.</div>
+                    <?php // Akaun bank MBAS daripada Tetapan Sistem → Kaedah Pembayaran (jika belum diisi, teks asal dipaparkan)
+                    $bankInfo = array_column(db_run("SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('pay_bank_name', 'pay_bank_account', 'pay_bank_holder')")->fetchAll(), 'setting_value', 'setting_key');
+                    $bankTxt = !empty($bankInfo['pay_bank_name']) && !empty($bankInfo['pay_bank_account'])
+                        ? e($bankInfo['pay_bank_name'] . ' ' . $bankInfo['pay_bank_account'] . (!empty($bankInfo['pay_bank_holder']) ? ' (' . $bankInfo['pay_bank_holder'] . ')' : ''))
+                        : '[Nama bank &amp; no. akaun rasmi MBAS]'; ?>
+                    <div>Pindahan ke akaun <strong><?= $bankTxt ?></strong>. Nyatakan no. akaun sewaan <strong class="mono"><?= e($acc['account_no'] ?? '—') ?></strong> sebagai rujukan.</div>
                 </div>
                 <div class="row g-3 mb-3">
                     <div class="col-md-6"><label class="form-label">No. Rujukan Transaksi Bank</label><input class="form-control" name="rujukan" placeholder="cth: MBB 8812 4471" value="<?= e($_POST['rujukan'] ?? '') ?>"></div>

@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <input class="form-check-input" type="checkbox" id="ingat">
                         <label class="form-check-label small" for="ingat"><?= e(t('Ingat saya')) ?></label>
                     </div>
-                    <a href="#" class="small fw-semibold"><?= e(t('Lupa kata laluan?')) ?></a>
+                    <a href="lupa-kata-laluan.php" class="small fw-semibold"><?= e(t('Lupa kata laluan?')) ?></a>
                 </div>
 
                 <button type="submit" class="btn btn-mbas btn-login"><i class="bi bi-box-arrow-in-right"></i> <?= e(t('Log Masuk')) ?></button>

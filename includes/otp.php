@@ -89,7 +89,7 @@ function otp_issue(array $user, $purpose = 'register')
     ]);
     $pdo->commit();
 
-    $html = otp_email_html($user['name'], $code, $r['ttl']);
+    $html = otp_email_html($user['name'], $code, $r['ttl'], $purpose);
     if (!send_mail($user['email'], 'Kod pengesahan eSewaan MBAS: ' . $code, $html)) {
         return ['ok' => false, 'error' => 'E-mel tidak dapat dihantar. Sila cuba lagi sebentar lagi.'];
     }
@@ -127,16 +127,18 @@ function otp_verify($uid, $code, $purpose = 'register')
 }
 
 /** Kandungan e-mel OTP. */
-function otp_email_html($name, $code, $ttl)
+function otp_email_html($name, $code, $ttl, $purpose = 'register')
 {
     $n = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
     return '<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#26384A">'
          . '<div style="background:#102D4F;color:#fff;padding:16px 24px;border-radius:8px 8px 0 0;font-weight:bold">eSewaan MBAS · Majlis Bandaraya Alor Setar</div>'
          . '<div style="border:1px solid #D8E3EF;border-top:0;padding:24px;border-radius:0 0 8px 8px">'
          . "<p>Salam sejahtera $n,</p>"
-         . '<p>Gunakan kod berikut untuk mengesahkan pendaftaran akaun portal Pemilik Premis anda:</p>'
+         . ($purpose === 'reset_password'
+             ? '<p>Gunakan kod berikut untuk menetapkan semula kata laluan akaun eSewaan MBAS anda:</p>'
+             : '<p>Gunakan kod berikut untuk mengesahkan pendaftaran akaun portal Pemilik Premis anda:</p>')
          . '<p style="font-size:30px;letter-spacing:8px;font-weight:bold;color:#174A7E;background:#EAF3FC;padding:14px;text-align:center;border-radius:8px">' . $code . '</p>'
          . "<p>Kod ini sah selama <strong>$ttl minit</strong> dan hanya boleh digunakan sekali.</p>"
-         . '<p style="font-size:13px;color:#5A6B7E">Jika anda tidak membuat pendaftaran ini, abaikan e-mel ini. Jangan kongsi kod ini dengan sesiapa, termasuk kakitangan MBAS.</p>'
+         . '<p style="font-size:13px;color:#5A6B7E">Jika anda tidak membuat ' . ($purpose === 'reset_password' ? 'permintaan ini' : 'pendaftaran ini') . ', abaikan e-mel ini. Jangan kongsi kod ini dengan sesiapa, termasuk kakitangan MBAS.</p>'
          . '</div></div>';
 }

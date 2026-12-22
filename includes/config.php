@@ -3,6 +3,9 @@
  * eSewaan MBAS — konfigurasi asas & helper UI
  */
 
+// Zon waktu Malaysia (selaras dengan sambungan MySQL: SET time_zone = '+08:00' dalam db.php)
+date_default_timezone_set('Asia/Kuala_Lumpur');
+
 define('APP_NAME', 'eSewaan MBAS');
 define('ORG_NAME', 'Majlis Bandaraya Alor Setar');
 // TODO: gantikan dengan alamat rasmi MBAS (dipapar pada resit & laporan)
