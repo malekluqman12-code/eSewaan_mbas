@@ -136,7 +136,7 @@ function otp_email_html($name, $code, $ttl, $purpose = 'register')
          . "<p>Salam sejahtera $n,</p>"
          . ($purpose === 'reset_password'
              ? '<p>Gunakan kod berikut untuk menetapkan semula kata laluan akaun eSewaan MBAS anda:</p>'
-             : '<p>Gunakan kod berikut untuk mengesahkan pendaftaran akaun portal Pemilik Premis anda:</p>')
+             : '<p>Gunakan kod berikut untuk mengesahkan pendaftaran akaun Pemohon eSewaan MBAS anda:</p>')
          . '<p style="font-size:30px;letter-spacing:8px;font-weight:bold;color:#174A7E;background:#EAF3FC;padding:14px;text-align:center;border-radius:8px">' . $code . '</p>'
          . "<p>Kod ini sah selama <strong>$ttl minit</strong> dan hanya boleh digunakan sekali.</p>"
          . '<p style="font-size:13px;color:#5A6B7E">Jika anda tidak membuat ' . ($purpose === 'reset_password' ? 'permintaan ini' : 'pendaftaran ini') . ', abaikan e-mel ini. Jangan kongsi kod ini dengan sesiapa, termasuk kakitangan MBAS.</p>'

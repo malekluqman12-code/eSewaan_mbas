@@ -4,7 +4,7 @@
  * Set sebelum include:
  *   $PAGE  — key menu aktif
  *   $TITLE — tajuk halaman
- *   $ALLOW — peranan yang dibenarkan (lalai: superadmin & admin)
+ *   $ALLOW — peranan yang dibenarkan (lalai: STAFF = Admin MBAS)
  *   $PERM  — modul yang diperlukan oleh Admin (lalai: $PAGE jika ia modul)
  */
 require_once __DIR__ . '/config.php';
@@ -53,7 +53,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/mbas.css?v=10" rel="stylesheet">
+    <link href="assets/css/mbas.css?v=11" rel="stylesheet">
     <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
@@ -74,7 +74,6 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     <div class="sidebar-role">
         <i class="bi <?= $isOwner ? 'bi-shop' : ($ROLE === 'superadmin' ? 'bi-shield-lock' : 'bi-shield-check') ?>"></i>
         <?= e(t($isOwner ? 'Portal Pemohon' : 'Portal ' . $ROLES[$ROLE])) ?>
-        <?php if ($ROLE === 'admin'): ?><span class="sidebar-role-meta"><?= count($USER['perms']) ?> <?= e(t('modul')) ?></span><?php endif; ?>
     </div>
 
     <nav class="sidebar-nav">
@@ -115,6 +114,13 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
             <div class="topbar-account d-none d-md-flex">
                 <span class="fw-semibold"><?= e(t('Sistem eSewaan MBAS')) ?></span>
             </div>
+        <?php elseif ($ROLE === 'admin'): ?>
+            <?php if (can('sewaan')): // Admin MBAS: carian permohonan sahaja ?>
+            <form class="topbar-search d-none d-md-flex" action="permohonan.php" method="get" role="search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="q" maxlength="100" value="<?= e($PAGE === 'permohonan' ? trim((string)($_GET['q'] ?? '')) : '') ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon atau No. KP...')) ?>" aria-label="<?= e(t('Carian')) ?>">
+            </form>
+            <?php endif; ?>
         <?php else: ?>
             <form class="topbar-search d-none d-md-flex" action="carian.php" method="get" role="search">
                 <i class="bi bi-search"></i>

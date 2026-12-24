@@ -1,6 +1,6 @@
 <?php
 /**
- * Tukar Kata Laluan — untuk semua peranan (Super Admin, Admin MBAS, Pemilik Premis).
+ * Tukar Kata Laluan — untuk Admin MBAS dan Pemohon.
  * Dibuka daripada menu profil di topbar.
  *
  * Syarat (sama seperti pendaftaran): sekurang-kurangnya 8 aksara, ada huruf dan nombor,
@@ -8,7 +8,7 @@
  * Disimpan dengan password_hash() dalam jadual users; tindakan direkod dalam audit_logs.
  */
 $PAGE = 'tukar-kata-laluan'; $TITLE = 'Tukar Kata Laluan';
-$ALLOW = ['superadmin', 'admin', 'pemilik'];
+$ALLOW = ['admin', 'pemilik'];
 require_once __DIR__ . '/includes/config.php';
 require_access($ALLOW);
 

@@ -5,7 +5,7 @@
  * GET ?id=<payment id>[&muat=1 untuk muat turun]
  */
 require_once __DIR__ . '/includes/config.php';
-require_access(['superadmin', 'admin', 'pemilik'], ['pengesahan', 'pembayaran', 'sejarah']);
+require_access(['admin', 'pemilik'], ['pengesahan', 'pembayaran', 'sejarah']);
 
 $id = (int)($_GET['id'] ?? 0);
 $p = db_row('SELECT py.id, py.payment_ref, py.proof_file, r.owner_id, o.user_id AS owner_uid

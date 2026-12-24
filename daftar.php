@@ -1,13 +1,13 @@
 <?php
 /**
- * Pendaftaran akaun portal Pemilik Premis (pangkalan data + OTP e-mel).
+ * Pendaftaran akaun Pemohon (pangkalan data + OTP e-mel).
  *
  * Aliran:
  *   1. Pemilik isi borang -> akaun dicipta dengan status `pending_otp`
  *      (BELUM berdaftar: tidak boleh log masuk, tidak dipaparkan kepada Admin).
  *   2. Kod OTP 6 digit dihantar ke e-mel -> halaman sahkan-otp.php.
- *   3. Selepas OTP disahkan -> status `pending_approval` (Admin semak & luluskan).
- * Admin tidak mendaftar di sini — Admin dijemput oleh Super Admin.
+ *   3. Selepas OTP disahkan -> status `active` serta-merta (Pemohon boleh terus log masuk).
+ * Admin MBAS tidak mendaftar di sini — akaun Admin diwujudkan oleh pihak pentadbiran MBAS.
  */
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/otp.php';
@@ -128,12 +128,12 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
             </span>
         </div>
         <div class="hero-content">
-            <h2>Daftar akaun portal Pemilik Premis.</h2>
-            <p>Urus sewaan premis anda secara dalam talian — semak bil, buat pembayaran dan muat turun resit rasmi pada bila-bila masa.</p>
+            <h2>Daftar akaun Pemohon.</h2>
+            <p>Cari lot Rumah Kedai MBAS, hantar permohonan sewaan dan semak status permohonan anda secara dalam talian.</p>
             <div class="hero-features">
                 <div><i class="bi bi-1-circle"></i> Isi maklumat diri &amp; sahkan e-mel dengan kod OTP</div>
-                <div><i class="bi bi-2-circle"></i> MBAS mengesahkan maklumat anda (1–3 hari bekerja)</div>
-                <div><i class="bi bi-3-circle"></i> Log masuk menggunakan e-mel &amp; kata laluan</div>
+                <div><i class="bi bi-2-circle"></i> Akaun diaktifkan serta-merta selepas e-mel disahkan</div>
+                <div><i class="bi bi-3-circle"></i> Log masuk &amp; buat permohonan sewaan Rumah Kedai</div>
             </div>
         </div>
         <div class="hero-foot">&copy; <?= date('Y') ?> <?= ORG_NAME ?></div>
@@ -223,7 +223,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
             </form>
 
             <p class="login-help">Sudah mempunyai akaun? <a href="login.php" class="fw-semibold">Log masuk di sini</a></p>
-            <p class="login-help mt-2" style="font-size:.74rem">Pendaftaran ini untuk <strong>Pemilik Premis</strong> sahaja. Akaun pentadbir MBAS diwujudkan melalui jemputan Super Admin.</p>
+            <p class="login-help mt-2" style="font-size:.74rem">Pendaftaran ini untuk <strong>Pemohon</strong> sahaja. Akaun Admin MBAS diwujudkan oleh pihak pentadbiran MBAS.</p>
         </div>
     </section>
 </div>

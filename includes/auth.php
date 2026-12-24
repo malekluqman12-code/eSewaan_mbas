@@ -3,9 +3,12 @@
  * eSewaan MBAS — Pengesahan, peranan & kebenaran modul
  *
  * Peranan:
- *   superadmin — capaian penuh; menjemput admin & menetapkan kebenaran
- *   admin      — hanya modul yang dibenarkan oleh Super Admin
- *   pemilik    — portal pemilik premis (data sendiri sahaja)
+ *   admin      — Admin MBAS (Dashboard & Semakan Permohonan, ikut modul yang dibenarkan)
+ *   pemilik    — Pemohon (portal pemohon, data sendiri sahaja)
+ *
+ * Peranan `superadmin` TIDAK LAGI DIGUNAKAN (keputusan client: hanya dua peranan).
+ * Rekod akaun & peranan dikekalkan dalam pangkalan data, tetapi akaun tersebut
+ * tidak boleh log masuk dan sesi sedia ada ditamatkan (lihat current_user()).
  *
  * Akaun disimpan dalam pangkalan data MySQL (jadual users, roles, owners,
  * user_permissions, user_invitations). Kata laluan disimpan sebagai hash
@@ -32,11 +35,14 @@ const STATUS_BM = [
 ];
 
 $ROLES = [
-    'superadmin' => 'Super Admin',
+    'superadmin' => 'Super Admin',   // label untuk rekod lama sahaja — peranan tidak lagi digunakan
     'admin'      => 'Admin MBAS',
     'pemilik'    => 'Pemilik Premis',
 ];
-const STAFF = ['superadmin', 'admin'];
+const STAFF = ['admin'];
+/** Peranan yang dibenarkan menggunakan sistem. Akaun peranan lain (cth. superadmin) disekat sepenuhnya. */
+const PERANAN_AKTIF = ['admin', 'pemilik'];
+function peranan_dibenarkan($role) { return in_array($role, PERANAN_AKTIF, true); }
 
 /**
  * Modul yang boleh diberi kebenaran kepada Admin.
@@ -199,10 +205,16 @@ function audit_log($action, $table = null, $recordId = null, $old = null, $new =
 /** Log masuk: simpan users.id dalam sesi. */
 function login_user($uid)
 {
+    $u = user_by_id($uid);
+    if (!$u || !peranan_dibenarkan($u['role'])) {            // pertahanan kedua: peranan tidak sah tidak boleh log masuk
+        audit_log('login.blocked_role', 'users', (int)$uid, null, ['role' => $u['role'] ?? null], (int)$uid);
+        return false;
+    }
     session_regenerate_id(true);
     $_SESSION['uid'] = (int)$uid;
     db_run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [(int)$uid]);
     audit_log('login', 'users', (int)$uid, null, null, (int)$uid);
+    return true;
 }
 
 /** Pengguna semasa — dibaca semula dari pangkalan data supaya perubahan kebenaran berkuat kuasa serta-merta */
@@ -218,7 +230,14 @@ function current_user()
     $u = user_by_id($uid);
     if (!$u || $u['status_code'] !== 'active') { // dipadam / dinyahaktif -> tamatkan sesi
         unset($_SESSION['uid']);
-        $_SESSION['flash'] = 'Akaun anda tidak lagi aktif. Sila hubungi Super Admin.';
+        $_SESSION['flash'] = 'Akaun anda tidak lagi aktif. Sila hubungi pihak pentadbiran MBAS.';
+        return $cache = null;
+    }
+    if (!peranan_dibenarkan($u['role'])) {        // cth. Super Admin — sesi sedia ada ditamatkan serta-merta
+        audit_log('access.blocked_role', 'users', $u['uid'], null, ['role' => $u['role'], 'page' => basename((string)($_SERVER['SCRIPT_NAME'] ?? ''))], $u['uid']);
+        unset($_SESSION['uid']);
+        session_regenerate_id(true);
+        $_SESSION['flash'] = 'Peranan akaun ini tidak lagi digunakan dalam sistem eSewaan MBAS.';
         return $cache = null;
     }
     return $cache = $u;
@@ -232,7 +251,6 @@ function can($module)
 {
     $u = current_user();
     if (!$u) return false;
-    if ($u['role'] === 'superadmin') return true;
     if ($u['role'] === 'admin') return $module === 'dashboard' || in_array($module, $u['perms'] ?? [], true);
     return false;
 }
@@ -308,25 +326,14 @@ function menu_for($user)
     }
 
     $menu = ['Utama' => ['dashboard' => ['Dashboard', 'bi-grid-1x2', 'dashboard.php']]];
-    // Semakan permohonan Rumah Kedai: Admin MBAS dengan modul `sewaan` sahaja (bukan Super Admin)
-    if ($user['role'] === 'admin' && can('sewaan')) {
-        $menu['Permohonan'] = ['permohonan' => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php']];
+    // Admin MBAS (skop Rumah Kedai MBAS): Dashboard + Semakan Permohonan SAHAJA.
+    // Semakan permohonan memerlukan modul `sewaan`. Notifikasi dicapai melalui loceng di topbar.
+    if ($user['role'] === 'admin') {
+        if (can('sewaan')) $menu['Permohonan'] = ['permohonan' => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php']];
+        return $menu;
     }
-    foreach ($MODULES as $key => [$label, $icon, $file, $group]) {
-        if (can($key)) $menu[$group][$key] = [$label, $icon, $file];
-    }
-    // Peti notifikasi peribadi untuk semua staf (modul `notifikasi` hanya untuk hebahan & tetapan pemberitahuan)
-    if (!isset($menu['Lain-lain']['notifikasi'])) {
-        [$label, $icon, $file] = $MODULES['notifikasi'];
-        $menu['Lain-lain'] = ['notifikasi' => [$label, $icon, $file]] + ($menu['Lain-lain'] ?? []);
-    }
-    if ($user['role'] === 'superadmin') {
-        $menu['Pentadbiran'] = [
-            'pengguna' => ['Pengurusan Admin', 'bi-person-gear', 'pengguna.php'],
-            'tetapan'  => ['Tetapan Sistem', 'bi-gear', 'tetapan.php'],
-        ];
-    }
-    return $menu;
+    // Peranan lain (cth. Super Admin) tidak lagi digunakan — tiada menu.
+    return [];
 }
 
 /** Lencana menu sidebar (kiraan sebenar diisi oleh includes/header.php) */

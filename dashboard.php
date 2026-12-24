@@ -11,9 +11,9 @@ premis_sync_all();
 require __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/dash_data.php';
 
-// Admin MBAS: dashboard ikut modul yang dibenarkan oleh Super Admin
+// Admin MBAS: dashboard permohonan sewaan Rumah Kedai (skop baharu; dash_admin.php lama tidak digunakan lagi)
 if (is_role('admin')) {
-    require __DIR__ . '/includes/dash_admin.php';
+    require __DIR__ . '/includes/dash_permohonan.php';
     require __DIR__ . '/includes/footer.php';
     return;
 }

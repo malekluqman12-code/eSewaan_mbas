@@ -13,6 +13,7 @@ if (preg_match('/^[a-f0-9]{48}$/', $token)) {
                      JOIN users u ON u.id = i.user_id
                     WHERE i.token_hash = ? AND i.used_at IS NULL AND u.status = 'invited'", [hash('sha256', $token)]);
     $acc = $inv ? user_by_id($inv['user_id']) : null;
+if ($acc && $acc['role'] !== 'admin') $acc = null;   // jemputan hanya untuk Admin MBAS (Super Admin tidak lagi digunakan)
 }
 $uid = $acc ? $acc['id'] : null;   // ID pengguna (dipaparkan pada halaman)
 $expired = $acc && (int)$inv['expired'] === 1;   // dibandingkan dalam MySQL (zon waktu sama)
@@ -75,7 +76,7 @@ if ($acc && !$expired && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="text-center">
                 <div class="stat-icon mx-auto mb-3" style="width:60px;height:60px;font-size:1.6rem;background:#FDECEE;color:#D92732"><i class="bi bi-link-45deg"></i></div>
                 <h2 class="h5 fw-bold"><?= $expired ? 'Pautan Jemputan Tamat Tempoh' : 'Pautan Jemputan Tidak Sah' ?></h2>
-                <p class="text-muted small mb-4"><?= $expired ? 'Pautan ini telah melebihi tempoh ' . INVITE_DAYS . ' hari.' : 'Pautan ini tidak sah atau telah digunakan.' ?> Sila minta Super Admin menjana pautan jemputan baharu.</p>
+                <p class="text-muted small mb-4"><?= $expired ? 'Pautan ini telah melebihi tempoh ' . INVITE_DAYS . ' hari.' : 'Pautan ini tidak sah atau telah digunakan.' ?> Sila hubungi pihak pentadbiran MBAS untuk pautan jemputan baharu.</p>
                 <a href="login.php" class="btn btn-light-mbas w-100">Ke Halaman Log Masuk</a>
             </div>
         <?php else: ?>

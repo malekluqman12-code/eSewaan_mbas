@@ -5,6 +5,11 @@ require_once __DIR__ . '/includes/config.php';
 if (current_user()) { header('Location: ' . home_for(user_role())); exit; }
 
 $error = '';
+// Mesej apabila sesi ditamatkan (cth. akaun tidak aktif / peranan tidak lagi digunakan) — dipapar dalam kotak ralat sedia ada
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($_SESSION['flash'])) {
+    $error = strip_tags((string)$_SESSION['flash']);
+    unset($_SESSION['flash'], $_SESSION['flash_type']);
+}
 $username = trim($_POST['username'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,6 +19,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$acc || empty($acc['password_hash']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password_hash'])) {
         $error = 'ID pengguna atau kata laluan tidak sah.';
+    } elseif (!peranan_dibenarkan($acc['role'])) {
+        // Peranan Super Admin tidak lagi digunakan: akaun dikekalkan tetapi tidak boleh log masuk
+        audit_log('login.blocked_role', 'users', (int)$acc['id'], null, ['role' => $acc['role']], (int)$acc['id']);
+        $error = 'Akaun ini tidak lagi dibenarkan log masuk. Sistem eSewaan MBAS hanya untuk Admin MBAS dan Pemohon.';
     } elseif ($acc['status'] === 'pending_otp') {
         // Kata laluan betul tetapi e-mel belum disahkan -> terus ke halaman OTP
         $_SESSION['otp_uid'] = (int)$acc['id'];
@@ -26,10 +35,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'rejected'         => 'Pendaftaran anda tidak diluluskan. Sila hubungi kaunter MBAS untuk maklumat lanjut.',
         ][$acc['status']] ?? ($isOwnerAcc
             ? 'Akaun ini telah dinyahaktifkan. Sila hubungi kaunter MBAS.'
-            : 'Akaun ini telah dinyahaktifkan. Sila hubungi Super Admin.');
+            : 'Akaun ini telah dinyahaktifkan. Sila hubungi pihak pentadbiran MBAS.');
+    } elseif (!login_user($acc['id'])) {
+        $error = 'Akaun ini tidak lagi dibenarkan log masuk. Sistem eSewaan MBAS hanya untuk Admin MBAS dan Pemohon.';
     } else {
-        login_user($acc['id']);
-        header('Location: ' . home_for($acc['role']));   // pemilik -> portal.php, staf -> dashboard.php
+        header('Location: ' . home_for($acc['role']));   // pemilik -> portal.php, admin -> dashboard.php
         exit;
     }
 }

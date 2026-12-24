@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['
         elseif ($title === '' || mb_strlen($title) > 150) set_flash('Tajuk hebahan diperlukan (maksimum 150 aksara).', false);
         elseif ($msg === '' || mb_strlen($msg) > 1000) set_flash('Mesej hebahan diperlukan (maksimum 1000 aksara).', false);
         else {
-            $roleSql = ['semua' => "r.code IN ('superadmin', 'admin', 'pemilik')", 'staf' => "r.code IN ('superadmin', 'admin')", 'pemilik' => "r.code = 'pemilik'"][$target];
+            $roleSql = ['semua' => "r.code IN ('admin', 'pemilik')", 'staf' => "r.code = 'admin'", 'pemilik' => "r.code = 'pemilik'"][$target];
             $ids = db_run("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.status = 'active' AND u.id <> ? AND $roleSql", [$uid])->fetchAll(PDO::FETCH_COLUMN);
             db()->beginTransaction();
             notif_send($ids, 'announcement', $title, $msg, '');

@@ -1,10 +1,11 @@
 <?php
 /**
- * Pengesahan e-mel Pemilik Premis melalui OTP 6 digit.
+ * Pengesahan e-mel Pemohon melalui OTP 6 digit.
  *
  * Halaman ini dibuka selepas daftar.php (atau selepas log masuk bagi akaun
  * yang belum disahkan). Akaun hanya dianggap BERDAFTAR selepas OTP disahkan:
- * status `pending_otp` -> `pending_approval` (menunggu kelulusan Admin MBAS).
+ * status `pending_otp` -> `active` (diaktifkan serta-merta; Pemohon boleh terus log masuk).
+ * Tiada kelulusan akaun oleh Admin / Super Admin — semakan sebenar dibuat pada permohonan sewaan.
  */
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/otp.php';
@@ -44,18 +45,12 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $pdo = db();
             $pdo->beginTransaction();
-            db_run("UPDATE users SET status = 'pending_approval', email_verified_at = NOW()
-                     WHERE id = ? AND status = 'pending_otp'", [$user['uid']]);
-            // Maklumkan Super Admin & Admin yang ada modul Pengurusan Pemilik
-            db_run("INSERT INTO notifications (user_id, type, title, message, link)
-                    SELECT u.id, 'owner_application', 'Permohonan akaun portal baharu', ?, 'pemilik.php#permohonan'
-                      FROM users u JOIN roles r ON r.id = u.role_id
-                     WHERE u.status = 'active' AND (r.code = 'superadmin' OR EXISTS (
-                           SELECT 1 FROM user_permissions up JOIN modules m ON m.id = up.module_id
-                            WHERE up.user_id = u.id AND m.code = 'pemilik'))",
-                   [$user['name'] . ' telah mendaftar dan mengesahkan e-mel. Menunggu semakan.']);
+            // Aktifkan akaun Pemohon serta-merta (hanya akaun Pemohon yang masih `pending_otp`)
+            db_run("UPDATE users SET status = 'active', email_verified_at = NOW()
+                     WHERE id = ? AND status = 'pending_otp'
+                       AND role_id = (SELECT id FROM roles WHERE code = 'pemilik')", [$user['uid']]);
             $pdo->commit();
-            audit_log('owner.email_verified', 'users', $user['uid'], ['status' => 'pending_otp'], ['status' => 'pending_approval'], $user['uid']);
+            audit_log('owner.email_verified', 'users', $user['uid'], ['status' => 'pending_otp'], ['status' => 'active'], $user['uid']);
 
             unset($_SESSION['otp_uid']);
             $_SESSION['otp_done'] = ['name' => $user['name'], 'email' => $user['email']];
@@ -101,12 +96,12 @@ function mask_email($email)
             PORTAL RASMI <?= strtoupper(ORG_NAME) ?>
         </div>
         <div class="hero-content">
-            <h2>Daftar akaun portal Pemilik Premis.</h2>
-            <p>Urus sewaan premis anda secara dalam talian — semak bil, buat pembayaran dan muat turun resit rasmi pada bila-bila masa.</p>
+            <h2>Daftar akaun Pemohon.</h2>
+            <p>Cari lot Rumah Kedai MBAS, hantar permohonan sewaan dan semak status permohonan anda secara dalam talian.</p>
             <div class="hero-features">
                 <div><i class="bi bi-1-circle"></i> Isi maklumat diri &amp; sahkan e-mel dengan kod OTP</div>
-                <div><i class="bi bi-2-circle"></i> MBAS mengesahkan maklumat anda (1–3 hari bekerja)</div>
-                <div><i class="bi bi-3-circle"></i> Log masuk menggunakan e-mel &amp; kata laluan</div>
+                <div><i class="bi bi-2-circle"></i> Akaun diaktifkan serta-merta selepas e-mel disahkan</div>
+                <div><i class="bi bi-3-circle"></i> Log masuk &amp; buat permohonan sewaan Rumah Kedai</div>
             </div>
         </div>
         <div class="hero-foot">&copy; <?= date('Y') ?> <?= ORG_NAME ?></div>
@@ -123,13 +118,13 @@ function mask_email($email)
         <?php if ($done): ?>
             <div class="login-box text-center text-lg-start">
                 <div class="stat-icon mb-3 mx-auto mx-lg-0" style="width:60px;height:60px;font-size:1.6rem;background:#E8F6EF;color:#1E8E5A"><i class="bi bi-check-lg"></i></div>
-                <h2 class="h5 fw-bold">Pendaftaran Diterima</h2>
-                <p class="text-muted">Terima kasih, <strong><?= e($done['name']) ?></strong>. E-mel anda telah disahkan. Permohonan akaun anda sedang <strong>menunggu pengesahan</strong> oleh pihak MBAS dalam tempoh 1–3 hari bekerja.</p>
+                <h2 class="h5 fw-bold">Pendaftaran Berjaya</h2>
+                <p class="text-muted">Terima kasih, <strong><?= e($done['name']) ?></strong>. E-mel anda telah disahkan dan akaun anda kini <strong>aktif</strong>.</p>
                 <dl class="info-grid p-3 rounded-3 my-4 text-start" style="background:var(--mbas-bg)">
                     <div><dt>ID Log Masuk</dt><dd class="mono text-mbas"><?= e($done['email']) ?></dd></div>
-                    <div><dt>Status</dt><dd><?= status_badge('Menunggu') ?></dd></div>
+                    <div><dt>Status</dt><dd><?= status_badge('Aktif') ?></dd></div>
                 </dl>
-                <p class="small text-muted">Anda boleh log masuk menggunakan e-mel dan kata laluan selepas akaun diluluskan.</p>
+                <p class="small text-muted">Anda boleh terus log masuk menggunakan e-mel dan kata laluan untuk membuat permohonan sewaan Rumah Kedai MBAS.</p>
                 <a href="login.php" class="btn btn-mbas btn-login"><i class="bi bi-box-arrow-in-right"></i> Ke Halaman Log Masuk</a>
             </div>
         <?php else: ?>

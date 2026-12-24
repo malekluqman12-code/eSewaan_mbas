@@ -17,6 +17,8 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/lang.php';
 current_lang(); // tetapkan cookie bahasa sebelum sebarang output
 i18n_start();  // mod EN: terjemah keseluruhan output halaman
+require_once __DIR__ . '/akses.php';
+akses_semak_halaman(); // kawalan akses pusat ikut peranan (sekat modul lama melalui URL terus)
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 

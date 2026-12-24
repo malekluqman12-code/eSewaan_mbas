@@ -108,7 +108,9 @@ function notif_time(array $n)
 function notif_safe_link($link)
 {
     $link = (string)$link;
-    return preg_match('/^[a-z0-9\-]+\.php([?#][A-Za-z0-9_=&#\-]*)?$/', $link) ? $link : '';
+    if (!preg_match('/^[a-z0-9\-]+\.php([?#][A-Za-z0-9_=&#\-]*)?$/', $link)) return '';
+    // jangan paparkan pautan ke halaman yang disekat bagi peranan semasa (cth. modul lama)
+    return function_exists('akses_halaman_dibenarkan') && !akses_halaman_dibenarkan($link) ? '' : $link;
 }
 
 /** Proses tindakan POST bagi pengguna $uid, kemudian redirect semula ke $back. */
@@ -202,11 +204,11 @@ function notif_auto_enabled()
     return $on;
 }
 
-/** Staf aktif yang boleh mengurus sewaan: Super Admin + Admin dengan modul `sewaan` (kecuali $exceptUid). */
+/** Admin MBAS aktif dengan modul `sewaan` (kecuali $exceptUid). Super Admin tidak lagi digunakan. */
 function notif_staff_ids($exceptUid = 0)
 {
     return array_map('intval', db_run("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id
-        WHERE u.status = 'active' AND u.id <> ? AND (r.code = 'superadmin' OR (r.code = 'admin' AND EXISTS (
+        WHERE u.status = 'active' AND u.id <> ? AND (r.code = 'admin' AND (EXISTS (
               SELECT 1 FROM user_permissions up JOIN modules m ON m.id = up.module_id
                WHERE up.user_id = u.id AND m.code = 'sewaan')))", [(int)$exceptUid])->fetchAll(PDO::FETCH_COLUMN));
 }

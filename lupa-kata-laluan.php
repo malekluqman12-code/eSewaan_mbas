@@ -28,7 +28,8 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Sila masukkan alamat e-mel yang sah.';
         } else {
-            $acc = db_row("SELECT id, name, email FROM users WHERE LOWER(email) = ? AND status = 'active'", [$email]);
+            $acc = db_row("SELECT u.id, u.name, u.email FROM users u JOIN roles r ON r.id = u.role_id
+                            WHERE LOWER(u.email) = ? AND u.status = 'active' AND r.code IN ('admin', 'pemilik')", [$email]);
             $_SESSION['reset'] = ['uid' => $acc ? (int)$acc['id'] : 0, 'email' => $email];
             if ($acc) {
                 $r = otp_issue(['uid' => (int)$acc['id'], 'name' => $acc['name'], 'email' => $acc['email']], 'reset_password');
@@ -41,7 +42,8 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($action === 'semula' && $step === 'kod') {
         $rs = $_SESSION['reset'];
-        if ($rs['uid'] && ($acc = db_row("SELECT id, name, email FROM users WHERE id = ? AND status = 'active'", [$rs['uid']]))) {
+        if ($rs['uid'] && ($acc = db_row("SELECT u.id, u.name, u.email FROM users u JOIN roles r ON r.id = u.role_id
+                                  WHERE u.id = ? AND u.status = 'active' AND r.code IN ('admin', 'pemilik')", [$rs['uid']]))) {
             $r = otp_issue(['uid' => (int)$acc['id'], 'name' => $acc['name'], 'email' => $acc['email']], 'reset_password');
             $r['ok'] ? set_flash('Kod baharu telah dihantar ke e-mel anda.') : set_flash($r['error'], false);
         } else {
@@ -59,7 +61,7 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$r['ok']) {
                 $error = $r['error'];
             } else {
-                db_run('UPDATE users SET password_hash = ? WHERE id = ? AND status = \'active\'', [password_hash($p1, PASSWORD_DEFAULT), $rs['uid']]);
+                db_run('UPDATE users SET password_hash = ? WHERE id = ? AND status = \'active\' AND role_id IN (SELECT id FROM roles WHERE code IN (\'admin\', \'pemilik\'))', [password_hash($p1, PASSWORD_DEFAULT), $rs['uid']]);
                 audit_log('user.password_reset', 'users', $rs['uid'], null, null, $rs['uid']);
                 unset($_SESSION['reset'], $_SESSION['pw_lock']);
                 $_SESSION['reset_done'] = 1;

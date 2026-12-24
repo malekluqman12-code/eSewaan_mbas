@@ -5,7 +5,7 @@
  *        Pemilik hanya bagi resit akaun sewaannya sendiri.
  */
 require_once __DIR__ . '/includes/config.php';
-$ALLOW = ['superadmin', 'admin', 'pemilik'];
+$ALLOW = ['admin', 'pemilik'];
 $PERM = ['sejarah', 'pembayaran', 'pengesahan']; // Admin perlu salah satu
 require_access($ALLOW, $PERM);
 require_once __DIR__ . '/includes/kewangan.php';
