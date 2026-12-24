@@ -18,11 +18,14 @@
 require_once __DIR__ . '/db.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.gc_maxlifetime', '2100');   // ≥ SESI_TAMAT_MINIT (30 minit) + margin; tamat sebenar dikawal dalam current_user()
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
     session_start();
 }
 
 define('INVITE_DAYS', 7);
+/** Tamat sesi automatik selepas tempoh tanpa aktiviti (minit). Pengguna yang masih aktif tidak terjejas. */
+const SESI_TAMAT_MINIT = 30;
 
 /** Status dalam pangkalan data -> label BM yang dipaparkan (sama seperti sebelum ini). */
 const STATUS_BM = [
@@ -165,6 +168,50 @@ function normalize_login($id)
     return preg_match('/^[\d\-\s]+$/', $id) ? preg_replace('/[\-\s]/', '', $id) : $id;
 }
 
+/* --------------------------------------------------------------------------
+ * HAD PERCUBAAN LOG MASUK (pelayan) — direkod dalam audit_logs (tindakan 'login.failed').
+ * 5 kata laluan salah dalam 15 minit → log masuk disekat 15 minit dari percubaan terakhir.
+ * Kunci = akaun (users.id) jika wujud — sama ada guna ID, e-mel atau No. KP; jika tidak wujud,
+ * ID yang ditaip (dinormalkan). Mesej sama bagi kedua-duanya supaya kewujudan akaun tidak didedahkan.
+ * Log masuk yang berjaya menetapkan semula kiraan. Tiada jadual baharu diperlukan.
+ * ------------------------------------------------------------------------ */
+const LOGIN_MAX_GAGAL = 5;
+const LOGIN_KUNCI_MINIT = 15;
+
+/** [syarat SQL, parameter] bagi kunci percubaan log masuk. */
+function login_kunci_sql($login, $acc)
+{
+    if ($acc) {
+        return ["record_id = ? AND created_at > COALESCE((SELECT MAX(s.created_at) FROM audit_logs s WHERE s.action = 'login' AND s.user_id = ?), '1970-01-01')",
+                [(int)$acc['id'], (int)$acc['id']]];
+    }
+    return ["record_id IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(new_values, '$.id')) = ?", [login_kunci_id($login)]];
+}
+function login_kunci_id($login) { return mb_substr(normalize_login($login), 0, 100); }
+
+/** Baki minit sekatan log masuk (0 = tidak disekat). */
+function login_baki_sekatan($login, $acc)
+{
+    [$w, $args] = login_kunci_sql($login, $acc);
+    $r = db_row("SELECT COUNT(*) AS n, TIMESTAMPDIFF(SECOND, NOW(), MAX(created_at) + INTERVAL " . LOGIN_KUNCI_MINIT . " MINUTE) AS baki
+                   FROM audit_logs
+                  WHERE action = 'login.failed' AND table_name = 'users'
+                    AND created_at > NOW() - INTERVAL " . LOGIN_KUNCI_MINIT . " MINUTE AND $w", $args);
+    return ((int)$r['n'] >= LOGIN_MAX_GAGAL && (int)$r['baki'] > 0) ? (int)ceil($r['baki'] / 60) : 0;
+}
+
+/** Rekod satu percubaan kata laluan salah. */
+function login_catat_gagal($login, $acc)
+{
+    audit_log('login.failed', 'users', $acc ? (int)$acc['id'] : null, null, ['id' => login_kunci_id($login)]);
+}
+
+/** Mesej sekatan (sama bagi akaun wujud / tidak wujud). */
+function login_mesej_sekatan($minit)
+{
+    return sprintf(t('Terlalu banyak percubaan log masuk yang gagal. Sila cuba lagi selepas %d minit.'), $minit);
+}
+
 /** ID peranan dalam jadual roles. */
 function role_id($code)
 {
@@ -212,6 +259,7 @@ function login_user($uid)
     }
     session_regenerate_id(true);
     $_SESSION['uid'] = (int)$uid;
+    $_SESSION['aktiviti_terakhir'] = time();
     db_run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [(int)$uid]);
     audit_log('login', 'users', (int)$uid, null, null, (int)$uid);
     return true;
@@ -227,6 +275,16 @@ function current_user()
         unset($_SESSION['uid']);
         return $cache = null;
     }
+    // Tamat sesi automatik selepas SESI_TAMAT_MINIT tanpa sebarang permintaan ke pelayan
+    $terakhir = (int)($_SESSION['aktiviti_terakhir'] ?? time());
+    if (time() - $terakhir > SESI_TAMAT_MINIT * 60) {
+        audit_log('logout.timeout', 'users', $uid, null, ['minit_tidak_aktif' => intdiv(time() - $terakhir, 60)], $uid);
+        unset($_SESSION['uid'], $_SESSION['aktiviti_terakhir']);
+        session_regenerate_id(true);
+        $_SESSION['flash'] = 'Sesi anda telah tamat kerana tiada aktiviti. Sila log masuk semula.';
+        return $cache = null;
+    }
+    $_SESSION['aktiviti_terakhir'] = time();
     $u = user_by_id($uid);
     if (!$u || $u['status_code'] !== 'active') { // dipadam / dinyahaktif -> tamatkan sesi
         unset($_SESSION['uid']);

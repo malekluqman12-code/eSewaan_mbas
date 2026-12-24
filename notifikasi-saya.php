@@ -1,6 +1,6 @@
 <?php
 /**
- * Notifikasi (Pemilik Premis): hanya notifikasi milik pemilik yang log masuk.
+ * Notifikasi (Pemohon): hanya notifikasi milik pemohon yang log masuk.
  */
 $PAGE = 'notifikasi-saya'; $TITLE = 'Notifikasi'; $ALLOW = ['pemilik'];
 require_once __DIR__ . '/includes/config.php';
@@ -15,7 +15,7 @@ notif_handle_post($uid, $self);
 require __DIR__ . '/includes/header.php';
 ?>
 
-<?php page_header('Notifikasi', 'Makluman berkaitan akaun sewaan anda.',
+<?php page_header('Notifikasi', 'Makluman berkaitan permohonan sewaan Rumah Kedai anda.',
     '<form method="post" action="' . e($self) . '" class="d-inline">' . csrf_field()
   . '<input type="hidden" name="action" value="read_all">'
   . '<button type="submit" class="btn btn-light-mbas"' . ($counts['belum'] ? '' : ' disabled') . '><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button></form>'); ?>

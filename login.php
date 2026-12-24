@@ -17,8 +17,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acc = user_for_login($username);
     $isOwnerAcc = $acc && $acc['role'] === 'pemilik';
 
-    if (!$acc || empty($acc['password_hash']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password_hash'])) {
-        $error = 'ID pengguna atau kata laluan tidak sah.';
+    if ($username !== '' && ($minit = login_baki_sekatan($username, $acc))) {
+        // Had percubaan (pelayan): kata laluan tidak disemak langsung semasa sekatan
+        $error = login_mesej_sekatan($minit);
+    } elseif (!$acc || empty($acc['password_hash']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password_hash'])) {
+        if ($username !== '') login_catat_gagal($username, $acc);
+        $minit = $username !== '' ? login_baki_sekatan($username, $acc) : 0;
+        $error = $minit ? login_mesej_sekatan($minit) : 'ID pengguna atau kata laluan tidak sah.';
     } elseif (!peranan_dibenarkan($acc['role'])) {
         // Peranan Super Admin tidak lagi digunakan: akaun dikekalkan tetapi tidak boleh log masuk
         audit_log('login.blocked_role', 'users', (int)$acc['id'], null, ['role' => $acc['role']], (int)$acc['id']);
@@ -130,31 +135,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <a href="daftar.php" class="btn btn-outline-mbas btn-sm"><i class="bi bi-person-plus"></i> <?= e(t('Daftar Akaun')) ?></a>
             </div>
 
-            <!-- Akaun demo (data contoh pangkalan data): buang bahagian ini sebelum sistem digunakan secara sebenar -->
-            <div class="demo-box">
-                <div class="demo-title"><i class="bi bi-info-circle"></i> <?= e(t('Akaun Demo')) ?></div>
-                <table>
-                    <tr><td><?= e(t('Admin MBAS')) ?></td><td><code>admin</code> <button type="button" class="demo-fill" data-demo="admin|admin123"><?= e(t('Isi')) ?></button></td></tr>
-                    <tr><td><?= e(t('Pemohon')) ?></td><td><code>ahmad@contoh.mbas</code> <button type="button" class="demo-fill" data-demo="ahmad@contoh.mbas|pemilik123"><?= e(t('Isi')) ?></button></td></tr>
-                </table>
-                <div class="demo-note"><?= e(t('Klik "Isi" untuk mengisi ID pengguna dan kata laluan demo secara automatik.')) ?></div>
-            </div>
-
             <p class="login-help"><?= e(t('Masalah log masuk? Hubungi Unit Teknologi Maklumat MBAS.')) ?></p>
         </div>
     </section>
 </div>
 <script src="assets/js/app.js?v=5"></script>
-<script>
-(function () {
-    var input = document.getElementById('username');
-    document.querySelectorAll('[data-demo]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            var d = b.getAttribute('data-demo').split('|');
-            input.value = d[0]; document.getElementById('password').value = d[1];
-        });
-    });
-})();
-</script>
 </body>
 </html>

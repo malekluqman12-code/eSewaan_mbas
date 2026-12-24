@@ -74,7 +74,7 @@ function rk_cari_lot(array $f, $limit, $offset)
     $where = ''; $args = [];
     if ($f['q'] !== '') {
         $where .= ' AND (l.name LIKE ? OR p.lot_no LIKE ? OR p.code LIKE ?)';
-        $like = '%' . $f['q'] . '%'; array_push($args, $like, $like, $like);
+        $like = '%' . addcslashes($f['q'], '%_\\') . '%'; array_push($args, $like, $like, $like);   // % _ \ dicari sebagai aksara biasa
     }
     if ($f['lokasi']) { $where .= ' AND l.id = ?'; $args[] = (int)$f['lokasi']; }
     $st = rk_sql_status();
