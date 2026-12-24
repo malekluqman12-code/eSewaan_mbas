@@ -11,7 +11,7 @@ const NOTIF_TABS = [
     'belum'      => ['Belum Dibaca', 'n.read_at IS NULL'],
     'pembayaran' => ['Pembayaran', "(n.type LIKE 'payment\\_%' OR n.type LIKE 'bill\\_%' OR n.type LIKE 'receipt\\_%')"],
     'tunggakan'  => ['Tunggakan', "(n.type LIKE 'arrears\\_%' OR n.type LIKE 'overdue%')"],
-    'sewaan'     => ['Sewaan', "(n.type LIKE 'rental\\_%' OR n.type LIKE 'agreement\\_%')"],
+    'sewaan'     => ['Sewaan', "(n.type LIKE 'rental\\_%' OR n.type LIKE 'agreement\\_%' OR n.type LIKE 'application\\_%')"],
 ];
 const NOTIF_PER_PAGE = 15;
 
@@ -26,6 +26,7 @@ const NOTIF_PER_PAGE = 15;
 const NOTIF_TYPE_MODULES = [
     'rental\\_%'    => ['sewaan'],
     'agreement\\_%' => ['sewaan'],
+    'application\\_%' => ['sewaan'],
     'payment\\_%'   => ['pengesahan', 'pembayaran', 'sejarah'],
     'bill\\_%'      => ['pengesahan', 'pembayaran', 'sejarah'],
     'receipt\\_%'   => ['pengesahan', 'pembayaran', 'sejarah'],
@@ -37,7 +38,7 @@ const NOTIF_TYPE_MODULES = [
     'system\\_%'    => [],
     'setting%'      => [],
 ];
-const NOTIF_OWNER_TYPES = ['announcement', 'account\\_%', 'rental\\_status', 'rental\\_expiring', 'agreement\\_%',
+const NOTIF_OWNER_TYPES = ['announcement', 'account\\_%', 'application\\_%', 'rental\\_status', 'rental\\_expiring', 'agreement\\_%',
                            'bill\\_%', 'payment\\_%', 'receipt\\_%', 'arrears\\_%', 'overdue%'];
 
 /** Syarat SQL tambahan (n = notifications) bagi pengguna semasa. Dibina daripada senarai tetap; tiada input pengguna. */
@@ -81,6 +82,9 @@ function notif_icon($type)
     if (isset($map[$type])) return $map[$type];
     if (strpos($type, 'admin') === 0) return ['bi-person-gear', ''];
     if (strpos($type, 'arrears') === 0 || strpos($type, 'overdue') === 0) return ['bi-exclamation-octagon', $danger];
+    if ($type === 'application_approved') return ['bi-check-circle', 'background:#E6F6EC;color:#1E8E4A'];
+    if (in_array($type, ['application_rejected', 'application_not_approved'], true)) return ['bi-x-circle', $danger];
+    if (strpos($type, 'application') === 0) return ['bi-clipboard-check', $warn];
     if (strpos($type, 'rental') === 0 || strpos($type, 'agreement') === 0) return ['bi-file-earmark-text', $warn];
     if (strpos($type, 'payment') === 0 || strpos($type, 'receipt') === 0) return ['bi-cash-coin', ''];
     return ['bi-bell', 'background:#EEF2F7;color:#5A6B7E'];

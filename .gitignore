@@ -5,6 +5,9 @@ data/users.json
 uploads/bukti/*
 !uploads/bukti/.gitkeep
 
+# Dokumen sokongan permohonan (IC, SSM, penyata bank) — data peribadi, JANGAN dimasukkan ke Git
+uploads/permohonan/
+
 # Fail ujian / sementara
 _tmp_*
 *.log

@@ -291,25 +291,27 @@ function menu_for($user)
 {
     global $MODULES;
     if ($user['role'] === 'pemilik') {
+        // Menu Pemohon (skop Rumah Kedai MBAS: permohonan sahaja; tiada bayaran dalam talian)
         return [
             'Utama' => [
-                'portal'          => ['Dashboard Saya', 'bi-grid-1x2', 'portal.php'],
-                'premis-saya'     => ['Premis Saya', 'bi-shop', 'premis-saya.php'],
+                'portal'            => ['Dashboard', 'bi-grid-1x2', 'portal.php'],
+                'cari-lot'          => ['Cari Lot Rumah Kedai', 'bi-search', 'cari-lot.php'],
             ],
-            'Bayaran' => [
-                'bil'             => ['Bil Bulanan', 'bi-receipt', 'bil.php'],
-                'bayar'           => ['Buat Pembayaran', 'bi-credit-card', 'bayar.php'],
-                'sejarah-saya'    => ['Sejarah & Resit', 'bi-clock-history', 'sejarah-saya.php'],
-                'tunggakan-saya'  => ['Tunggakan Saya', 'bi-exclamation-triangle', 'tunggakan-saya.php'],
+            'Permohonan' => [
+                'permohonan-baharu' => ['Permohonan Baharu', 'bi-file-earmark-plus', 'permohonan-baharu.php'],
+                'permohonan-saya'   => ['Permohonan Saya', 'bi-clipboard-check', 'permohonan-saya.php'],
             ],
             'Akaun' => [
-                'notifikasi-saya' => ['Notifikasi', 'bi-bell', 'notifikasi-saya.php'],
-                'profil'          => ['Profil Saya', 'bi-person-circle', 'profil.php'],
+                'profil'            => ['Profil Saya', 'bi-person-circle', 'profil.php'],
             ],
         ];
     }
 
     $menu = ['Utama' => ['dashboard' => ['Dashboard', 'bi-grid-1x2', 'dashboard.php']]];
+    // Semakan permohonan Rumah Kedai: Admin MBAS dengan modul `sewaan` sahaja (bukan Super Admin)
+    if ($user['role'] === 'admin' && can('sewaan')) {
+        $menu['Permohonan'] = ['permohonan' => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php']];
+    }
     foreach ($MODULES as $key => [$label, $icon, $file, $group]) {
         if (can($key)) $menu[$group][$key] = [$label, $icon, $file];
     }

@@ -374,6 +374,7 @@ button.chip:hover { border-color: var(--mbas-primary); color: var(--mbas-ink); }
 .demo-box td:first-child { color: var(--mbas-muted); width: 34%; }
 .demo-box code { color: var(--mbas-ink); background: #fff; border: 1px solid var(--mbas-border); padding: 1px 6px; border-radius: 6px; font-size: .76rem; }
 .demo-fill { border: 0; background: none; color: var(--mbas-ink); font-weight: 700; font-size: .74rem; padding: 0 0 0 4px; text-decoration: underline; }
+.demo-box .demo-note { margin-top: 6px; color: var(--mbas-muted); font-size: .74rem; }
 
 /* ==========================================================================
    DOKUMEN (laporan / resit)
@@ -559,3 +560,6 @@ button.chip:hover { border-color: var(--mbas-primary); color: var(--mbas-ink); }
 .register-cta .stat-icon { width: 40px; height: 40px; font-size: 1.05rem; border-radius: 12px; }
 .register-cta strong { display: block; color: var(--mbas-text); font-size: .87rem; }
 .register-cta .bi-arrow-right { margin-left: auto; color: var(--mbas-ink); }
+.register-cta:has(.btn) { flex-wrap: wrap; }
+.register-cta-text { flex: 1 1 calc(100% - 52px); }
+.register-cta .btn { width: 100%; justify-content: center; }

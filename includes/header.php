@@ -28,11 +28,16 @@ if ($ROLE !== 'pemilik' && can('pengesahan')) {
 if ($ROLE !== 'pemilik' && can('tunggakan')) {
     $MENU_BADGES['tunggakan'] = (int)db_value("SELECT COUNT(DISTINCT rental_id) FROM rental_bills WHERE status IN ('unpaid', 'partial') AND due_date < CURDATE()");
 }
+if ($ROLE === 'admin' && can('sewaan')) {   // permohonan Rumah Kedai menunggu semakan
+    $MENU_BADGES['permohonan'] = (int)db_value("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'applications'")
+        ? (int)db_value("SELECT COUNT(*) FROM applications WHERE status = 'submitted'") : 0;
+}
 if ($ROLE === 'pemilik') {
     $MENU_BADGES['tunggakan-saya'] = (int)db_value("SELECT COUNT(*) FROM rental_bills b JOIN rentals r ON r.id = b.rental_id JOIN owners o ON o.id = r.owner_id
                                                      WHERE o.user_id = ? AND b.status IN ('unpaid', 'partial') AND b.due_date < CURDATE()", [(int)$USER['uid']]);
 }
 $isOwner = $ROLE === 'pemilik';
+$roleLabel = $isOwner ? 'Pemohon' : $ROLES[$ROLE];   // peranan 'pemilik' dipaparkan sebagai Pemohon
 
 $words = array_values(array_filter(explode(' ', $USER['name']), fn($w) => !in_array(strtolower($w), ['bin', 'binti', 'a/l', 'a/p'])));
 $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0, 1));
@@ -68,7 +73,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
 
     <div class="sidebar-role">
         <i class="bi <?= $isOwner ? 'bi-shop' : ($ROLE === 'superadmin' ? 'bi-shield-lock' : 'bi-shield-check') ?>"></i>
-        <?= e(t($isOwner ? 'Portal Pemilik Premis' : 'Portal ' . $ROLES[$ROLE])) ?>
+        <?= e(t($isOwner ? 'Portal Pemohon' : 'Portal ' . $ROLES[$ROLE])) ?>
         <?php if ($ROLE === 'admin'): ?><span class="sidebar-role-meta"><?= count($USER['perms']) ?> <?= e(t('modul')) ?></span><?php endif; ?>
     </div>
 
@@ -87,7 +92,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     <?php if ($isOwner): ?>
         <div class="sidebar-help">
             <i class="bi bi-headset"></i>
-            <div><strong><?= e(t('Perlukan bantuan?')) ?></strong><span><?= e(t('Hubungi kaunter Jabatan Perbendaharaan MBAS.')) ?></span></div>
+            <div><strong><?= e(t('Perlukan bantuan?')) ?></strong><span><?= e(t('Hubungi kaunter MBAS untuk sebarang pertanyaan.')) ?></span></div>
         </div>
     <?php endif; ?>
 
@@ -96,7 +101,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
             <span class="avatar"><?= e($initials) ?></span>
             <div class="su-text">
                 <span class="su-name"><?= e($USER['name']) ?></span>
-                <span class="su-role"><?= e(t($ROLES[$ROLE])) ?></span>
+                <span class="su-role"><?= e(t($roleLabel)) ?></span>
             </div>
         </div>
         <a href="logout.php" class="nav-link-mbas logout"><i class="bi bi-box-arrow-left"></i><span><?= e(t('Log Keluar')) ?></span></a>
@@ -108,7 +113,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
         <button class="topbar-toggle d-lg-none" data-sidebar-open aria-label="<?= e(t('Buka menu')) ?>"><i class="bi bi-list"></i></button>
         <?php if ($isOwner): ?>
             <div class="topbar-account d-none d-md-flex">
-                <span class="text-muted"><?= e(t('No. Akaun')) ?></span> <span class="mono"><?= e($USER['akaun']) ?></span>
+                <span class="fw-semibold"><?= e(t('Sistem eSewaan MBAS')) ?></span>
             </div>
         <?php else: ?>
             <form class="topbar-search d-none d-md-flex" action="carian.php" method="get" role="search">
@@ -130,7 +135,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                     <span class="avatar"><?= e($initials) ?></span>
                     <span class="d-none d-sm-flex flex-column text-start">
                         <span class="user-name"><?= e($USER['name']) ?></span>
-                        <span class="user-role"><span class="role-tag role-tag-<?= $ROLE ?>"><?= e(t($ROLES[$ROLE])) ?></span> <?= e($USER['unit']) ?></span>
+                        <span class="user-role"><span class="role-tag role-tag-<?= $ROLE ?>"><?= e(t($roleLabel)) ?></span> <?= $isOwner ? '' : e($USER['unit']) ?></span>
                     </span>
                     <i class="bi bi-chevron-down small d-none d-sm-inline"></i>
                 </button>

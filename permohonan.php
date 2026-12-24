@@ -1,0 +1,418 @@
+<?php
+/**
+ * Semakan Permohonan (Admin MBAS) — permohonan sewaan Rumah Kedai.
+ *  - Senarai: tab status, carian (no. rujukan / pemohon / No. KP / perniagaan / lot), penapis lokasi, pagination
+ *  - ?id=ID : butiran permohonan, maklumat pemohon, dokumen sokongan, sejarah status
+ *  - POST aksi (CSRF): accept | interview | approve | not_approve | reject — mengikut aliran kerja
+ *    dalam PERMOHONAN_TINDAKAN (includes/permohonan.php). Kemas kini bersyarat pada status semasa
+ *    (elak dua admin mengubah serentak), audit log, dan notifikasi kepada pemohon.
+ * Akses: Admin MBAS dengan modul `sewaan` sahaja (Super Admin tidak digunakan untuk modul ini).
+ * Tiada bayaran dalam talian; bayaran dibuat di kaunter MBAS selepas Lulus.
+ */
+$PAGE = 'permohonan'; $TITLE = 'Semakan Permohonan'; $ALLOW = ['admin'];
+require_once __DIR__ . '/includes/config.php';
+require_access($ALLOW, 'sewaan');
+require_once __DIR__ . '/includes/permohonan.php';
+require_once __DIR__ . '/includes/rumah_kedai.php';
+
+$me = current_user();
+$siap = permohonan_ready();
+
+/* ======================= TINDAKAN STATUS (POST) ======================= */
+$errors = []; $postAksi = ''; $postForm = ['nota' => '', 'interview_at' => ''];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $id = (int)($_POST['id'] ?? 0);
+    $back = 'permohonan.php?id=' . $id;
+    $a = $siap ? permohonan_butiran_admin($id) : null;
+    if (!$a) { set_flash(e(t('Permohonan tidak dijumpai.')), false); header('Location: permohonan.php'); exit; }
+
+    $postAksi = (string)($_POST['aksi'] ?? '');
+    $t = PERMOHONAN_TINDAKAN[$postAksi] ?? null;
+    // Status berubah sejak halaman dibuka (cth. admin lain telah bertindak)
+    if (!$t || ($_POST['status_semasa'] ?? '') !== $a['status'] || !in_array($a['status'], $t['dari'], true)) {
+        set_flash(e(t('Tindakan tidak sah untuk status semasa permohonan ini. Sila semak semula.')), false);
+        header("Location: $back"); exit;
+    }
+
+    $nota = trim(preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/u', '', (string)($_POST['nota'] ?? '')));
+    $postForm['nota'] = $nota;
+    if ($t['nota'] === 'wajib' && $nota === '') $errors['nota'] = 'Sila nyatakan sebab / catatan untuk pemohon.';
+    elseif (mb_strlen($nota) > 255) $errors['nota'] = 'Catatan terlalu panjang (maksimum 255 aksara).';
+
+    $temuduga = null;
+    if ($postAksi === 'interview') {
+        $raw = (string)($_POST['interview_at'] ?? '');
+        $postForm['interview_at'] = $raw;
+        $dt = DateTime::createFromFormat('!Y-m-d\TH:i', $raw);
+        if ($raw === '') $errors['interview_at'] = 'Sila pilih tarikh dan masa temu duga.';
+        elseif (!$dt || $dt->format('Y-m-d\TH:i') !== $raw) $errors['interview_at'] = 'Tarikh dan masa temu duga tidak sah.';
+        elseif ($dt <= new DateTime()) $errors['interview_at'] = 'Tarikh temu duga mesti selepas masa sekarang.';
+        elseif ($dt > new DateTime('+1 year')) $errors['interview_at'] = 'Tarikh temu duga terlalu jauh (maksimum 1 tahun).';
+        else $temuduga = $dt->format('Y-m-d H:i:s');
+    }
+    if ($postAksi === 'approve' && !$errors && ($h = permohonan_halangan_lulus($a))) $errors['_'] = $h;
+
+    if (!$errors) {
+        $ke = $t['ke'];
+        $set = ['status = ?', 'status_note = ?']; $args = [$ke, $nota !== '' ? $nota : null];
+        if ($temuduga) { $set[] = 'interview_at = ?'; $args[] = $temuduga; }
+        if (in_array($ke, PERMOHONAN_KEPUTUSAN, true)) { $set[] = 'decided_by = ?'; $set[] = 'decided_at = NOW()'; $args[] = $me['uid']; }
+        array_push($args, $id, $a['status']);
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+            $n = db_run('UPDATE applications SET ' . implode(', ', $set) . ' WHERE id = ? AND status = ?', $args)->rowCount();
+            if ($n !== 1) throw new DomainException('berubah');
+            audit_log('application.status', 'applications', $id,
+                ['status' => $a['status'], 'status_note' => $a['status_note'], 'interview_at' => $a['interview_at']],
+                array_filter(['ref_no' => $a['ref_no'], 'status' => $ke, 'status_note' => $nota !== '' ? $nota : null, 'interview_at' => $temuduga], fn($v) => $v !== null));
+
+            // Maklumkan pemohon (jika penjanaan notifikasi dihidupkan — tetapan notif_auto)
+            require_once __DIR__ . '/includes/notif.php';
+            if (notif_auto_enabled()) {
+                $msg = [
+                    'accepted'     => "Permohonan {$a['ref_no']} telah diterima untuk diproses.",
+                    'interview'    => "Anda dipanggil untuk temu duga bagi permohonan {$a['ref_no']} pada " . ($temuduga ? date('d/m/Y, h:i A', strtotime($temuduga)) : '') . '.',
+                    'approved'     => "Tahniah! Permohonan {$a['ref_no']} telah diluluskan. Sila hadir ke kaunter MBAS untuk urusan selanjutnya.",
+                    'not_approved' => "Permohonan {$a['ref_no']} tidak diluluskan.",
+                    'rejected'     => "Permohonan {$a['ref_no']} ditolak semasa semakan.",
+                ][$ke];
+                notif_send([(int)$a['user_id']], 'application_' . $ke, 'Status permohonan: ' . PERMOHONAN_STATUS[$ke],
+                           $msg . ($nota !== '' ? " Catatan: $nota" : ''), 'permohonan-saya.php?id=' . $id);
+            }
+            $pdo->commit();
+            set_flash(sprintf(e(t('Status permohonan %s dikemas kini kepada: %s.')), '<b class="mono">' . e($a['ref_no']) . '</b>', '<b>' . e(permohonan_label($ke)) . '</b>'));
+        } catch (Throwable $ex) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            if (!$ex instanceof DomainException) error_log('permohonan status: ' . $ex->getMessage());
+            set_flash(e(t($ex instanceof DomainException
+                ? 'Status permohonan telah diubah oleh pengguna lain. Sila semak semula.'
+                : 'Status permohonan tidak dapat dikemas kini. Sila cuba lagi.')), false);
+        }
+        header("Location: $back"); exit;
+    }
+    $_GET['id'] = $id;   // paparkan semula butiran dengan ralat
+}
+
+/* ======================= DATA PAPARAN ======================= */
+$detail = null;
+if ($siap && isset($_GET['id'])) {
+    $detail = permohonan_butiran_admin((int)$_GET['id']);
+    if (!$detail) { set_flash(e(t('Permohonan tidak dijumpai.')), false); header('Location: permohonan.php'); exit; }
+}
+
+$tab = isset(PERMOHONAN_TABS[$_GET['tab'] ?? '']) ? $_GET['tab'] : 'semua';
+$lokasi = rk_ready() ? rk_lokasi() : [];
+$lokasiIds = array_map('intval', array_column($lokasi, 'id'));
+$f = [
+    'q'      => mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100),
+    'lokasi' => in_array((int)($_GET['lokasi'] ?? 0), $lokasiIds, true) ? (int)$_GET['lokasi'] : 0,
+];
+$perPage = 15;
+$page = max(1, (int)($_GET['page'] ?? 1));
+$total = 0; $apps = []; $tabCounts = array_fill_keys(array_keys(PERMOHONAN_TABS), 0);
+if ($siap && !$detail) {
+    $from = 'FROM applications a JOIN users u ON u.id = a.user_id LEFT JOIN owners o ON o.user_id = a.user_id
+             LEFT JOIN premises p ON p.id = a.premise_id LEFT JOIN locations l ON l.id = p.location_id';
+    $w = ['1=1']; $args = [];
+    if ($f['q'] !== '') {
+        $like = '%' . addcslashes($f['q'], '%_\\') . '%';
+        $w[] = '(a.ref_no LIKE ? OR o.full_name LIKE ? OR u.name LIKE ? OR o.ic_no LIKE ? OR a.business_name LIKE ? OR p.lot_no LIKE ? OR p.code LIKE ?)';
+        array_push($args, $like, $like, $like, $like, $like, $like, $like);
+    }
+    if ($f['lokasi']) { $w[] = 'p.location_id = ?'; $args[] = $f['lokasi']; }
+    $where = implode(' AND ', $w);
+    foreach (PERMOHONAN_TABS as $k => [, $cond]) $tabCounts[$k] = (int)db_value("SELECT COUNT(*) $from WHERE $where AND $cond", $args);
+    $total = $tabCounts[$tab];
+    $page = min($page, max(1, (int)ceil($total / $perPage)));
+    $apps = db_run("SELECT a.id, a.ref_no, a.status, a.business_name, a.created_at, a.interview_at,
+                           COALESCE(o.full_name, u.name) AS pemohon, o.ic_no, p.code AS premise_code, p.lot_no, l.name AS location
+                    $from WHERE $where AND " . PERMOHONAN_TABS[$tab][1] . "
+                    ORDER BY FIELD(a.status, 'submitted', 'accepted', 'interview') = 0, a.created_at DESC, a.id DESC
+                    LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $args)->fetchAll();
+}
+$ringkas = $siap ? db_row("SELECT SUM(status = 'submitted') AS baharu, SUM(status IN ('accepted', 'interview')) AS proses,
+                                  SUM(status = 'approved') AS lulus, SUM(status IN ('rejected', 'not_approved')) AS gagal FROM applications") : null;
+
+require __DIR__ . '/includes/header.php';
+
+$tarikh = fn($d, $jam = false) => $d ? date($jam ? 'd/m/Y, h:i A' : 'd/m/Y', strtotime($d)) : null;
+function pa_info($label, $value, $cls = 'col-sm-6', $mono = false)
+{
+    return '<div class="' . $cls . '"><div class="cell-sub">' . e(t($label)) . '</div>'
+         . '<div class="fw-semibold text-break' . ($mono ? ' mono' : '') . '" data-no-i18n>' . ($value !== null && $value !== '' ? e($value) : '<span class="text-muted">—</span>') . '</div></div>';
+}
+
+if (!$siap):
+    page_header('Semakan Permohonan'); ?>
+<div class="alert-mbas warn mb-4"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Modul permohonan belum tersedia dalam pangkalan data ini (migrasi belum dijalankan).')) ?></div></div>
+<?php require __DIR__ . '/includes/footer.php'; return; endif;
+
+/* ======================= BUTIRAN PERMOHONAN ======================= */
+if ($detail):
+    $docs = permohonan_dokumen($detail['id']);
+    $sejarah = permohonan_sejarah($detail['id']);
+    $tindakan = permohonan_tindakan_untuk($detail['status']);
+    $halangan = isset($tindakan['approve']) ? permohonan_halangan_lulus($detail) : null;
+    page_header('Butiran Permohonan', $detail['ref_no'],
+        '<a href="permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai')) . '</a>');
+?>
+<?php if (isset($errors['_'])): ?>
+<div class="alert-mbas err mb-4"><i class="bi bi-x-circle-fill"></i><div><?= e(t($errors['_'])) ?></div></div>
+<?php endif; ?>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Pemohon -->
+        <div class="card-mbas mb-4">
+            <div class="card-head"><div><h2><?= e(t('Maklumat Pemohon')) ?></h2></div><?= permohonan_badge($detail['status']) ?></div>
+            <div class="card-body-mbas">
+                <div class="row g-3">
+                    <?= pa_info('Nama Penuh', $detail['full_name'] ?? $detail['user_name']) ?>
+                    <?= pa_info('No. Kad Pengenalan', $detail['ic_no'], 'col-sm-6', true) ?>
+                    <?= pa_info('No. Telefon', $detail['owner_phone'] ?: $detail['user_phone']) ?>
+                    <?= pa_info('E-mel', $detail['email']) ?>
+                    <?= pa_info('Alamat', $detail['owner_address'], 'col-12') ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Perniagaan -->
+        <div class="card-mbas mb-4">
+            <div class="card-head"><div><h2><?= e(t('Maklumat Perniagaan')) ?></h2></div></div>
+            <div class="card-body-mbas">
+                <div class="row g-3">
+                    <?= pa_info('Nama Perniagaan', $detail['business_name']) ?>
+                    <?= pa_info('Jenis Perniagaan', $detail['business_type']) ?>
+                    <div class="col-12"><div class="cell-sub"><?= e(t('Tujuan Sewaan')) ?></div>
+                        <div class="text-break" style="white-space:pre-line" data-no-i18n><?= $detail['purpose'] !== null && $detail['purpose'] !== '' ? e($detail['purpose']) : '<span class="text-muted">—</span>' ?></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dokumen -->
+        <div class="card-mbas mb-4">
+            <div class="card-head"><div><h2><?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('Dokumen yang dihantar bersama permohonan')) ?></div></div></div>
+            <?php if (!$docs): ?>
+                <div class="card-body-mbas text-muted"><?= e(t('Tiada dokumen sokongan direkodkan bagi permohonan ini.')) ?></div>
+            <?php else: foreach ($docs as $d): ?>
+            <div class="list-row">
+                <i class="bi <?= $d['mime_type'] === 'application/pdf' ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image' ?> fs-4 text-muted"></i>
+                <div class="grow">
+                    <div class="title"><?= e(t(PERMOHONAN_DOKUMEN[$d['doc_type']] ?? $d['doc_type'])) ?></div>
+                    <div class="meta text-break" data-no-i18n><?= e($d['original_name']) ?> · <?= e(permohonan_saiz((int)$d['file_size'])) ?></div>
+                </div>
+                <div class="d-flex gap-1 flex-shrink-0">
+                    <a href="dokumen-permohonan.php?id=<?= (int)$d['id'] ?>" target="_blank" rel="noopener" class="btn btn-outline-mbas btn-sm"><i class="bi bi-eye"></i> <?= e(t('Lihat')) ?></a>
+                    <a href="dokumen-permohonan.php?id=<?= (int)$d['id'] ?>&amp;muat=1" class="btn btn-light-mbas btn-sm" title="<?= e(t('Muat Turun')) ?>" aria-label="<?= e(t('Muat Turun')) ?>"><i class="bi bi-download"></i></a>
+                </div>
+            </div>
+            <?php endforeach; endif; ?>
+        </div>
+
+        <!-- Sejarah -->
+        <div class="card-mbas">
+            <div class="card-head"><div><h2><?= e(t('Sejarah Permohonan')) ?></h2></div></div>
+            <?php if (!$sejarah): ?>
+                <div class="card-body-mbas text-muted"><?= e(t('Tiada sejarah direkodkan.')) ?></div>
+            <?php else: foreach ($sejarah as $s):
+                $st = $s['action'] === 'application.create' ? 'submitted' : ($s['new']['status'] ?? ''); ?>
+            <div class="list-row">
+                <i class="bi <?= $s['action'] === 'application.create' ? 'bi-send' : 'bi-arrow-right-circle' ?> fs-5 text-muted"></i>
+                <div class="grow">
+                    <div class="title"><?= e(t($s['action'] === 'application.create' ? 'Permohonan dihantar' : 'Status dikemas kini')) ?> <?= $st ? permohonan_badge($st) : '' ?></div>
+                    <div class="meta"><span data-no-i18n><?= e($s['user_name'] ?? '—') ?></span> · <?= e($tarikh($s['created_at'], true)) ?></div>
+                    <?php if (!empty($s['new']['interview_at'])): ?><div class="meta"><?= e(t('Temu duga')) ?>: <?= e($tarikh($s['new']['interview_at'], true)) ?></div><?php endif; ?>
+                    <?php if (!empty($s['new']['status_note'])): ?><div class="meta text-break" data-no-i18n>“<?= e($s['new']['status_note']) ?>”</div><?php endif; ?>
+                </div>
+            </div>
+            <?php endforeach; endif; ?>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Status & tindakan -->
+        <div class="card-mbas mb-4">
+            <div class="card-head"><div><h2><?= e(t('Status & Tindakan')) ?></h2><div class="sub mono"><?= e($detail['ref_no']) ?></div></div></div>
+            <div class="card-body-mbas">
+                <div class="row g-3 mb-3">
+                    <div class="col-12"><div class="cell-sub"><?= e(t('Status Semasa')) ?></div><div><?= permohonan_badge($detail['status']) ?></div></div>
+                    <?= pa_info('Tarikh Permohonan', $tarikh($detail['created_at'], true), 'col-12') ?>
+                    <?php if ($detail['interview_at']): ?><?= pa_info('Tarikh & Masa Temu Duga', $tarikh($detail['interview_at'], true), 'col-12') ?><?php endif; ?>
+                    <?php if ($detail['decided_at']): ?>
+                        <?= pa_info('Tarikh Keputusan', $tarikh($detail['decided_at'], true), 'col-12') ?>
+                        <?= pa_info('Diputuskan Oleh', $detail['decided_by_name'], 'col-12') ?>
+                    <?php endif; ?>
+                    <?php if ($detail['status_note'] !== null && $detail['status_note'] !== ''): ?><?= pa_info('Catatan kepada Pemohon', $detail['status_note'], 'col-12') ?><?php endif; ?>
+                </div>
+                <?php if (!$tindakan): ?>
+                    <div class="alert-mbas mb-0"><i class="bi bi-lock"></i><div><?= e(t('Keputusan akhir telah direkodkan. Tiada tindakan lanjut.')) ?></div></div>
+                <?php else: ?>
+                    <?php if ($halangan): ?><div class="alert-mbas warn mb-3"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t($halangan)) ?></div></div><?php endif; ?>
+                    <div class="d-grid gap-2">
+                    <?php foreach ($tindakan as $k => $tk):
+                        $cls = ['accept' => 'btn-mbas', 'interview' => 'btn-outline-mbas', 'approve' => 'btn-success', 'not_approve' => 'btn-outline-danger', 'reject' => 'btn-outline-danger'][$k];
+                        $ico = ['accept' => 'bi-check2-square', 'interview' => 'bi-calendar-event', 'approve' => 'bi-check-circle', 'not_approve' => 'bi-x-circle', 'reject' => 'bi-slash-circle'][$k];
+                        $label = ($k === 'interview' && $detail['status'] === 'interview') ? 'Tukar Tarikh Temu Duga' : $tk['label']; ?>
+                        <button type="button" class="btn <?= $cls ?>" data-aksi="<?= $k ?>" data-nota="<?= $tk['nota'] ?>" data-label="<?= e(t($label)) ?>"<?= ($k === 'approve' && $halangan) ? ' disabled' : '' ?>><i class="bi <?= $ico ?>"></i> <?= e(t($label)) ?></button>
+                    <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Lot -->
+        <div class="card-mbas mb-4">
+            <div class="card-head"><div><h2><?= e(t('Lot Dipohon')) ?></h2></div></div>
+            <div class="card-body-mbas">
+                <?php if ($detail['premise_id']): ?>
+                <div class="row g-3">
+                    <?= pa_info('No. Lot', $detail['lot_no'], 'col-12') ?>
+                    <?= pa_info('Kod Premis', $detail['premise_code'], 'col-12', true) ?>
+                    <?= pa_info('Lokasi', $detail['location'], 'col-12') ?>
+                    <?= pa_info('Alamat', $detail['address'], 'col-12') ?>
+                </div>
+                <?php else: ?>
+                <span class="text-muted"><?= e(t('Maklumat lot tidak lagi tersedia.')) ?></span>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="alert-mbas"><i class="bi bi-info-circle"></i><div><?= e(t('Selepas Lulus, pemohon hadir ke kaunter MBAS untuk perjanjian, bayaran sewa dan deposit. Tiada bayaran dalam talian.')) ?></div></div>
+    </div>
+</div>
+
+<?php if ($tindakan): ?>
+<!-- Modal tindakan status -->
+<div class="modal fade" id="modalTindakan" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="permohonan.php" id="formTindakan" novalidate>
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int)$detail['id'] ?>">
+            <input type="hidden" name="status_semasa" value="<?= e($detail['status']) ?>">
+            <input type="hidden" name="aksi" id="t_aksi" value="<?= e($postAksi) ?>">
+            <div class="modal-header">
+                <h5 class="modal-title" id="t_title"><?= e(t('Kemas Kini Status')) ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3"><?= e(t('Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span></p>
+                <div class="mb-3" id="t_wrapTemu">
+                    <label class="form-label" for="t_interview"><?= e(t('Tarikh & Masa Temu Duga')) ?> <span class="req">*</span></label>
+                    <input type="datetime-local" class="form-control<?= isset($errors['interview_at']) ? ' is-invalid' : '' ?>" id="t_interview" name="interview_at" value="<?= e($postForm['interview_at']) ?>" min="<?= date('Y-m-d\TH:i') ?>">
+                    <div class="invalid-feedback<?= isset($errors['interview_at']) ? ' d-block' : '' ?>"><?= e(t($errors['interview_at'] ?? 'Sila pilih tarikh dan masa temu duga.')) ?></div>
+                </div>
+                <div>
+                    <label class="form-label" for="t_nota"><?= e(t('Catatan kepada Pemohon')) ?> <span class="req" id="t_req">*</span><span class="text-muted fw-normal" id="t_opt">(<?= e(t('pilihan')) ?>)</span></label>
+                    <textarea class="form-control<?= isset($errors['nota']) ? ' is-invalid' : '' ?>" id="t_nota" name="nota" rows="3" maxlength="255" placeholder="Catatan ini akan dipaparkan kepada pemohon"><?= e($postForm['nota']) ?></textarea>
+                    <div class="invalid-feedback<?= isset($errors['nota']) ? ' d-block' : '' ?>"><?= e(t($errors['nota'] ?? 'Sila nyatakan sebab / catatan untuk pemohon.')) ?></div>
+                    <div class="form-text" id="t_hintTemu"><?= e(t('Contoh: lokasi temu duga dan dokumen asal yang perlu dibawa.')) ?></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal"><?= e(t('Batal')) ?></button>
+                <button type="submit" class="btn btn-mbas" id="t_submit"><i class="bi bi-check-lg"></i> <?= e(t('Sahkan')) ?></button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var el = document.getElementById('modalTindakan'), modal = new bootstrap.Modal(el), form = document.getElementById('formTindakan');
+    var aksi = document.getElementById('t_aksi'), nota = document.getElementById('t_nota'), temu = document.getElementById('t_interview');
+    function setup(btn, keep) {
+        var k = btn.getAttribute('data-aksi'), wajib = btn.getAttribute('data-nota') === 'wajib', isTemu = k === 'interview';
+        aksi.value = k;
+        document.getElementById('t_title').textContent = btn.getAttribute('data-label');
+        document.getElementById('t_wrapTemu').classList.toggle('d-none', !isTemu);
+        document.getElementById('t_hintTemu').classList.toggle('d-none', !isTemu);
+        document.getElementById('t_req').classList.toggle('d-none', !wajib);
+        document.getElementById('t_opt').classList.toggle('d-none', wajib);
+        nota.required = wajib; temu.required = isTemu;
+        var sub = document.getElementById('t_submit');
+        sub.className = 'btn ' + (/^(reject|not_approve)$/.test(k) ? 'btn-danger' : (k === 'approve' ? 'btn-success' : 'btn-mbas'));
+        if (!keep) {
+            nota.value = ''; temu.value = ''; form.classList.remove('was-validated');
+            form.querySelectorAll('.is-invalid').forEach(function (i) { i.classList.remove('is-invalid'); });
+            form.querySelectorAll('.invalid-feedback.d-block').forEach(function (i) { i.classList.remove('d-block'); });
+        }
+    }
+    document.querySelectorAll('[data-aksi]').forEach(function (btn) {
+        btn.addEventListener('click', function () { setup(btn, false); modal.show(); });
+    });
+    form.addEventListener('submit', function (ev) {
+        nota.value = nota.value.trim();
+        if (!form.checkValidity()) { ev.preventDefault(); form.classList.add('was-validated'); return; }
+        var b = document.getElementById('t_submit'); b.disabled = true;
+    });
+    // Ralat pelayan: buka semula modal dengan tindakan yang sama
+    var again = aksi.value && document.querySelector('[data-aksi="' + aksi.value + '"]');
+    if (again && <?= $errors && !isset($errors['_']) ? 'true' : 'false' ?>) { setup(again, true); modal.show(); }
+});
+</script>
+<?php endif; ?>
+
+<?php
+/* ======================= SENARAI PERMOHONAN ======================= */
+else:
+    page_header('Semakan Permohonan', t('Semak, proses dan rekod keputusan permohonan sewaan Rumah Kedai MBAS.'));
+    $tabUrl = fn($k) => 'permohonan.php' . (($q = http_build_query(array_filter(['tab' => $k === 'semua' ? null : $k] + $f))) ? "?$q" : '');
+?>
+<div class="stat-grid">
+    <?= stat_card('Menunggu Semakan', number_format((int)($ringkas['baharu'] ?? 0)), 'bi-hourglass-split', t('Permohonan baharu'), 'yellow') ?>
+    <?= stat_card('Dalam Proses', number_format((int)($ringkas['proses'] ?? 0)), 'bi-arrow-repeat', t('Diterima / temu duga')) ?>
+    <?= stat_card('Lulus', number_format((int)($ringkas['lulus'] ?? 0)), 'bi-check-circle', t('Keputusan lulus'), 'green') ?>
+    <?= stat_card('Tidak Berjaya', number_format((int)($ringkas['gagal'] ?? 0)), 'bi-x-circle', t('Ditolak / tidak lulus'), 'red') ?>
+</div>
+
+<div class="card-mbas">
+    <div class="nav-tabs-mbas">
+        <?php foreach (PERMOHONAN_TABS as $k => [$label]): ?>
+            <a href="<?= e($tabUrl($k)) ?>"<?= $tab === $k ? ' class="active" aria-current="page"' : '' ?>><?= e(t($label)) ?>
+                <?php if ($k === 'baharu' && $tabCounts[$k]): ?><span class="nav-pill" style="background:var(--mbas-yellow);color:#5c4500"><?= (int)$tabCounts[$k] ?></span>
+                <?php else: ?><span class="chip ms-1 py-0 px-2"><?= number_format((int)$tabCounts[$k]) ?></span><?php endif; ?></a>
+        <?php endforeach; ?>
+    </div>
+    <form class="filter-bar" method="get" action="permohonan.php" data-server-filter>
+        <?php if ($tab !== 'semua'): ?><input type="hidden" name="tab" value="<?= e($tab) ?>"><?php endif; ?>
+        <div class="search-box"><i class="bi bi-search"></i>
+            <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon, No. KP, perniagaan atau lot...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>
+        <select class="form-select" name="lokasi" aria-label="<?= e(t('Lokasi')) ?>">
+            <option value=""><?= e(t('Semua Lokasi')) ?></option>
+            <?php foreach ($lokasi as $l): ?><option value="<?= (int)$l['id'] ?>"<?= $f['lokasi'] === (int)$l['id'] ? ' selected' : '' ?>><?= e($l['name']) ?></option><?php endforeach; ?>
+        </select>
+        <button type="submit" class="btn btn-light-mbas"><i class="bi bi-funnel"></i> <?= e(t('Tapis')) ?></button>
+        <?php if (array_filter($f)): ?><a href="<?= e($tab === 'semua' ? 'permohonan.php' : 'permohonan.php?tab=' . $tab) ?>" class="btn btn-link btn-sm"><?= e(t('Set semula')) ?></a><?php endif; ?>
+    </form>
+    <?php if (!$apps): ?>
+        <div class="empty-state">
+            <i class="bi bi-clipboard"></i>
+            <p class="mb-0"><?= e(t(array_filter($f) ? 'Tiada permohonan yang sepadan dengan carian anda.' : 'Tiada permohonan dalam kategori ini.')) ?></p>
+        </div>
+    <?php else: ?>
+    <div class="table-responsive">
+        <table class="table table-mbas mb-0">
+            <thead><tr>
+                <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Pemohon')) ?></th><th><?= e(t('Lokasi Rumah Kedai')) ?></th>
+                <th><?= e(t('Tarikh Permohonan')) ?></th><th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
+            </tr></thead>
+            <tbody>
+            <?php foreach ($apps as $a): ?>
+                <tr>
+                    <td class="mono fw-semibold"><?= e($a['ref_no']) ?></td>
+                    <td><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
+                        <div class="cell-sub" data-no-i18n><?= e($a['business_name'] ?: '—') ?></div></td>
+                    <td><?= $a['location'] !== null ? e($a['location']) . '<div class="cell-sub">' . e($a['lot_no']) . ' · ' . e($a['premise_code']) . '</div>' : '—' ?></td>
+                    <td class="text-nowrap"><?= date('d/m/Y', strtotime($a['created_at'])) ?></td>
+                    <td><?= permohonan_badge($a['status']) ?>
+                        <?php if ($a['status'] === 'interview' && $a['interview_at']): ?><div class="cell-sub text-nowrap"><i class="bi bi-calendar-event"></i> <?= date('d/m/Y, h:i A', strtotime($a['interview_at'])) ?></div><?php endif; ?></td>
+                    <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn btn-outline-mbas btn-sm text-nowrap"><i class="bi bi-eye"></i> <?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat Butiran')) ?></a></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?= pager_nav($total, $page, $perPage) ?>
+    <?php endif; ?>
+</div>
+<?php endif;
+require __DIR__ . '/includes/footer.php';
