@@ -25,6 +25,7 @@ const AKSES_PERANAN = [
     'admin' => [
         'dashboard.php',            // Dashboard Admin MBAS
         'permohonan.php',           // Semakan Permohonan
+        'arkib-permohonan.php',     // Arkib Permohonan (Ditolak / Tidak Lulus; modul `sewaan`)
         'dokumen-permohonan.php',   // dokumen pemohon (semakan modul `sewaan` dalam halaman)
         'surat.php',                // Surat Kelulusan / Tawaran: pratonton & semua surat (modul `sewaan`)
         'notifikasi.php',           // peti notifikasi (loceng topbar)

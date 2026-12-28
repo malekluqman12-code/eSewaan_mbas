@@ -7,6 +7,10 @@ RedirectMatch 404 /\.(?!well-known/)
 </FilesMatch>
 # Library Composer (dompdf) & fail konfigurasinya tidak boleh dicapai terus dari web
 RedirectMatch 404 /vendor/
+# Fail ujian sementara (_tmp_*) tidak boleh dicapai melalui web
+<FilesMatch "^_tmp_">
+    Require all denied
+</FilesMatch>
 <FilesMatch "^composer\.(json|lock)$">
     Require all denied
 </FilesMatch>

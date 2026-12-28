@@ -196,7 +196,10 @@ function permohonan_butiran_admin($id)
 {
     if (!permohonan_ready()) return null;
     $purpose = permohonan_dokumen_ready() ? 'a.purpose' : 'NULL AS purpose';
-    return db_row("SELECT a.*, $purpose, u.name AS user_name, u.email, u.phone AS user_phone, u.status AS user_status,
+    $arkib = permohonan_arkib_ready();
+    $abCol = $arkib ? 'ab.name AS archived_by_name' : '0 AS is_archived, NULL AS archived_at, NULL AS archived_by, NULL AS archived_by_name';
+    $abJoin = $arkib ? 'LEFT JOIN users ab ON ab.id = a.archived_by' : '';
+    return db_row("SELECT a.*, $purpose, $abCol, u.name AS user_name, u.email, u.phone AS user_phone, u.status AS user_status,
                           o.full_name, o.ic_no, o.phone AS owner_phone, o.address AS owner_address,
                           p.id AS premise_id, p.code AS premise_code, p.lot_no, p.size_desc, p.status AS premise_status,
                           l.name AS location, l.address, du.name AS decided_by_name
@@ -206,6 +209,7 @@ function permohonan_butiran_admin($id)
                 LEFT JOIN premises p ON p.id = a.premise_id
                 LEFT JOIN locations l ON l.id = p.location_id
                 LEFT JOIN users du ON du.id = a.decided_by
+                $abJoin
                     WHERE a.id = ?", [(int)$id]);
 }
 
@@ -232,7 +236,7 @@ function permohonan_sejarah($id)
 {
     $rows = db_run("SELECT al.action, al.new_values, al.created_at, u.name AS user_name
                       FROM audit_logs al LEFT JOIN users u ON u.id = al.user_id
-                     WHERE al.table_name = 'applications' AND al.record_id = ? AND al.action IN ('application.create', 'application.status')
+                     WHERE al.table_name = 'applications' AND al.record_id = ? AND al.action IN ('application.create', 'application.status', 'application.archive', 'application.restore')
                   ORDER BY al.created_at, al.id", [(int)$id])->fetchAll();
     foreach ($rows as &$r) $r['new'] = json_decode((string)$r['new_values'], true) ?: [];
     return $rows;
@@ -244,4 +248,62 @@ function permohonan_admin_ids()
     return array_map('intval', db_run("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id
         WHERE u.status = 'active' AND r.code = 'admin' AND EXISTS (
               SELECT 1 FROM user_permissions up JOIN modules m ON m.id = up.module_id WHERE up.user_id = u.id AND m.code = 'sewaan')")->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/* --------------------------------------------------------------------------
+ * ARKIB PERMOHONAN (Admin MBAS)
+ * Hanya permohonan Ditolak / Tidak Lulus boleh diarkibkan. Rekod TIDAK dipadam
+ * dan status TIDAK diubah — hanya ditanda is_archived = 1 (database/migrasi_arkib.sql).
+ * Status lot Rumah Kedai tidak terjejas kerana ia dikira daripada status permohonan sahaja.
+ * ------------------------------------------------------------------------ */
+const PERMOHONAN_BOLEH_ARKIB = ['rejected', 'not_approved'];
+
+function permohonan_arkib_ready()
+{
+    static $ok = null;
+    if ($ok === null) $ok = permohonan_ready() && (bool)db_value("SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'applications' AND COLUMN_NAME = 'is_archived'");
+    return $ok;
+}
+
+/** Syarat SQL senarai Semakan Permohonan (sembunyikan yang diarkibkan). */
+function permohonan_sql_aktif($alias = 'a')
+{
+    return permohonan_arkib_ready() ? "$alias.is_archived = 0" : '1=1';
+}
+
+/**
+ * Arkib ($arkib = true) atau pulihkan ($arkib = false) satu permohonan.
+ * Kemas kini bersyarat (status & keadaan arkib disemak dalam WHERE) + audit dalam satu transaksi.
+ * updated_at dikekalkan supaya rekod asal tidak berubah selain medan arkib.
+ */
+function permohonan_tukar_arkib($id, $uid, $arkib)
+{
+    if (!permohonan_arkib_ready()) throw new DomainException('Fungsi Permohonan Disimpan belum tersedia dalam pangkalan data ini (migrasi belum dijalankan).');
+    $a = permohonan_butiran_admin($id);
+    if (!$a) throw new DomainException('Permohonan tidak dijumpai.');
+    if (!in_array($a['status'], PERMOHONAN_BOLEH_ARKIB, true))
+        throw new DomainException('Hanya permohonan berstatus Ditolak atau Tidak Lulus boleh disimpan.');
+    if ((int)$a['is_archived'] === ($arkib ? 1 : 0))
+        throw new DomainException($arkib ? 'Permohonan ini telah pun disimpan.' : 'Permohonan ini tiada dalam senarai Permohonan Disimpan.');
+
+    $in = "'" . implode("', '", PERMOHONAN_BOLEH_ARKIB) . "'";
+    $pdo = db();
+    try {
+        $pdo->beginTransaction();
+        $n = $arkib
+            ? db_run("UPDATE applications SET is_archived = 1, archived_at = NOW(), archived_by = ?, updated_at = updated_at
+                       WHERE id = ? AND is_archived = 0 AND status IN ($in)", [(int)$uid, (int)$id])->rowCount()
+            : db_run("UPDATE applications SET is_archived = 0, archived_at = NULL, archived_by = NULL, updated_at = updated_at
+                       WHERE id = ? AND is_archived = 1 AND status IN ($in)", [(int)$id])->rowCount();
+        if ($n !== 1) throw new DomainException('Permohonan telah diubah oleh pengguna lain. Sila semak semula.');
+        audit_log($arkib ? 'application.archive' : 'application.restore', 'applications', (int)$id,
+            ['is_archived' => (int)$a['is_archived'], 'archived_at' => $a['archived_at'], 'archived_by' => $a['archived_by']],
+            ['ref_no' => $a['ref_no'], 'status' => $a['status'], 'is_archived' => $arkib ? 1 : 0]);
+        $pdo->commit();
+    } catch (Throwable $ex) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $ex;
+    }
+    return $a;
 }

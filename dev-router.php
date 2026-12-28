@@ -14,6 +14,7 @@ $path = '/' . ltrim(str_replace('\\', '/', $path), '/');
 if (preg_match('~^/(data|uploads|database|includes|vendor)(/|$)~i', $path)
     || preg_match('~/\.~', $path)
     || preg_match('~\.(sql|log|md|json|lock)$~i', $path)
+    || preg_match('~(^|/)_tmp_~i', $path)            // fail ujian sementara
     || basename($path) === 'dev-router.php') {
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');

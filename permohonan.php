@@ -7,6 +7,8 @@
  *    dalam PERMOHONAN_TINDAKAN (includes/permohonan.php). Kemas kini bersyarat pada status semasa
  *    (elak dua admin mengubah serentak), audit log, dan notifikasi kepada pemohon.
  *  - POST aksi surat_jana | surat_batal (CSRF): Surat Kelulusan / Tawaran bagi permohonan Lulus (includes/surat.php)
+ *  - POST aksi arkib | pulihkan (CSRF): Arkib Permohonan bagi status Ditolak / Tidak Lulus sahaja (status tidak diubah)
+ *  - Permohonan yang diarkibkan tidak dipaparkan dalam senarai ini (lihat arkib-permohonan.php)
  * Akses: Admin MBAS dengan modul `sewaan` sahaja (Super Admin tidak digunakan untuk modul ini).
  * Tiada bayaran dalam talian; bayaran dibuat di kaunter MBAS selepas Lulus.
  */
@@ -46,6 +48,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash(e(t('Surat tidak dapat diproses. Sila cuba lagi.')), false);
         }
         header("Location: $back#surat"); exit;
+    }
+
+    /* ---- Arkib / Pulihkan (Ditolak / Tidak Lulus sahaja; rekod & status tidak diubah) ---- */
+    if (in_array($_POST['aksi'] ?? '', ['arkib', 'pulihkan'], true)) {
+        $arkib = $_POST['aksi'] === 'arkib';
+        try {
+            permohonan_tukar_arkib($id, $me['uid'], $arkib);
+            set_flash(sprintf(e(t($arkib
+                ? 'Permohonan %s telah disimpan. Rekod dan dokumen dikekalkan dan boleh dilihat dalam Permohonan Disimpan.'
+                : 'Permohonan %s telah dikembalikan ke senarai Semakan Permohonan. Status asal dikekalkan.')), '<b class="mono">' . e($a['ref_no']) . '</b>'));
+        } catch (DomainException $ex) {
+            set_flash(e(t($ex->getMessage())), false);
+        } catch (Throwable $ex) {
+            error_log('arkib: ' . $ex->getMessage());
+            set_flash(e(t('Permohonan tidak dapat diproses. Sila cuba lagi.')), false);
+        }
+        $dari = (string)($_POST['dari'] ?? '');
+        header('Location: ' . ($dari === 'arkib' ? 'arkib-permohonan.php' : $back)); exit;
     }
 
     $postAksi = (string)($_POST['aksi'] ?? '');
@@ -136,7 +156,7 @@ $total = 0; $apps = []; $tabCounts = array_fill_keys(array_keys(PERMOHONAN_TABS)
 if ($siap && !$detail) {
     $from = 'FROM applications a JOIN users u ON u.id = a.user_id LEFT JOIN owners o ON o.user_id = a.user_id
              LEFT JOIN premises p ON p.id = a.premise_id LEFT JOIN locations l ON l.id = p.location_id';
-    $w = ['1=1']; $args = [];
+    $w = [permohonan_sql_aktif()]; $args = [];
     if ($f['q'] !== '') {
         $like = '%' . addcslashes($f['q'], '%_\\') . '%';
         $w[] = '(a.ref_no LIKE ? OR o.full_name LIKE ? OR u.name LIKE ? OR o.ic_no LIKE ? OR a.business_name LIKE ? OR p.lot_no LIKE ? OR p.code LIKE ?)';
@@ -154,7 +174,9 @@ if ($siap && !$detail) {
                     LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $args)->fetchAll();
 }
 $ringkas = $siap ? db_row("SELECT SUM(status = 'submitted') AS baharu, SUM(status IN ('accepted', 'interview')) AS proses,
-                                  SUM(status = 'approved') AS lulus, SUM(status IN ('rejected', 'not_approved')) AS gagal FROM applications") : null;
+                                  SUM(status = 'approved') AS lulus, SUM(status IN ('rejected', 'not_approved')) AS gagal FROM applications a
+                            WHERE " . permohonan_sql_aktif()) : null;
+$bilArkib = permohonan_arkib_ready() ? (int)db_value('SELECT COUNT(*) FROM applications WHERE is_archived = 1') : 0;
 
 require __DIR__ . '/includes/header.php';
 
@@ -183,9 +205,16 @@ if ($detail):
         $suratSejarah = $suratSiap ? surat_sejarah($detail['id']) : [];
         $suratHalangan = $suratSiap ? surat_halangan($detail) : null;
     }
-    page_header('Butiran Permohonan', $detail['ref_no'],
-        '<a href="permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai')) . '</a>');
+    $diarkib = (int)$detail['is_archived'] === 1;
+    $bolehArkib = permohonan_arkib_ready() && in_array($detail['status'], PERMOHONAN_BOLEH_ARKIB, true);
+    page_header('Butiran Permohonan', $detail['ref_no'], $diarkib
+        ? '<a href="arkib-permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Permohonan Disimpan')) . '</a>'
+        : '<a href="permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai')) . '</a>');
 ?>
+<?php if ($diarkib): ?>
+<div class="alert-mbas mb-4"><i class="bi bi-archive"></i><div><?= sprintf(e(t('Permohonan ini telah disimpan pada %s oleh %s. Ia tidak dipaparkan dalam senarai Semakan Permohonan.')),
+    '<b>' . e($tarikh($detail['archived_at'], true)) . '</b>', '<b data-no-i18n>' . e($detail['archived_by_name'] ?? '—') . '</b>') ?></div></div>
+<?php endif; ?>
 <?php if (isset($errors['_'])): ?>
 <div class="alert-mbas err mb-4"><i class="bi bi-x-circle-fill"></i><div><?= e(t($errors['_'])) ?></div></div>
 <?php endif; ?>
@@ -244,11 +273,17 @@ if ($detail):
             <?php if (!$sejarah): ?>
                 <div class="card-body-mbas text-muted"><?= e(t('Tiada sejarah direkodkan.')) ?></div>
             <?php else: foreach ($sejarah as $s):
-                $st = $s['action'] === 'application.create' ? 'submitted' : ($s['new']['status'] ?? ''); ?>
+                $st = $s['action'] === 'application.create' ? 'submitted' : ($s['new']['status'] ?? '');
+                [$sIco, $sTajuk] = [
+                    'application.create'  => ['bi-send', 'Permohonan dihantar'],
+                    'application.archive' => ['bi-archive', 'Permohonan Telah Disimpan'],
+                    'application.restore' => ['bi-arrow-counterclockwise', 'Permohonan Dikembalikan ke Semakan Permohonan'],
+                ][$s['action']] ?? ['bi-arrow-right-circle', 'Status dikemas kini'];
+                if (in_array($s['action'], ['application.archive', 'application.restore'], true)) $st = ''; ?>
             <div class="list-row">
-                <i class="bi <?= $s['action'] === 'application.create' ? 'bi-send' : 'bi-arrow-right-circle' ?> fs-5 text-muted"></i>
+                <i class="bi <?= $sIco ?> fs-5 text-muted"></i>
                 <div class="grow">
-                    <div class="title"><?= e(t($s['action'] === 'application.create' ? 'Permohonan dihantar' : 'Status dikemas kini')) ?> <?= $st ? permohonan_badge($st) : '' ?></div>
+                    <div class="title"><?= e(t($sTajuk)) ?> <?= $st ? permohonan_badge($st) : '' ?></div>
                     <div class="meta"><span data-no-i18n><?= e($s['user_name'] ?? '—') ?></span> · <?= e($tarikh($s['created_at'], true)) ?></div>
                     <?php if (!empty($s['new']['interview_at'])): ?><div class="meta"><?= e(t('Temu duga')) ?>: <?= e($tarikh($s['new']['interview_at'], true)) ?></div><?php endif; ?>
                     <?php if (!empty($s['new']['status_note'])): ?><div class="meta text-break" data-no-i18n>“<?= e($s['new']['status_note']) ?>”</div><?php endif; ?>
@@ -275,6 +310,16 @@ if ($detail):
                 </div>
                 <?php if (!$tindakan): ?>
                     <div class="alert-mbas mb-0"><i class="bi bi-lock"></i><div><?= e(t('Keputusan akhir telah direkodkan. Tiada tindakan lanjut.')) ?></div></div>
+                    <?php if ($bolehArkib): ?>
+                    <?php if ($diarkib): ?>
+                        <?= pa_info('Tarikh Disimpan', $tarikh($detail['archived_at'], true), 'col-12 mt-3') ?>
+                        <?= pa_info('Disimpan Oleh', $detail['archived_by_name'], 'col-12 mt-2') ?>
+                    <?php endif; ?>
+                    <div class="d-grid mt-3">
+                        <button type="button" class="btn btn-light-mbas" data-bs-toggle="modal" data-bs-target="#modalArkib">
+                            <i class="bi <?= $diarkib ? 'bi-arrow-counterclockwise' : 'bi-archive' ?>"></i> <?= e(t($diarkib ? 'Kembalikan Permohonan' : 'Simpan Permohonan')) ?></button>
+                    </div>
+                    <?php endif; ?>
                 <?php else: ?>
                     <?php if ($halangan): ?><div class="alert-mbas warn mb-3"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t($halangan)) ?></div></div><?php endif; ?>
                     <div class="d-grid gap-2">
@@ -421,6 +466,33 @@ document.addEventListener('DOMContentLoaded', function () {
 <?php endif; ?>
 <?php endif; ?>
 
+<?php if (!$tindakan && $bolehArkib): ?>
+<!-- Modal pengesahan arkib / pulihkan -->
+<div class="modal fade" id="modalArkib" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="permohonan.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int)$detail['id'] ?>">
+            <input type="hidden" name="aksi" value="<?= $diarkib ? 'pulihkan' : 'arkib' ?>">
+            <div class="modal-header">
+                <h5 class="modal-title"><?= e(t($diarkib ? 'Kembalikan Permohonan' : 'Simpan Permohonan')) ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2"><?= e(t('Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span> · <?= permohonan_badge($detail['status']) ?></p>
+                <p class="mb-0 text-muted"><?= e(t($diarkib
+                    ? 'Permohonan akan dikembalikan ke senarai Semakan Permohonan. Status asal permohonan dikekalkan.'
+                    : 'Permohonan akan dipindahkan ke senarai Permohonan Disimpan. Rekod, status dan dokumen tidak dipadam atau diubah, dan boleh dikembalikan bila-bila masa.')) ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal"><?= e(t('Batal')) ?></button>
+                <button type="submit" class="btn btn-mbas"><i class="bi <?= $diarkib ? 'bi-arrow-counterclockwise' : 'bi-archive' ?>"></i> <?= e(t($diarkib ? 'Sahkan Kembalikan' : 'Sahkan Simpan')) ?></button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php endif; ?>
+
 <?php if ($tindakan): ?>
 <!-- Modal tindakan status -->
 <div class="modal fade" id="modalTindakan" tabindex="-1">
@@ -494,7 +566,8 @@ document.addEventListener('DOMContentLoaded', function () {
 <?php
 /* ======================= SENARAI PERMOHONAN ======================= */
 else:
-    page_header('Semakan Permohonan', t('Semak, proses dan rekod keputusan permohonan sewaan Rumah Kedai MBAS.'));
+    page_header('Semakan Permohonan', t('Semak, proses dan rekod keputusan permohonan sewaan Rumah Kedai MBAS.'),
+        permohonan_arkib_ready() ? '<a href="arkib-permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-archive"></i> ' . e(t('Permohonan Disimpan')) . ' <span class="chip ms-1 py-0 px-2">' . number_format($bilArkib) . '</span></a>' : '');
     $tabUrl = fn($k) => 'permohonan.php' . (($q = http_build_query(array_filter(['tab' => $k === 'semua' ? null : $k] + $f))) ? "?$q" : '');
 ?>
 <div class="stat-grid">

@@ -399,7 +399,10 @@ function menu_for($user)
     // Admin MBAS (skop Rumah Kedai MBAS): Dashboard + Semakan Permohonan SAHAJA.
     // Semakan permohonan memerlukan modul `sewaan`. Notifikasi dicapai melalui loceng di topbar.
     if ($user['role'] === 'admin') {
-        if (can('sewaan')) $menu['Permohonan'] = ['permohonan' => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php']];
+        if (can('sewaan')) $menu['Permohonan'] = [
+            'permohonan'       => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php'],
+            'arkib-permohonan' => ['Permohonan Disimpan', 'bi-archive', 'arkib-permohonan.php'],
+        ];
         return $menu;
     }
     // Peranan lain (cth. Super Admin) tidak lagi digunakan — tiada menu.
