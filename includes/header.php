@@ -53,7 +53,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/mbas.css?v=11" rel="stylesheet">
+    <link href="assets/css/mbas.css?v=14" rel="stylesheet">
     <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
@@ -103,7 +103,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                 <span class="su-role"><?= e(t($roleLabel)) ?></span>
             </div>
         </div>
-        <a href="logout.php" class="nav-link-mbas logout"><i class="bi bi-box-arrow-left"></i><span><?= e(t('Log Keluar')) ?></span></a>
+        <form method="post" action="logout.php" class="m-0"><?= csrf_field() ?><button type="submit" class="nav-link-mbas logout"><i class="bi bi-box-arrow-left"></i><span><?= e(t('Log Keluar')) ?></span></button></form>
     </div>
 </aside>
 
@@ -154,7 +154,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                     <?php endif; ?>
                     <li><a class="dropdown-item" href="tukar-kata-laluan.php"><i class="bi bi-key"></i> <?= e(t('Tukar Kata Laluan')) ?></a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-danger" href="logout.php"><i class="bi bi-box-arrow-left"></i> <?= e(t('Log Keluar')) ?></a></li>
+                    <li><form method="post" action="logout.php" class="m-0"><?= csrf_field() ?><button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-left"></i> <?= e(t('Log Keluar')) ?></button></form></li>
                 </ul>
             </div>
         </div>

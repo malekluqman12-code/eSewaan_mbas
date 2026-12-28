@@ -6,6 +6,7 @@
  *  - POST aksi (CSRF): accept | interview | approve | not_approve | reject — mengikut aliran kerja
  *    dalam PERMOHONAN_TINDAKAN (includes/permohonan.php). Kemas kini bersyarat pada status semasa
  *    (elak dua admin mengubah serentak), audit log, dan notifikasi kepada pemohon.
+ *  - POST aksi surat_jana | surat_batal (CSRF): Surat Kelulusan / Tawaran bagi permohonan Lulus (includes/surat.php)
  * Akses: Admin MBAS dengan modul `sewaan` sahaja (Super Admin tidak digunakan untuk modul ini).
  * Tiada bayaran dalam talian; bayaran dibuat di kaunter MBAS selepas Lulus.
  */
@@ -26,6 +27,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $back = 'permohonan.php?id=' . $id;
     $a = $siap ? permohonan_butiran_admin($id) : null;
     if (!$a) { set_flash(e(t('Permohonan tidak dijumpai.')), false); header('Location: permohonan.php'); exit; }
+
+    /* ---- Surat Kelulusan / Tawaran (Admin sahaja; permohonan Lulus sahaja — disemak semula dalam surat_jana) ---- */
+    if (in_array($_POST['aksi'] ?? '', ['surat_jana', 'surat_batal'], true)) {
+        require_once __DIR__ . '/includes/surat.php';
+        try {
+            if ($_POST['aksi'] === 'surat_jana') {
+                $l = surat_jana($id, (string)($_POST['jenis'] ?? ''), $me['uid']);
+                set_flash(sprintf(e(t('%s %s telah dijana.')), e(t(SURAT_JENIS[$l['letter_type']])), '<b class="mono">' . e($l['letter_no']) . '</b>'));
+            } else {
+                $l = surat_batal((int)($_POST['letter_id'] ?? 0), $id, $_POST['sebab'] ?? '', $me['uid']);
+                set_flash(sprintf(e(t('Surat %s telah dibatalkan. Rekod surat dikekalkan dalam sejarah.')), '<b class="mono">' . e($l['letter_no']) . '</b>'));
+            }
+        } catch (DomainException $ex) {
+            set_flash(e(t($ex->getMessage())), false);
+        } catch (Throwable $ex) {
+            error_log('surat: ' . $ex->getMessage());
+            set_flash(e(t('Surat tidak dapat diproses. Sila cuba lagi.')), false);
+        }
+        header("Location: $back#surat"); exit;
+    }
 
     $postAksi = (string)($_POST['aksi'] ?? '');
     $t = PERMOHONAN_TINDAKAN[$postAksi] ?? null;
@@ -155,6 +176,13 @@ if ($detail):
     $sejarah = permohonan_sejarah($detail['id']);
     $tindakan = permohonan_tindakan_untuk($detail['status']);
     $halangan = isset($tindakan['approve']) ? permohonan_halangan_lulus($detail) : null;
+    if ($detail['status'] === 'approved') {
+        require_once __DIR__ . '/includes/surat.php';
+        $suratSiap = surat_ready();
+        $suratAktif = $suratSiap ? surat_aktif($detail['id']) : null;
+        $suratSejarah = $suratSiap ? surat_sejarah($detail['id']) : [];
+        $suratHalangan = $suratSiap ? surat_halangan($detail) : null;
+    }
     page_header('Butiran Permohonan', $detail['ref_no'],
         '<a href="permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai')) . '</a>');
 ?>
@@ -261,6 +289,60 @@ if ($detail):
             </div>
         </div>
 
+        <?php if ($detail['status'] === 'approved'): ?>
+        <!-- Surat Kelulusan / Tawaran -->
+        <div class="card-mbas mb-4" id="surat">
+            <div class="card-head"><div><h2><?= e(t('Surat Kelulusan / Tawaran')) ?></h2><div class="sub"><?= e(t('Format sementara — menunggu format rasmi MBAS')) ?></div></div></div>
+            <div class="card-body-mbas">
+            <?php if (!$suratSiap): ?>
+                <div class="alert-mbas warn mb-0"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Modul surat belum tersedia dalam pangkalan data ini (migrasi belum dijalankan).')) ?></div></div>
+            <?php elseif ($suratAktif): ?>
+                <div class="row g-3 mb-3">
+                    <?= pa_info('No. Surat', $suratAktif['letter_no'], 'col-12', true) ?>
+                    <div class="col-12"><div class="cell-sub"><?= e(t('Jenis Surat')) ?></div><div class="fw-semibold"><?= e(t(SURAT_JENIS[$suratAktif['letter_type']])) ?> <span class="badge-status badge-success"><?= e(t('Aktif')) ?></span></div></div>
+                    <?= pa_info('Tarikh Dijana', $tarikh($suratAktif['issued_at'], true), 'col-12') ?>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="surat.php?id=<?= (int)$suratAktif['id'] ?>" target="_blank" rel="noopener" class="btn btn-mbas"><i class="bi bi-file-earmark-pdf"></i> <?= e(t('Lihat / Cetak Surat')) ?></a>
+                    <a href="surat.php?id=<?= (int)$suratAktif['id'] ?>&amp;muat=1" class="btn btn-outline-mbas"><i class="bi bi-download"></i> <?= e(t('Muat Turun PDF')) ?></a>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalBatalSurat"><i class="bi bi-x-octagon"></i> <?= e(t('Batal Surat')) ?></button>
+                </div>
+            <?php else: ?>
+                <?php if ($suratHalangan): ?>
+                <div class="alert-mbas warn mb-0"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t($suratHalangan)) ?></div></div>
+                <?php else: ?>
+                <p class="small text-muted mb-3"><?= e(t('Belum ada surat aktif bagi permohonan ini. Pratonton surat sebelum menjana.')) ?></p>
+                <label class="form-label" for="s_jenis"><?= e(t('Jenis Surat')) ?></label>
+                <select class="form-select mb-3" id="s_jenis">
+                    <?php foreach (SURAT_JENIS as $k => $lbl): ?><option value="<?= $k ?>"><?= e(t($lbl)) ?></option><?php endforeach; ?>
+                </select>
+                <div class="d-grid gap-2">
+                    <a href="surat.php?pratonton=<?= (int)$detail['id'] ?>&amp;jenis=kelulusan" target="_blank" rel="noopener" class="btn btn-outline-mbas" id="s_pratonton"><i class="bi bi-eye"></i> <?= e(t('Pratonton Surat')) ?></a>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalJanaSurat"><i class="bi bi-file-earmark-plus"></i> <?= e(t('Jana Surat')) ?></button>
+                </div>
+                <?php endif; ?>
+            <?php endif; ?>
+            </div>
+            <?php if (!empty($suratSejarah)): ?>
+            <div class="card-head border-top"><div><h2 class="h6 mb-0"><?= e(t('Sejarah Surat')) ?></h2></div></div>
+            <?php foreach ($suratSejarah as $sl): ?>
+            <div class="list-row">
+                <i class="bi bi-file-earmark-pdf fs-5 <?= $sl['status'] === 'issued' ? 'text-success' : 'text-muted' ?>"></i>
+                <div class="grow">
+                    <div class="title"><span class="mono"><?= e($sl['letter_no']) ?></span>
+                        <?php if ($sl['status'] === 'issued'): ?><span class="badge-status badge-success"><?= e(t('Aktif')) ?></span><?php else: ?><span class="badge-status badge-neutral"><?= e(t('Dibatalkan')) ?></span><?php endif; ?></div>
+                    <div class="meta"><?= e(t(SURAT_JENIS[$sl['letter_type']])) ?> · <?= e(t('Dijana')) ?> <?= e($tarikh($sl['issued_at'], true)) ?> · <span data-no-i18n><?= e($sl['issued_by_name'] ?? '—') ?></span></div>
+                    <?php if ($sl['status'] === 'cancelled'): ?>
+                    <div class="meta"><?= e(t('Dibatalkan')) ?> <?= e($tarikh($sl['cancelled_at'], true)) ?> · <span data-no-i18n><?= e($sl['cancelled_by_name'] ?? '—') ?></span></div>
+                    <div class="meta text-break" data-no-i18n>“<?= e($sl['cancel_reason']) ?>”</div>
+                    <?php endif; ?>
+                </div>
+                <a href="surat.php?id=<?= (int)$sl['id'] ?>" target="_blank" rel="noopener" class="btn btn-light-mbas btn-sm flex-shrink-0" title="<?= e(t('Lihat')) ?>" aria-label="<?= e(t('Lihat')) ?>"><i class="bi bi-eye"></i></a>
+            </div>
+            <?php endforeach; endif; ?>
+        </div>
+        <?php endif; ?>
+
         <!-- Lot -->
         <div class="card-mbas mb-4">
             <div class="card-head"><div><h2><?= e(t('Lot Dipohon')) ?></h2></div></div>
@@ -280,6 +362,64 @@ if ($detail):
         <div class="alert-mbas"><i class="bi bi-info-circle"></i><div><?= e(t('Selepas Lulus, pemohon hadir ke kaunter MBAS untuk perjanjian, bayaran sewa dan deposit. Tiada bayaran dalam talian.')) ?></div></div>
     </div>
 </div>
+
+<?php if ($detail['status'] === 'approved' && $suratSiap): ?>
+<?php if ($suratAktif): ?>
+<!-- Modal batal surat -->
+<div class="modal fade" id="modalBatalSurat" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="permohonan.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int)$detail['id'] ?>">
+            <input type="hidden" name="aksi" value="surat_batal">
+            <input type="hidden" name="letter_id" value="<?= (int)$suratAktif['id'] ?>">
+            <div class="modal-header"><h5 class="modal-title"><?= e(t('Batal Surat')) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="mb-3"><?= e(t('Surat')) ?> <b class="mono"><?= e($suratAktif['letter_no']) ?></b> <?= e(t('akan dibatalkan. Rekod surat dikekalkan dalam sejarah dan surat baharu akan menggunakan nombor rujukan baharu.')) ?></p>
+                <label class="form-label" for="s_sebab"><?= e(t('Sebab Pembatalan')) ?> <span class="req">*</span></label>
+                <textarea class="form-control" id="s_sebab" name="sebab" rows="3" maxlength="255" required placeholder="Nyatakan sebab surat dibatalkan"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal"><?= e(t('Tutup')) ?></button>
+                <button type="submit" class="btn btn-danger"><i class="bi bi-x-octagon"></i> <?= e(t('Sahkan Pembatalan')) ?></button>
+            </div>
+        </form>
+    </div>
+</div>
+<?php elseif (!$suratHalangan): ?>
+<!-- Modal jana surat -->
+<div class="modal fade" id="modalJanaSurat" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="post" action="permohonan.php">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" value="<?= (int)$detail['id'] ?>">
+            <input type="hidden" name="aksi" value="surat_jana">
+            <input type="hidden" name="jenis" id="s_jenis_post" value="kelulusan">
+            <div class="modal-header"><h5 class="modal-title"><?= e(t('Jana Surat')) ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <p class="mb-2"><?= e(t('Jana surat bagi permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span>?</p>
+                <p class="mb-0 small text-muted"><?= e(t('Jenis Surat')) ?>: <b id="s_jenis_label"><?= e(t(SURAT_JENIS['kelulusan'])) ?></b>. <?= e(t('Surat akan disimpan dan boleh dimuat turun oleh pemohon melalui halaman Permohonan Saya.')) ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light-mbas" data-bs-dismiss="modal"><?= e(t('Tutup')) ?></button>
+                <button type="submit" class="btn btn-success"><i class="bi bi-file-earmark-plus"></i> <?= e(t('Sahkan & Jana')) ?></button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var sel = document.getElementById('s_jenis'), pra = document.getElementById('s_pratonton');
+    if (!sel) return;
+    sel.addEventListener('change', function () {
+        pra.href = 'surat.php?pratonton=<?= (int)$detail['id'] ?>&jenis=' + encodeURIComponent(sel.value);
+        document.getElementById('s_jenis_post').value = sel.value;
+        document.getElementById('s_jenis_label').textContent = sel.options[sel.selectedIndex].text;
+    });
+});
+</script>
+<?php endif; ?>
+<?php endif; ?>
 
 <?php if ($tindakan): ?>
 <!-- Modal tindakan status -->

@@ -9,8 +9,6 @@
 const NOTIF_TABS = [
     'semua'      => ['Semua', '1=1'],
     'belum'      => ['Belum Dibaca', 'n.read_at IS NULL'],
-    'pembayaran' => ['Pembayaran', "(n.type LIKE 'payment\\_%' OR n.type LIKE 'bill\\_%' OR n.type LIKE 'receipt\\_%')"],
-    'tunggakan'  => ['Tunggakan', "(n.type LIKE 'arrears\\_%' OR n.type LIKE 'overdue%')"],
     'sewaan'     => ['Sewaan', "(n.type LIKE 'rental\\_%' OR n.type LIKE 'agreement\\_%' OR n.type LIKE 'application\\_%')"],
 ];
 const NOTIF_PER_PAGE = 15;
@@ -38,8 +36,10 @@ const NOTIF_TYPE_MODULES = [
     'system\\_%'    => [],
     'setting%'      => [],
 ];
-const NOTIF_OWNER_TYPES = ['announcement', 'account\\_%', 'application\\_%', 'rental\\_status', 'rental\\_expiring', 'agreement\\_%',
-                           'bill\\_%', 'payment\\_%', 'receipt\\_%', 'arrears\\_%', 'overdue%'];
+/* Skop Rumah Kedai: tiada pembayaran, tunggakan, resit atau pengurusan sewaan selepas kelulusan.
+   Hanya jenis notifikasi di bawah dipaparkan (rekod jenis lain kekal dalam pangkalan data tetapi tidak dipaparkan). */
+const NOTIF_OWNER_TYPES = ['announcement', 'account\\_%', 'application\\_%'];
+const NOTIF_ADMIN_TYPES = ['announcement', 'application\\_%', 'admin\\_%', 'system\\_%'];
 
 /** Syarat SQL tambahan (n = notifications) bagi pengguna semasa. Dibina daripada senarai tetap; tiada input pengguna. */
 function notif_visible_sql()
@@ -47,8 +47,9 @@ function notif_visible_sql()
     $u = current_user();
     if (!$u) return '0=1';
     if ($u['role'] === 'superadmin') return '1=1';
-    if ($u['role'] === 'pemilik') {
-        return '(' . implode(' OR ', array_map(fn($p) => "n.type LIKE '$p'", NOTIF_OWNER_TYPES)) . ')';
+    if ($u['role'] === 'pemilik' || $u['role'] === 'admin') {
+        $types = $u['role'] === 'pemilik' ? NOTIF_OWNER_TYPES : NOTIF_ADMIN_TYPES;
+        return '(' . implode(' OR ', array_map(fn($p) => "n.type LIKE '$p'", $types)) . ')';
     }
     $deny = [];
     foreach (NOTIF_TYPE_MODULES as $p => $mods) {

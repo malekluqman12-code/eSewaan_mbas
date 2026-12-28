@@ -104,7 +104,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar Akaun Pemilik Premis | <?= APP_NAME ?></title>
+    <title>Daftar Akaun Pemohon | <?= APP_NAME ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -143,7 +143,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
         <div class="login-card" style="max-width:520px">
             <div class="login-brand">
                 <?= mbas_logo('lg') ?>
-                <h1>Daftar Akaun <span>Pemilik Premis</span></h1>
+                <h1>Daftar Akaun <span>Pemohon</span></h1>
                 <p>Sistem eSewaan MBAS · <?= ORG_NAME ?></p>
             </div>
 
@@ -155,7 +155,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
 
             <form class="login-box" method="post" action="daftar.php" novalidate>
                 <?= csrf_field() ?>
-                <div class="form-section">Maklumat Pemilik</div>
+                <div class="form-section">Maklumat Pemohon</div>
                 <div class="row g-3 mb-1">
                     <div class="col-12">
                         <label class="form-label" for="name">Nama Penuh <span class="req">*</span></label>
@@ -214,7 +214,7 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                 <div class="form-check consent mt-4 mb-4<?= isset($errors['setuju']) ? ' is-invalid' : '' ?>">
                     <input class="form-check-input" type="checkbox" id="setuju" name="setuju" value="1" <?= !empty($_POST['setuju']) ? 'checked' : '' ?>>
                     <label class="form-check-label small" for="setuju">
-                        Saya mengesahkan maklumat di atas adalah benar dan bersetuju maklumat peribadi saya digunakan oleh <?= ORG_NAME ?> bagi tujuan pengurusan sewaan premis.
+                        Saya mengesahkan maklumat di atas adalah benar dan bersetuju maklumat peribadi saya digunakan oleh <?= ORG_NAME ?> bagi tujuan permohonan sewaan Rumah Kedai.
                     </label>
                     <?= fld_err($errors, 'setuju') ?>
                 </div>

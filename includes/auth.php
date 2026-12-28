@@ -40,7 +40,7 @@ const STATUS_BM = [
 $ROLES = [
     'superadmin' => 'Super Admin',   // label untuk rekod lama sahaja — peranan tidak lagi digunakan
     'admin'      => 'Admin MBAS',
-    'pemilik'    => 'Pemilik Premis',
+    'pemilik'    => 'Pemohon',          // kod DB kekal 'pemilik'; dipaparkan sebagai Pemohon
 ];
 const STAFF = ['admin'];
 /** Peranan yang dibenarkan menggunakan sistem. Akaun peranan lain (cth. superadmin) disekat sepenuhnya. */
@@ -260,6 +260,7 @@ function login_user($uid)
     session_regenerate_id(true);
     $_SESSION['uid'] = (int)$uid;
     $_SESSION['aktiviti_terakhir'] = time();
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));   // token CSRF baharu selepas log masuk
     db_run('UPDATE users SET last_login_at = NOW() WHERE id = ?', [(int)$uid]);
     audit_log('login', 'users', (int)$uid, null, null, (int)$uid);
     return true;
@@ -337,15 +338,26 @@ function require_access(array $allow, $perm = null)
 /* --------------------------------------------------------------------------
  * CSRF
  * ------------------------------------------------------------------------ */
+/** Token CSRF sesi (256-bit, random_bytes). Dijana apabila borang pertama dipaparkan. */
 function csrf_token()
 {
-    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
+    if (empty($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
     return $_SESSION['csrf'];
 }
 function csrf_field() { return '<input type="hidden" name="csrf" value="' . csrf_token() . '">'; }
+/**
+ * Adakah token POST sah? Token sesi MESTI wujud (≥ 32 aksara) dan sepadan — token kosong, tiada token
+ * atau sesi tanpa token sentiasa ditolak (sebelum ini '' === '' dianggap sah).
+ */
+function csrf_valid()
+{
+    $s = $_SESSION['csrf'] ?? '';
+    $p = $_POST['csrf'] ?? '';
+    return is_string($s) && is_string($p) && strlen($s) >= 32 && $p !== '' && hash_equals($s, $p);
+}
 function csrf_check()
 {
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''))) {
+    if (!csrf_valid()) {
         http_response_code(400); exit('Permintaan tidak sah (CSRF). Sila muat semula halaman.');
     }
 }

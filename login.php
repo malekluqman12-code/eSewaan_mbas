@@ -17,7 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $acc = user_for_login($username);
     $isOwnerAcc = $acc && $acc['role'] === 'pemilik';
 
-    if ($username !== '' && ($minit = login_baki_sekatan($username, $acc))) {
+    if (!csrf_valid()) {
+        // Token CSRF tiada / salah / borang lama: tidak diproses dan tidak dikira sebagai percubaan gagal
+        $error = 'Sesi borang log masuk telah tamat. Sila cuba log masuk semula.';
+    } elseif ($username !== '' && ($minit = login_baki_sekatan($username, $acc))) {
         // Had percubaan (pelayan): kata laluan tidak disemak langsung semasa sekatan
         $error = login_mesej_sekatan($minit);
     } elseif (!$acc || empty($acc['password_hash']) || !password_verify((string)($_POST['password'] ?? ''), $acc['password_hash'])) {
@@ -96,6 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <form class="login-box" method="post" action="login.php" autocomplete="on">
+                <?= csrf_field() ?>
                 <?php if ($error): ?>
                     <div class="login-error"><i class="bi bi-exclamation-circle-fill"></i><?= e(t($error)) ?></div>
                 <?php endif; ?>

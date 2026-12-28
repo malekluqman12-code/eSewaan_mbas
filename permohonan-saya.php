@@ -2,7 +2,8 @@
 /**
  * Permohonan Saya (Pemohon) — senarai & butiran permohonan sewaan Rumah Kedai milik pemohon yang log masuk.
  *  - Senarai: penapis status, carian no. rujukan / lokasi / perniagaan, pagination
- *  - ?id=ID : butiran permohonan (status, keputusan, lot, perniagaan, dokumen sokongan)
+ *  - ?id=ID : butiran permohonan (status, keputusan, lot, perniagaan, dokumen sokongan,
+ *              Surat Kelulusan / Tawaran yang AKTIF jika permohonan Lulus — dimuat turun melalui surat.php)
  * Baca sahaja. Pemohon hanya boleh melihat permohonan sendiri.
  */
 $PAGE = 'permohonan-saya'; $TITLE = 'Permohonan Saya'; $ALLOW = ['pemilik'];
@@ -59,6 +60,11 @@ function ps_info($label, $value, $cls = 'col-sm-6', $mono = false)
 if ($detail):
     $CRUMB = 'Permohonan Saya';
     $docs = permohonan_dokumen($detail['id']);
+    $surat = null;
+    if ($detail['status'] === 'approved') {
+        require_once __DIR__ . '/includes/surat.php';
+        $surat = surat_aktif($detail['id']);   // surat dibatalkan tidak dipaparkan kepada pemohon
+    }
     page_header('Butiran Permohonan', $detail['ref_no'],
         '<a href="permohonan-saya.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai')) . '</a>');
     $s = $detail['status'];
@@ -128,6 +134,28 @@ if ($detail):
     </div>
 
     <div class="col-lg-4">
+        <?php if ($s === 'approved'): ?>
+        <!-- Surat Kelulusan / Tawaran -->
+        <div class="card-mbas mb-4" id="surat">
+            <div class="card-head"><div><h2><?= e(t('Surat Kelulusan / Tawaran')) ?></h2></div></div>
+            <div class="card-body-mbas">
+            <?php if ($surat): ?>
+                <div class="row g-3 mb-3">
+                    <?= ps_info('No. Surat', $surat['letter_no'], 'col-12', true) ?>
+                    <?= ps_info('Jenis Surat', t(SURAT_JENIS[$surat['letter_type']]), 'col-12') ?>
+                    <?= ps_info('Tarikh Dikeluarkan', $tarikh($surat['issued_at'], true), 'col-12') ?>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="surat.php?id=<?= (int)$surat['id'] ?>" target="_blank" rel="noopener" class="btn btn-mbas"><i class="bi bi-file-earmark-pdf"></i> <?= e(t('Lihat Surat')) ?></a>
+                    <a href="surat.php?id=<?= (int)$surat['id'] ?>&amp;muat=1" class="btn btn-outline-mbas"><i class="bi bi-download"></i> <?= e(t('Muat Turun Surat')) ?></a>
+                </div>
+                <p class="small text-muted mt-3 mb-0"><?= e(t('Sila bawa surat ini ke kaunter MBAS untuk urusan perjanjian dan bayaran.')) ?></p>
+            <?php else: ?>
+                <div class="alert-mbas mb-0"><i class="bi bi-hourglass-split"></i><div><?= e(t('Surat kelulusan sedang disediakan oleh pihak MBAS.')) ?></div></div>
+            <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
         <!-- Lot -->
         <div class="card-mbas mb-4">
             <div class="card-head"><div><h2><?= e(t('Lot Dipohon')) ?></h2></div></div>

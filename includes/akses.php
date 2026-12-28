@@ -26,6 +26,7 @@ const AKSES_PERANAN = [
         'dashboard.php',            // Dashboard Admin MBAS
         'permohonan.php',           // Semakan Permohonan
         'dokumen-permohonan.php',   // dokumen pemohon (semakan modul `sewaan` dalam halaman)
+        'surat.php',                // Surat Kelulusan / Tawaran: pratonton & semua surat (modul `sewaan`)
         'notifikasi.php',           // peti notifikasi (loceng topbar)
         'tukar-kata-laluan.php',
     ],
@@ -36,6 +37,7 @@ const AKSES_PERANAN = [
         'permohonan-saya.php',
         'profil.php',
         'dokumen-permohonan.php',   // dokumen permohonan milik sendiri sahaja (semakan dalam halaman)
+        'surat.php',                // surat AKTIF bagi permohonan sendiri sahaja (semakan dalam halaman)
         'notifikasi-saya.php',      // keputusan permohonan (loceng topbar)
         'tukar-kata-laluan.php',
     ],

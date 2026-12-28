@@ -11,7 +11,7 @@ $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 $path = '/' . ltrim(str_replace('\\', '/', $path), '/');
 
 // Folder dalaman, fail tersembunyi (.htaccess, .git, .env) & fail sensitif
-if (preg_match('~^/(data|uploads|database|includes)(/|$)~i', $path)
+if (preg_match('~^/(data|uploads|database|includes|vendor)(/|$)~i', $path)
     || preg_match('~/\.~', $path)
     || preg_match('~\.(sql|log|md|json|lock)$~i', $path)
     || basename($path) === 'dev-router.php') {

@@ -8,6 +8,12 @@ uploads/bukti/*
 # Dokumen sokongan permohonan (IC, SSM, penyata bank) — data peribadi, JANGAN dimasukkan ke Git
 uploads/permohonan/
 
+# Surat Kelulusan / Tawaran (PDF) — data peribadi, JANGAN dimasukkan ke Git
+uploads/surat/
+
+# Library Composer — pasang semula dengan: php composer.phar install
+vendor/
+
 # Fail ujian / sementara
 _tmp_*
 *.log

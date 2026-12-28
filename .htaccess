@@ -5,3 +5,8 @@ RedirectMatch 404 /\.(?!well-known/)
 <FilesMatch "\.(sql|log)$">
     Require all denied
 </FilesMatch>
+# Library Composer (dompdf) & fail konfigurasinya tidak boleh dicapai terus dari web
+RedirectMatch 404 /vendor/
+<FilesMatch "^composer\.(json|lock)$">
+    Require all denied
+</FilesMatch>

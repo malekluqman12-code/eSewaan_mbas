@@ -57,7 +57,7 @@ $readAll = '<form method="post" action="' . e($self) . '" class="d-inline">' . c
          . '<button type="submit" class="btn btn-light-mbas"' . ($counts['belum'] ? '' : ' disabled') . '><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button></form>';
 ?>
 
-<?php page_header('Notifikasi', 'Makluman sistem, pembayaran dan peringatan.',
+<?php page_header('Notifikasi', 'Makluman sistem dan permohonan sewaan Rumah Kedai.',
     $readAll . ($canManage ? '<button type="button" class="btn btn-mbas" data-bs-toggle="modal" data-bs-target="#modalHebahan"><i class="bi bi-megaphone"></i> Hantar Hebahan</button>' : '')); ?>
 
 <div class="row g-4">

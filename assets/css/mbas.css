@@ -133,6 +133,7 @@ a:hover { color: var(--mbas-dark); }
 .su-name { font-size: .82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .su-role { font-size: .72rem; color: var(--mbas-muted); }
 .nav-link-mbas.logout { color: var(--mbas-muted); }
+button.nav-link-mbas { width: 100%; border: 0; background: transparent; text-align: left; font-family: inherit; cursor: pointer; }   /* Log Keluar (borang POST) — rupa sama seperti pautan */
 .nav-link-mbas.logout:hover { background: #FDF2F3; color: var(--mbas-red); }
 .nav-link-mbas.logout:hover i { color: var(--mbas-red); }
 
