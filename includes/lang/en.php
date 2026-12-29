@@ -332,6 +332,13 @@ return [
     'Maklumat Sistem eSewaan MBAS' => 'About the eSewaan MBAS System', 'atau' => 'or',
     // Tema korporat Admin MBAS
     'Senarai Permohonan Disimpan' => 'Saved Applications List', 'Ditolak dan Tidak Lulus' => 'Rejected and Not Approved',
+    // Butiran Permohonan Admin (T1–T6)
+    'Lot ini bukan dalam skop Rumah Kedai MBAS. Permohonan ini tidak boleh diluluskan.' => 'This lot is not within the MBAS Shophouse scope. This application cannot be approved.',
+    'Belum diisi oleh pemohon' => 'Not provided by applicant',
+    'Tiada rekod sejarah tindakan bagi permohonan ini.' => 'No action history recorded for this application.',
+    'Tarikh temu duga belum ditetapkan. Sila tetapkan tarikh dan masa temu duga.' => 'Interview date has not been set. Please set the interview date and time.',
+    'Alamat anda belum diisi. Sila kemas kini alamat di Profil Saya supaya MBAS mempunyai maklumat perhubungan yang lengkap.' => 'Your address has not been provided. Please update your address in My Profile so MBAS has complete contact information.',
+    'Kemas kini di Profil' => 'Update in Profile',
     // Tema seragam Portal Pemohon
     'Petunjuk status:' => 'Status legend:', 'Akuan Pemohon' => 'Applicant Declaration',
     'Semak dan hantar permohonan anda' => 'Review and submit your application',

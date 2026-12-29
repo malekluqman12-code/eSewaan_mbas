@@ -220,6 +220,12 @@ function permohonan_butiran_admin($id)
 function permohonan_halangan_lulus(array $a)
 {
     if (!$a['premise_id']) return 'Lot bagi permohonan ini tidak lagi wujud.';
+    // Skop sistem: Rumah Kedai sahaja. Lot di lokasi lain (bukan Rumah Kedai / lokasi tidak aktif) tidak boleh diluluskan.
+    require_once __DIR__ . '/rumah_kedai.php';
+    if (rk_ready() && !db_value("SELECT COUNT(*) FROM premises p JOIN locations l ON l.id = p.location_id
+                                  WHERE p.id = ? AND l.is_rumah_kedai = 1 AND l.status = 'active'", [$a['premise_id']])) {
+        return 'Lot ini bukan dalam skop Rumah Kedai MBAS. Permohonan ini tidak boleh diluluskan.';
+    }
     if (in_array($a['premise_status'], ['rented', 'maintenance', 'inactive'], true)) return 'Lot ini tidak tersedia (disewa, dalam penyelenggaraan atau tidak aktif).';
     if (db_value("SELECT COUNT(*) FROM applications WHERE premise_id = ? AND status = 'approved' AND id <> ?", [$a['premise_id'], $a['id']])) {
         return 'Lot ini sudah mempunyai permohonan lain yang diluluskan.';

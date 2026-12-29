@@ -229,7 +229,11 @@ if ($detail):
                     <?= pa_info('No. Kad Pengenalan', $detail['ic_no'], 'col-sm-6', true) ?>
                     <?= pa_info('No. Telefon', $detail['owner_phone'] ?: $detail['user_phone']) ?>
                     <?= pa_info('E-mel', $detail['email']) ?>
+                    <?php if ($detail['owner_address'] !== null && trim($detail['owner_address']) !== ''): ?>
                     <?= pa_info('Alamat', $detail['owner_address'], 'col-12') ?>
+                    <?php else: ?>
+                    <div class="col-12"><div class="cell-sub"><?= e(t('Alamat')) ?></div><div class="text-muted fst-italic"><?= e(t('Belum diisi oleh pemohon')) ?></div></div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -271,7 +275,8 @@ if ($detail):
         <div class="card-mbas">
             <div class="card-head"><div><h2><i class="bi bi-clock-history"></i> <?= e(t('Sejarah Permohonan')) ?></h2></div></div>
             <?php if (!$sejarah): ?>
-                <div class="card-body-mbas text-muted"><?= e(t('Tiada sejarah direkodkan.')) ?></div>
+                <div class="card-body-mbas text-muted"><?= e(t('Tiada rekod sejarah tindakan bagi permohonan ini.')) ?>
+                    <div class="small mt-1"><?= e(t('Tarikh Permohonan')) ?>: <?= e($tarikh($detail['created_at'], true)) ?></div></div>
             <?php else: foreach ($sejarah as $s):
                 $st = $s['action'] === 'application.create' ? 'submitted' : ($s['new']['status'] ?? '');
                 [$sIco, $sTajuk] = [
@@ -302,6 +307,9 @@ if ($detail):
                     <div class="col-12"><div class="cell-sub"><?= e(t('Status Semasa')) ?></div><div><?= permohonan_badge($detail['status']) ?></div></div>
                     <?= pa_info('Tarikh Permohonan', $tarikh($detail['created_at'], true), 'col-12') ?>
                     <?php if ($detail['interview_at']): ?><?= pa_info('Tarikh & Masa Temu Duga', $tarikh($detail['interview_at'], true), 'col-12') ?><?php endif; ?>
+                    <?php if ($detail['status'] === 'interview' && !$detail['interview_at']): ?>
+                    <div class="col-12"><div class="alert-mbas warn mb-0"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Tarikh temu duga belum ditetapkan. Sila tetapkan tarikh dan masa temu duga.')) ?></div></div></div>
+                    <?php endif; ?>
                     <?php if ($detail['decided_at']): ?>
                         <?= pa_info('Tarikh Keputusan', $tarikh($detail['decided_at'], true), 'col-12') ?>
                         <?= pa_info('Diputuskan Oleh', $detail['decided_by_name'], 'col-12') ?>
@@ -326,7 +334,7 @@ if ($detail):
                     <?php foreach ($tindakan as $k => $tk):
                         $cls = ['accept' => 'btn-mbas', 'interview' => 'btn-outline-mbas', 'approve' => 'btn-success', 'not_approve' => 'btn-outline-danger', 'reject' => 'btn-outline-danger'][$k];
                         $ico = ['accept' => 'bi-check2-square', 'interview' => 'bi-calendar-event', 'approve' => 'bi-check-circle', 'not_approve' => 'bi-x-circle', 'reject' => 'bi-slash-circle'][$k];
-                        $label = ($k === 'interview' && $detail['status'] === 'interview') ? 'Tukar Tarikh Temu Duga' : $tk['label']; ?>
+                        $label = ($k === 'interview' && $detail['status'] === 'interview' && $detail['interview_at']) ? 'Tukar Tarikh Temu Duga' : $tk['label']; ?>
                         <button type="button" class="btn <?= $cls ?>" data-aksi="<?= $k ?>" data-nota="<?= $tk['nota'] ?>" data-label="<?= e(t($label)) ?>"<?= ($k === 'approve' && $halangan) ? ' disabled' : '' ?>><i class="bi <?= $ico ?>"></i> <?= e(t($label)) ?></button>
                     <?php endforeach; ?>
                     </div>

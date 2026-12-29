@@ -222,6 +222,10 @@ if (!$lot): ?>
                 <?= pb_info('E-mel', $pemohon['email']) ?>
                 <?= pb_info('Alamat', $pemohon['address']) ?>
             </div>
+            <?php if (trim((string)($pemohon['address'] ?? '')) === ''): ?>
+            <div class="alert-mbas warn mt-3 mb-0"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Alamat anda belum diisi. Sila kemas kini alamat di Profil Saya supaya MBAS mempunyai maklumat perhubungan yang lengkap.')) ?>
+                <div class="mt-2"><a href="profil.php" class="btn btn-outline-mbas btn-sm"><i class="bi bi-person-gear"></i> <?= e(t('Kemas kini di Profil')) ?></a></div></div></div>
+            <?php endif; ?>
             <div class="form-text mt-3"><i class="bi bi-info-circle"></i> <?= e(t('Jika maklumat ini tidak tepat, sila kemas kini di Profil Saya sebelum menghantar permohonan.')) ?></div>
         </div>
     </div>
