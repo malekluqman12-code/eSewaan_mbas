@@ -64,85 +64,106 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/mbas.css?v=13" rel="stylesheet">
-    <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
+    <link href="assets/css/tema-formal.css?v=12" rel="stylesheet">
+    <link href="assets/css/login.css?v=9" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
-<body>
+<body class="lgx-body">
 <?= lang_switcher('lang-switch-float') ?>
-<div class="login-page">
+<main class="lgx">
 
-    <section class="login-hero">
-        <div class="hero-top">
-            <img src="assets/images/logo-rasmi-mbas.png" class="hero-crest" width="1280" height="1310"
-                 alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
-        </div>
+    <!-- Latar: gambar sebenar bangunan MBAS + lapisan navy + hiasan lengkung biru -->
+    <div class="lgx-bg" aria-hidden="true"></div>
+    <svg class="lgx-deco" viewBox="0 0 760 560" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">
+        <path d="M0,0 H560 C420,40 250,130 150,290 C90,385 40,470 0,560 Z" fill="#1E58B4" fill-opacity=".88"/>
+        <path d="M0,0 H330 C230,60 120,170 60,330 C35,400 15,470 0,520 Z" fill="#2F72D0" fill-opacity=".75"/>
+        <path d="M560,0 C420,40 250,130 150,290 C90,385 40,470 0,560" fill="none" stroke="#9CC3F2" stroke-opacity=".55" stroke-width="2"/>
+    </svg>
 
-        <div class="hero-content">
-            <h2><?= e(t('Permohonan sewaan Rumah Kedai MBAS dengan lebih mudah dan sistematik.')) ?></h2>
-            <p><?= e(t('Sistem eSewaan MBAS memudahkan pemohon mencari lot Rumah Kedai kosong, mengisi borang permohonan, memuat naik dokumen sokongan dan menyemak status permohonan secara dalam talian.')) ?></p>
-            <div class="hero-features">
-                <div><i class="bi bi-search"></i> <?= e(t('Cari dan pilih lot Rumah Kedai kosong')) ?></div>
-                <div><i class="bi bi-file-earmark-arrow-up"></i> <?= e(t('Hantar permohonan serta dokumen sokongan')) ?></div>
-                <div><i class="bi bi-clipboard-check"></i> <?= e(t('Semak status dan keputusan permohonan')) ?></div>
-            </div>
-        </div>
-
-        <div class="hero-foot">&copy; <?= date('Y') ?> <?= ORG_NAME ?></div>
-    </section>
-
-    <section class="login-panel">
-        <div class="login-card">
-            <div class="login-brand">
-                <?= mbas_logo('lg') ?>
+    <div class="lgx-wrap">
+        <!-- ===================== KIRI: PANEL LOG MASUK ===================== -->
+        <section class="lgx-card" aria-label="<?= e(t('Log Masuk')) ?>">
+            <header class="lgx-brand">
+                <div class="lgx-logos">
+                    <?= mbas_logo('lg', 'lgx-logo-sys') ?>
+                    <span class="lgx-logo-sep" aria-hidden="true"></span>
+                    <img src="assets/images/logo-rasmi-mbas.png" class="lgx-logo-mbas" width="1280" height="1310" alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
+                </div>
                 <h1>SISTEM <span>eSEWAAN</span> MBAS</h1>
                 <p><?= ORG_NAME ?></p>
-            </div>
+            </header>
 
-            <form class="login-box" method="post" action="login.php" autocomplete="on">
+            <form class="lgx-form" method="post" action="login.php" autocomplete="on">
                 <?= csrf_field() ?>
                 <?php if ($error): ?>
-                    <div class="login-error"><i class="bi bi-exclamation-circle-fill"></i><?= e(t($error)) ?></div>
+                    <div class="lgx-error" role="alert"><i class="bi bi-exclamation-circle-fill"></i><span><?= e(t($error)) ?></span></div>
                 <?php endif; ?>
 
-                <div class="mb-3">
-                    <label class="form-label" for="username"><?= e(t('ID Pengguna')) ?></label>
-                    <div class="input-icon">
-                        <i class="bi bi-person"></i>
-                        <input type="text" class="form-control" id="username" name="username" value="<?= e($username) ?>"
-                               placeholder="<?= e(t('Masukkan ID pengguna atau e-mel')) ?>" autocomplete="username" required>
+                <div class="lgx-field">
+                    <label for="username"><i class="bi bi-person-fill"></i> <?= e(t('ID Pengguna')) ?></label>
+                    <input type="text" class="form-control" id="username" name="username" value="<?= e($username) ?>"
+                           placeholder="<?= e(t('Masukkan ID pengguna atau e-mel')) ?>" autocomplete="username" required>
+                </div>
+
+                <div class="lgx-field">
+                    <label for="password"><i class="bi bi-lock-fill"></i> <?= e(t('Kata Laluan')) ?></label>
+                    <div class="lgx-pw">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="<?= e(t('Masukkan kata laluan')) ?>" autocomplete="current-password" required>
+                        <button type="button" class="lgx-eye" data-toggle-password="password" aria-label="<?= e(t('Papar kata laluan')) ?>"><i class="bi bi-eye"></i></button>
                     </div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label" for="password"><?= e(t('Kata Laluan')) ?></label>
-                    <div class="input-icon">
-                        <i class="bi bi-lock"></i>
-                        <input type="password" class="form-control" id="password" name="password" placeholder="<?= e(t('Masukkan kata laluan')) ?>" required>
-                        <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="<?= e(t('Papar kata laluan')) ?>"><i class="bi bi-eye"></i></button>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="lgx-row">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="ingat">
-                        <label class="form-check-label small" for="ingat"><?= e(t('Ingat saya')) ?></label>
+                        <label class="form-check-label" for="ingat"><?= e(t('Ingat saya')) ?></label>
                     </div>
-                    <a href="lupa-kata-laluan.php" class="small fw-semibold"><?= e(t('Lupa kata laluan?')) ?></a>
+                    <a href="lupa-kata-laluan.php"><?= e(t('Lupa kata laluan?')) ?></a>
                 </div>
 
-                <button type="submit" class="btn btn-mbas btn-login"><i class="bi bi-box-arrow-in-right"></i> <?= e(t('Log Masuk')) ?></button>
+                <button type="submit" class="lgx-btn"><i class="bi bi-box-arrow-in-right"></i> <?= e(t('Log Masuk')) ?></button>
             </form>
 
-            <div class="register-cta">
-                <span class="stat-icon"><i class="bi bi-person-plus"></i></span>
-                <span class="register-cta-text"><strong><?= e(t('Pemohon baharu?')) ?></strong><?= e(t('Belum mempunyai akaun? Daftar akaun untuk membuat permohonan sewaan Rumah Kedai MBAS.')) ?></span>
-                <a href="daftar.php" class="btn btn-outline-mbas btn-sm"><i class="bi bi-person-plus"></i> <?= e(t('Daftar Akaun')) ?></a>
+            <div class="lgx-register">
+                <span class="lgx-register-icon"><i class="bi bi-person-fill-add"></i></span>
+                <div class="lgx-register-text">
+                    <strong><?= e(t('Pemohon baharu?')) ?></strong>
+                    <span><?= e(t('Belum mempunyai akaun? Daftar akaun untuk membuat permohonan sewaan Rumah Kedai MBAS.')) ?></span>
+                    <a href="daftar.php" class="lgx-btn-outline"><i class="bi bi-person-plus"></i> <?= e(t('Daftar Akaun')) ?></a>
+                </div>
             </div>
+            <p class="lgx-help"><i class="bi bi-headset"></i> <?= e(t('Masalah log masuk? Hubungi Unit Teknologi Maklumat MBAS.')) ?></p>
+        </section>
 
-            <p class="login-help"><?= e(t('Masalah log masuk? Hubungi Unit Teknologi Maklumat MBAS.')) ?></p>
+        <!-- ===================== KANAN: MAKLUMAT SISTEM ===================== -->
+        <section class="lgx-hero" aria-label="<?= e(t('Maklumat Sistem eSewaan MBAS')) ?>">
+            <h2><?= e(t('Permohonan sewaan Rumah Kedai MBAS dengan lebih')) ?> <em><?= e(t('mudah dan sistematik.')) ?></em></h2>
+            <span class="lgx-bar" aria-hidden="true"></span>
+            <p><?= e(t('Sistem eSewaan MBAS memudahkan pemohon mencari lot Rumah Kedai kosong, mengisi borang permohonan, memuat naik dokumen sokongan dan menyemak status permohonan secara dalam talian.')) ?></p>
+            <ul class="lgx-points">
+                <li><i class="bi bi-search"></i> <?= e(t('Cari dan pilih lot Rumah Kedai kosong')) ?></li>
+                <li><i class="bi bi-file-earmark-text"></i> <?= e(t('Hantar permohonan serta dokumen sokongan')) ?></li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- ===================== BAWAH: GELOMBANG BIRU & NAMA MBAS ===================== -->
+    <footer class="lgx-foot">
+        <svg class="lgx-waves" viewBox="0 0 1600 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0,118 C360,96 760,150 1080,136 C1300,126 1460,76 1600,8 L1600,220 L0,220 Z" fill="#0E2F6B"/>
+            <path d="M0,150 C380,128 780,182 1100,166 C1320,154 1480,104 1600,40 L1600,220 L0,220 Z" fill="#0A2450"/>
+            <path d="M720,214 C1060,200 1340,150 1600,52" fill="none" stroke="#7FB2EE" stroke-opacity=".75" stroke-width="3"/>
+            <path d="M900,220 C1180,206 1420,160 1600,92" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="4"/>
+            <path d="M1080,136 C1300,126 1460,76 1600,8" fill="none" stroke="#4C8FE0" stroke-opacity=".7" stroke-width="2"/>
+        </svg>
+        <div class="lgx-foot-in">
+            <div class="lgx-org">
+                <img src="assets/images/logo-rasmi-mbas.png" width="1280" height="1310" alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
+                <div><strong><?= ORG_NAME ?></strong><span><?= e(t('Sistem eSewaan Rumah Kedai')) ?> &middot; &copy; <?= date('Y') ?></span></div>
+            </div>
         </div>
-    </section>
-</div>
+    </footer>
+</main>
 <script src="assets/js/app.js?v=5"></script>
 </body>
 </html>

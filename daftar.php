@@ -110,70 +110,64 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="assets/css/mbas.css?v=10" rel="stylesheet">
-    <link href="assets/css/tema-formal.css?v=11" rel="stylesheet">
+    <link href="assets/css/mbas.css?v=13" rel="stylesheet">
+    <link href="assets/css/tema-formal.css?v=12" rel="stylesheet">
+    <link href="assets/css/login.css?v=9" rel="stylesheet">
+    <link href="assets/css/daftar.css?v=2" rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
-<body>
+<body class="lgx-body">
 <?= lang_switcher('lang-switch-float') ?>
-<div class="login-page">
+<main class="lgx lgx-reg">
 
-    <section class="login-hero">
-        <div class="hero-top hero-top-crest">
-            <img src="assets/images/logo-rasmi-mbas-daftar.png" class="hero-crest" width="576" height="589"
-                 alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
-            <span class="hero-portal">
-                <span class="stripe"><i style="background:#F4C542"></i><i style="background:#fff"></i><i style="background:#D92732"></i></span>
-                PORTAL RASMI <?= strtoupper(ORG_NAME) ?>
-            </span>
-        </div>
-        <div class="hero-content">
-            <h2>Daftar akaun Pemohon.</h2>
-            <p>Cari lot Rumah Kedai MBAS, hantar permohonan sewaan dan semak status permohonan anda secara dalam talian.</p>
-            <div class="hero-features">
-                <div><i class="bi bi-1-circle"></i> Isi maklumat diri &amp; sahkan e-mel dengan kod OTP</div>
-                <div><i class="bi bi-2-circle"></i> Akaun diaktifkan serta-merta selepas e-mel disahkan</div>
-                <div><i class="bi bi-3-circle"></i> Log masuk &amp; buat permohonan sewaan Rumah Kedai</div>
-            </div>
-        </div>
-        <div class="hero-foot">&copy; <?= date('Y') ?> <?= ORG_NAME ?></div>
-    </section>
+    <!-- Latar: gambar bangunan MBAS (kabur ringan) + overlay navy — sama seperti login.php -->
+    <div class="lgx-bg" aria-hidden="true"></div>
+    <svg class="lgx-deco" viewBox="0 0 760 560" preserveAspectRatio="xMinYMin meet" aria-hidden="true" focusable="false">
+        <path d="M0,0 H560 C420,40 250,130 150,290 C90,385 40,470 0,560 Z" fill="#1E58B4" fill-opacity=".88"/>
+        <path d="M0,0 H330 C230,60 120,170 60,330 C35,400 15,470 0,520 Z" fill="#2F72D0" fill-opacity=".75"/>
+        <path d="M560,0 C420,40 250,130 150,290 C90,385 40,470 0,560" fill="none" stroke="#9CC3F2" stroke-opacity=".55" stroke-width="2"/>
+    </svg>
 
-    <section class="login-panel">
-        <div class="login-card" style="max-width:520px">
-            <div class="login-brand">
-                <?= mbas_logo('lg') ?>
+    <div class="lgx-wrap">
+        <!-- ===================== KIRI: BORANG PENDAFTARAN ===================== -->
+        <section class="lgx-card" aria-label="Daftar Akaun Pemohon">
+            <header class="lgx-brand">
+                <div class="lgx-logos">
+                    <?= mbas_logo('lg', 'lgx-logo-sys') ?>
+                    <span class="lgx-logo-sep" aria-hidden="true"></span>
+                    <img src="assets/images/logo-rasmi-mbas.png" class="lgx-logo-mbas" width="1280" height="1310" alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
+                </div>
                 <h1>Daftar Akaun <span>Pemohon</span></h1>
                 <p>Sistem eSewaan MBAS · <?= ORG_NAME ?></p>
-            </div>
+            </header>
 
             <?php if ($errors): ?>
-                <div class="login-error" id="formError"><i class="bi bi-exclamation-circle-fill"></i> <span>Sila semak semula <?= count($errors) ?> maklumat yang ditanda.</span></div>
+                <div class="lgx-error" id="formError"><i class="bi bi-exclamation-circle-fill"></i> <span>Sila semak semula <?= count($errors) ?> maklumat yang ditanda.</span></div>
             <?php else: ?>
-                <div class="login-error d-none" id="formError" role="alert"><i class="bi bi-exclamation-circle-fill"></i> <span></span></div>
+                <div class="lgx-error d-none" id="formError" role="alert"><i class="bi bi-exclamation-circle-fill"></i> <span></span></div>
             <?php endif; ?>
 
-            <form class="login-box" method="post" action="daftar.php" novalidate>
+            <form class="login-box lgx-regform" method="post" action="daftar.php" novalidate>
                 <?= csrf_field() ?>
                 <div class="form-section">Maklumat Pemohon</div>
                 <div class="row g-3 mb-1">
                     <div class="col-12">
-                        <label class="form-label" for="name">Nama Penuh <span class="req">*</span></label>
+                        <label class="form-label" for="name"><i class="bi bi-person-fill"></i> Nama Penuh <span class="req">*</span></label>
                         <input class="form-control<?= inv($errors, 'name') ?>" id="name" name="name" value="<?= e($f['name']) ?>" placeholder="Seperti dalam kad pengenalan" autocomplete="name" required>
                         <?= fld_err($errors, 'name') ?>
                     </div>
                     <div class="col-sm-6">
-                        <label class="form-label" for="ic">No. Kad Pengenalan <span class="req">*</span></label>
+                        <label class="form-label" for="ic"><i class="bi bi-person-vcard-fill"></i> No. Kad Pengenalan <span class="req">*</span></label>
                         <input class="form-control<?= inv($errors, 'ic') ?>" id="ic" name="ic" value="<?= e($f['ic']) ?>" placeholder="780512-02-5531" inputmode="numeric" maxlength="14" required>
                         <?= fld_err($errors, 'ic') ?>
                     </div>
                     <div class="col-sm-6">
-                        <label class="form-label" for="phone">No. Telefon <span class="req">*</span></label>
+                        <label class="form-label" for="phone"><i class="bi bi-telephone-fill"></i> No. Telefon <span class="req">*</span></label>
                         <input class="form-control<?= inv($errors, 'phone') ?>" id="phone" name="phone" value="<?= e($f['phone']) ?>" placeholder="012-345 6789" inputmode="tel" autocomplete="tel" required>
                         <?= fld_err($errors, 'phone') ?>
                     </div>
                     <div class="col-12">
-                        <label class="form-label" for="email">E-mel <span class="req">*</span></label>
+                        <label class="form-label" for="email"><i class="bi bi-envelope-fill"></i> E-mel <span class="req">*</span></label>
                         <input type="email" class="form-control<?= inv($errors, 'email') ?>" id="email" name="email" value="<?= e($f['email']) ?>" placeholder="nama@contoh.com" autocomplete="email" required>
                         <?= fld_err($errors, 'email') ?>
                     </div>
@@ -182,22 +176,20 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                 <div class="form-section">Kata Laluan</div>
                 <div class="row g-3">
                     <div class="col-sm-6">
-                        <label class="form-label" for="password">Kata Laluan <span class="req">*</span></label>
-                        <div class="input-icon">
-                            <i class="bi bi-lock"></i>
+                        <label class="form-label" for="password"><i class="bi bi-lock-fill"></i> Kata Laluan <span class="req">*</span></label>
+                        <div class="lgx-pw">
                             <input type="password" class="form-control<?= inv($errors, 'password') ?>" id="password" name="password" minlength="8" autocomplete="new-password" required>
-                            <button type="button" class="pw-toggle" data-toggle-password="password" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
+                            <button type="button" class="lgx-eye" data-toggle-password="password" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
                         </div>
                         <div class="pw-meter" id="pwMeter" aria-hidden="true"><i></i><i></i><i></i></div>
                         <div class="pw-strength" id="pwStrength" aria-live="polite"><span>Kekuatan kata laluan:</span> <strong>—</strong></div>
                         <?= fld_err($errors, 'password') ?>
                     </div>
                     <div class="col-sm-6">
-                        <label class="form-label" for="password2">Sahkan Kata Laluan <span class="req">*</span></label>
-                        <div class="input-icon">
-                            <i class="bi bi-lock"></i>
+                        <label class="form-label" for="password2"><i class="bi bi-shield-lock-fill"></i> Sahkan Kata Laluan <span class="req">*</span></label>
+                        <div class="lgx-pw">
                             <input type="password" class="form-control<?= inv($errors, 'password2') ?>" id="password2" name="password2" minlength="8" autocomplete="new-password" required>
-                            <button type="button" class="pw-toggle" data-toggle-password="password2" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
+                            <button type="button" class="lgx-eye" data-toggle-password="password2" aria-label="Papar kata laluan"><i class="bi bi-eye"></i></button>
                         </div>
                         <div class="pw-match" id="pwMatch" aria-live="polite"></div>
                         <?= fld_err($errors, 'password2') ?>
@@ -219,14 +211,50 @@ function inv($errors, $k) { return isset($errors[$k]) ? ' is-invalid' : ''; }
                     <?= fld_err($errors, 'setuju') ?>
                 </div>
 
-                <button type="submit" class="btn btn-mbas btn-login"><i class="bi bi-person-plus"></i> Daftar Akaun</button>
+                <button type="submit" class="lgx-btn"><i class="bi bi-person-plus"></i> Daftar Akaun</button>
             </form>
 
-            <p class="login-help">Sudah mempunyai akaun? <a href="login.php" class="fw-semibold">Log masuk di sini</a></p>
-            <p class="login-help mt-2" style="font-size:.74rem">Pendaftaran ini untuk <strong>Pemohon</strong> sahaja. Akaun Admin MBAS diwujudkan oleh pihak pentadbiran MBAS.</p>
+            <div class="lgx-register">
+                <span class="lgx-register-icon"><i class="bi bi-box-arrow-in-right"></i></span>
+                <div class="lgx-register-text">
+                    <strong>Sudah mempunyai akaun?</strong>
+                    <a href="login.php" class="lgx-btn-outline"><i class="bi bi-box-arrow-in-right"></i> Log masuk di sini</a>
+                </div>
+            </div>
+            <p class="lgx-help">Pendaftaran ini untuk <strong>Pemohon</strong> sahaja. Akaun Admin MBAS diwujudkan oleh pihak pentadbiran MBAS.</p>
+        </section>
+
+        <!-- ===================== KANAN: MAKLUMAT PENDAFTARAN ===================== -->
+        <section class="lgx-hero" aria-label="Maklumat Pendaftaran Akaun">
+            <h2>Daftar Akaun Pemohon</h2>
+            <span class="lgx-bar" aria-hidden="true"></span>
+            <p>Cari lot Rumah Kedai MBAS, hantar permohonan sewaan dan semak status permohonan anda secara dalam talian.</p>
+            <ol class="lgx-steps">
+                <li><span class="lgx-step-no">1</span><span class="lgx-step-ic"><i class="bi bi-envelope-check"></i></span> Isi maklumat diri &amp; sahkan e-mel dengan kod OTP</li>
+                <li><span class="lgx-step-no">2</span><span class="lgx-step-ic"><i class="bi bi-person-check"></i></span> Akaun diaktifkan serta-merta selepas e-mel disahkan</li>
+                <li><span class="lgx-step-no">3</span><span class="lgx-step-ic"><i class="bi bi-shop"></i></span> Log masuk &amp; buat permohonan sewaan Rumah Kedai</li>
+            </ol>
+            <p class="lgx-note"><i class="bi bi-shield-check"></i> Kod pengesahan (OTP) dihantar ke alamat e-mel yang anda daftarkan.</p>
+        </section>
+    </div>
+
+    <!-- ===================== BAWAH: GELOMBANG BIRU & NAMA MBAS ===================== -->
+    <footer class="lgx-foot">
+        <svg class="lgx-waves" viewBox="0 0 1600 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0,118 C360,96 760,150 1080,136 C1300,126 1460,76 1600,8 L1600,220 L0,220 Z" fill="#0E2F6B"/>
+            <path d="M0,150 C380,128 780,182 1100,166 C1320,154 1480,104 1600,40 L1600,220 L0,220 Z" fill="#0A2450"/>
+            <path d="M720,214 C1060,200 1340,150 1600,52" fill="none" stroke="#7FB2EE" stroke-opacity=".75" stroke-width="3"/>
+            <path d="M900,220 C1180,206 1420,160 1600,92" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="4"/>
+            <path d="M1080,136 C1300,126 1460,76 1600,8" fill="none" stroke="#4C8FE0" stroke-opacity=".7" stroke-width="2"/>
+        </svg>
+        <div class="lgx-foot-in">
+            <div class="lgx-org">
+                <img src="assets/images/logo-rasmi-mbas.png" width="1280" height="1310" alt="<?= e(t('Logo rasmi')) ?> <?= ORG_NAME ?>">
+                <div><strong><?= ORG_NAME ?></strong><span><?= e(t('Sistem eSewaan Rumah Kedai')) ?> &middot; &copy; <?= date('Y') ?></span></div>
+            </div>
         </div>
-    </section>
-</div>
+    </footer>
+</main>
 <script src="assets/js/app.js?v=5"></script>
 <script>
 (function () {

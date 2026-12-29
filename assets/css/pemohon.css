@@ -1,0 +1,93 @@
+/* ==========================================================================
+   eSewaan MBAS — KOMPONEN KHUSUS PORTAL PEMOHON
+   Dimuatkan oleh includes/header.php untuk peranan Pemohon SAHAJA, selepas
+   tema bersama assets/css/tema-portal.css (token warna --pp-*, kad, borang, jadual, footer).
+   ========================================================================== */
+
+/* --------------------------- Borang Permohonan Baharu --------------------------- */
+/* Kotak muat naik dokumen */
+.pp-upload {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 16px; border-radius: 14px;
+    background: var(--pp-soft); border: 1px dashed #B9CEEC;
+}
+.pp-upload-ic {
+    flex: 0 0 46px; height: 46px; display: grid; place-items: center; border-radius: 12px;
+    background: #fff; color: var(--pp-royal); font-size: 1.35rem; box-shadow: 0 4px 12px rgba(14, 47, 107, .08);
+}
+.pp-upload-body { flex: 1; min-width: 0; }
+.pp-upload .form-control[type=file] { background: #fff; }
+
+/* Bar tindakan borang */
+.pp-actionbar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--pp-line);
+}
+
+
+/* --------------------------- Cari Lot --------------------------- */
+/* Petunjuk status lot */
+.pp-legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .8rem; color: var(--pp-muted); }
+
+/* --------------------------- 7. Kad lokasi (Cari Lot) --------------------------- */
+.pp-loc {
+    position: relative; display: flex; align-items: center; gap: 14px; height: 100%;
+    padding: 16px; border-radius: 14px; text-decoration: none;
+    background: #fff; border: 1px solid #DCE6F4; color: var(--pp-ink);
+    transition: background .15s, border-color .15s, transform .15s, box-shadow .15s;
+}
+.pp-loc:hover, .pp-loc:focus-visible {
+    background: #F7FAFE; border-color: #B9CEEC; color: var(--pp-ink);
+    transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(14, 47, 107, .35);
+}
+.pp-loc.active { border-color: var(--pp-royal); background: #F1F6FD; box-shadow: 0 0 0 3px rgba(30, 88, 180, .14); }
+.pp-loc.active::before {
+    content: ''; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0;
+    background: var(--pp-gold);
+}
+.pp-loc-ic {
+    flex: 0 0 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+    background: #E6EFFC; color: var(--pp-royal); font-size: 1.45rem;
+}
+.pp-loc-body { flex: 1; min-width: 0; }
+.pp-loc-body strong { display: block; font-size: .98rem; font-weight: 800; line-height: 1.3; }
+.pp-loc-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pp-loc-go {
+    flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%;
+    background: #DCE7F7; color: var(--pp-royal); font-size: .85rem;
+}
+.pp-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap;
+    background: #EEF2F7; color: #4A5B74;
+}
+.pp-chip.ok { background: #DCF2E3; color: #17703D; }
+.pp-chip.muted { background: #FFF6DA; color: #7C5E00; }
+
+/* --------------------------- 8. Profil --------------------------- */
+.pp-profile { text-align: center; }
+.pp-profile-band {
+    height: 92px;
+    background:
+        linear-gradient(90deg, rgba(10, 36, 80, .92), rgba(14, 47, 107, .70)),
+        url(../images/mbas-dashboard-bg.png) center 40% / cover no-repeat;
+    border-bottom: 3px solid var(--pp-gold);
+}
+.pp-avatar {
+    width: 84px; height: 84px; margin: -44px auto 12px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--pp-royal); color: #fff; font-size: 1.6rem; font-weight: 800;
+    border: 4px solid #fff; box-shadow: 0 6px 16px rgba(14, 47, 107, .25);
+}
+.pp-meta { list-style: none; margin: 16px 0 0; padding: 0; text-align: left; }
+.pp-meta li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 0; border-top: 1px solid var(--pp-line); font-size: .86rem;
+}
+.pp-meta li span { color: var(--pp-muted); display: inline-flex; gap: 6px; align-items: center; }
+.pp-meta li strong { color: var(--pp-ink); text-align: right; }
+
+/* --------------------------- Responsif --------------------------- */
+@media (max-width: 575.98px) {
+    .pp-upload { flex-direction: column; }
+    .pp-loc-ic { flex-basis: 44px; height: 44px; font-size: 1.2rem; }
+}

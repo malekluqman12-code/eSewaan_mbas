@@ -52,8 +52,8 @@ require __DIR__ . '/includes/header.php';
 $tarikh = fn($d, $jam = false) => $d ? date($jam ? 'd/m/Y, h:i A' : 'd/m/Y', strtotime($d)) : null;
 function ps_info($label, $value, $cls = 'col-sm-6', $mono = false)
 {
-    return '<div class="' . $cls . '"><div class="cell-sub">' . e(t($label)) . '</div>'
-         . '<div class="fw-semibold text-break' . ($mono ? ' mono' : '') . '" data-no-i18n>' . ($value !== null && $value !== '' ? e($value) : '<span class="text-muted">—</span>') . '</div></div>';
+    return '<div class="' . $cls . '"><div class="pp-info-box"><div class="cell-sub">' . e(t($label)) . '</div>'
+         . '<div class="fw-semibold text-break' . ($mono ? ' mono' : '') . '" data-no-i18n>' . ($value !== null && $value !== '' ? e($value) : '<span class="text-muted">—</span>') . '</div></div></div>';
 }
 
 /* ======================= BUTIRAN PERMOHONAN ======================= */
@@ -80,13 +80,13 @@ if ($detail):
 <div class="row g-4">
     <div class="col-lg-8">
         <!-- Status -->
-        <div class="card-mbas mb-4">
+        <div class="card-mbas pp-accent mb-4">
             <div class="card-head">
-                <div><h2><?= e(t('Status Permohonan')) ?></h2><div class="sub mono"><?= e($detail['ref_no']) ?></div></div>
+                <div><h2><i class="bi bi-clipboard-pulse"></i> <?= e(t('Status Permohonan')) ?></h2><div class="sub mono"><?= e($detail['ref_no']) ?></div></div>
                 <?= permohonan_badge($s) ?>
             </div>
             <div class="card-body-mbas">
-                <?php if ($nota): ?><p class="mb-3"><?= e(t($nota)) ?></p><?php endif; ?>
+                <?php if ($nota): ?><div class="alert-mbas <?= $s === 'approved' ? 'ok' : (in_array($s, PERMOHONAN_TIDAK_LULUS, true) ? 'warn' : '') ?> mb-3"><i class="bi <?= $s === 'approved' ? 'bi-patch-check-fill' : (in_array($s, PERMOHONAN_TIDAK_LULUS, true) ? 'bi-exclamation-circle-fill' : 'bi-info-circle-fill') ?>"></i><div><?= e(t($nota)) ?></div></div><?php endif; ?>
                 <div class="row g-3">
                     <?= ps_info('Tarikh Permohonan', $tarikh($detail['created_at'], true)) ?>
                     <?= ps_info('Kemas Kini Terakhir', $tarikh($detail['updated_at'], true)) ?>
@@ -99,7 +99,7 @@ if ($detail):
 
         <!-- Perniagaan -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Maklumat Perniagaan')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-briefcase"></i> <?= e(t('Maklumat Perniagaan')) ?></h2></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <?= ps_info('Nama Perniagaan', $detail['business_name']) ?>
@@ -112,13 +112,13 @@ if ($detail):
 
         <!-- Dokumen -->
         <div class="card-mbas">
-            <div class="card-head"><div><h2><?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('Dokumen yang dihantar bersama permohonan')) ?></div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-folder2-open"></i> <?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('Dokumen yang dihantar bersama permohonan')) ?></div></div></div>
             <?php if (!$docs): ?>
                 <div class="card-body-mbas text-muted"><?= e(t('Tiada dokumen sokongan direkodkan bagi permohonan ini.')) ?></div>
             <?php else: ?>
             <?php foreach ($docs as $d): ?>
             <div class="list-row">
-                <i class="bi <?= $d['mime_type'] === 'application/pdf' ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image' ?> fs-4 text-muted"></i>
+                <span class="pp-doc-ic<?= $d['mime_type'] === 'application/pdf' ? ' pdf' : '' ?>"><i class="bi <?= $d['mime_type'] === 'application/pdf' ? 'bi-file-earmark-pdf' : 'bi-file-earmark-image' ?>"></i></span>
                 <div class="grow">
                     <div class="title"><?= e(t(PERMOHONAN_DOKUMEN[$d['doc_type']] ?? $d['doc_type'])) ?></div>
                     <div class="meta text-break" data-no-i18n><?= e($d['original_name']) ?> · <?= e(permohonan_saiz((int)$d['file_size'])) ?></div>
@@ -136,8 +136,8 @@ if ($detail):
     <div class="col-lg-4">
         <?php if ($s === 'approved'): ?>
         <!-- Surat Kelulusan / Tawaran -->
-        <div class="card-mbas mb-4" id="surat">
-            <div class="card-head"><div><h2><?= e(t('Surat Kelulusan / Tawaran')) ?></h2></div></div>
+        <div class="card-mbas pp-accent mb-4" id="surat">
+            <div class="card-head"><div><h2><i class="bi bi-envelope-paper"></i> <?= e(t('Surat Kelulusan / Tawaran')) ?></h2></div></div>
             <div class="card-body-mbas">
             <?php if ($surat): ?>
                 <div class="row g-3 mb-3">
@@ -158,7 +158,7 @@ if ($detail):
         <?php endif; ?>
         <!-- Lot -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Lot Dipohon')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-shop"></i> <?= e(t('Lot Dipohon')) ?></h2></div></div>
             <div class="card-body-mbas">
                 <?php if ($detail['premise_id']): ?>
                 <div class="row g-3">
@@ -187,7 +187,7 @@ else:
 <div class="alert-mbas warn mb-4"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Maklumat permohonan belum tersedia. Sila hubungi kaunter MBAS untuk maklumat lanjut.')) ?></div></div>
 <?php else: ?>
 <div class="card-mbas">
-    <div class="card-head"><div><h2><?= e(t('Senarai Permohonan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?></div></div></div>
+    <div class="card-head"><div><h2><i class="bi bi-clipboard-data"></i> <?= e(t('Senarai Permohonan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?></div></div></div>
     <form class="filter-bar" method="get" action="permohonan-saya.php" data-server-filter>
             <div class="search-box"><i class="bi bi-search"></i>
                 <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari no. rujukan, lokasi atau perniagaan...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>
@@ -200,11 +200,14 @@ else:
     </form>
     <?php if (!$apps): ?>
         <div class="empty-state">
-            <i class="bi bi-clipboard"></i>
             <?php if (array_filter($f)): ?>
-                <p class="mb-0"><?= e(t('Tiada permohonan yang sepadan dengan carian anda.')) ?></p>
+                <i class="bi bi-search"></i>
+                <h3 class="h6 mt-3"><?= e(t('Tiada permohonan yang sepadan dengan carian anda.')) ?></h3>
+                <a href="permohonan-saya.php" class="btn btn-light-mbas btn-sm mt-2"><i class="bi bi-arrow-counterclockwise"></i> <?= e(t('Set semula')) ?></a>
             <?php else: ?>
-                <p class="mb-3"><?= e(t('Anda belum mempunyai sebarang permohonan.')) ?></p>
+                <i class="bi bi-clipboard"></i>
+                <h3 class="h6 mt-3"><?= e(t('Anda belum mempunyai sebarang permohonan.')) ?></h3>
+                <p class="mb-3"><?= e(t('Pilih lot Rumah Kedai yang kosong untuk memulakan permohonan.')) ?></p>
                 <a href="cari-lot.php" class="btn btn-mbas btn-sm"><i class="bi bi-search"></i> <?= e(t('Cari Lot Rumah Kedai')) ?></a>
             <?php endif; ?>
         </div>

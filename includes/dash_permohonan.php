@@ -73,46 +73,57 @@ $tugasan = array_filter([
     <div class="col-xl-8">
         <div class="card-mbas">
             <div class="card-head">
-                <div><h2><?= e(t('Permohonan Terkini')) ?></h2><div class="sub"><?= e(t('Permohonan sewaan Rumah Kedai yang terbaru')) ?></div></div>
+                <div><h2><i class="bi bi-clock-history"></i> <?= e(t('Permohonan Terkini')) ?></h2><div class="sub"><?= e(t('Permohonan sewaan Rumah Kedai yang terbaru')) ?></div></div>
                 <a href="permohonan.php" class="btn btn-light-mbas btn-sm"><?= e(t('Lihat Semua')) ?> <i class="bi bi-arrow-right"></i></a>
             </div>
             <?php if (!$terkini): ?>
                 <div class="empty-state"><i class="bi bi-clipboard"></i><p class="mb-0"><?= e(t('Belum ada permohonan diterima.')) ?></p></div>
-            <?php else: foreach ($terkini as $a): ?>
-                <div class="list-row">
-                    <span class="stat-icon" style="width:40px;height:40px;font-size:1rem"><i class="bi bi-file-earmark-text"></i></span>
-                    <div class="grow">
-                        <div class="title"><span class="mono"><?= e($a['ref_no']) ?></span> · <span data-no-i18n><?= e($a['pemohon']) ?></span></div>
-                        <div class="meta"><?= $a['location'] !== null ? e($a['location']) . ' · ' . e($a['lot_no']) : '—' ?> · <?= e($tarikh($a['created_at'])) ?></div>
-                    </div>
-                    <span class="d-none d-sm-inline"><?= permohonan_badge($a['status']) ?></span>
-                    <a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn <?= $a['status'] === 'submitted' ? 'btn-mbas' : 'btn-outline-mbas' ?> btn-sm text-nowrap"><?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat')) ?></a>
-                </div>
-            <?php endforeach; endif; ?>
+            <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-mbas mb-0">
+                    <thead><tr>
+                        <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Pemohon')) ?> / <?= e(t('Lokasi Rumah Kedai')) ?></th>
+                        <th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($terkini as $a): ?>
+                        <tr>
+                            <td><span class="mono"><?= e($a['ref_no']) ?></span><div class="cell-sub"><?= e($tarikh($a['created_at'])) ?></div></td>
+                            <td><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
+                                <div class="cell-sub"><i class="bi bi-geo-alt"></i> <?= $a['location'] !== null ? e($a['location']) . ' · ' . e($a['lot_no']) : '—' ?></div></td>
+                            <td><?= permohonan_badge($a['status']) ?></td>
+                            <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn <?= $a['status'] === 'submitted' ? 'btn-mbas' : 'btn-outline-mbas' ?> btn-sm text-nowrap"><i class="bi <?= $a['status'] === 'submitted' ? 'bi-clipboard-check' : 'bi-eye' ?>"></i> <?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat')) ?></a></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 
     <div class="col-xl-4">
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Tugasan Semakan')) ?></h2><div class="sub"><?= e(t('Disusun mengikut keutamaan')) ?></div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-list-check"></i> <?= e(t('Tugasan Semakan')) ?></h2><div class="sub"><?= e(t('Disusun mengikut keutamaan')) ?></div></div></div>
             <?php if (!$tugasan): ?>
                 <div class="list-row"><div class="grow text-muted small"><i class="bi bi-check2-circle text-success"></i> <?= e(t('Tiada tugasan semakan buat masa ini.')) ?></div></div>
-            <?php else: foreach ($tugasan as [$ic, $st, $tt, $m, $href]): ?>
+            <?php else: foreach ($tugasan as [$ic, $st, $tt, $m, $href, $n]): ?>
                 <a href="<?= e($href) ?>" class="list-row text-decoration-none" style="color:inherit">
                     <span class="stat-icon" style="width:40px;height:40px;font-size:1rem;<?= $st ?>"><i class="bi <?= $ic ?>"></i></span>
                     <div class="grow"><div class="title"><?= e(t($tt)) ?></div><div class="meta"><?= e($m) ?></div></div>
+                    <span class="pa-count<?= $ic === 'bi-hourglass-split' ? ' gold' : '' ?>"><?= (int)$n ?></span>
                     <span class="btn-icon"><i class="bi bi-chevron-right"></i></span>
                 </a>
             <?php endforeach; endif; ?>
         </div>
 
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Temu Duga Akan Datang')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-calendar-event"></i> <?= e(t('Temu Duga Akan Datang')) ?></h2></div></div>
             <?php if (!$temuduga): ?>
-                <div class="list-row"><div class="grow text-muted small"><?= e(t('Tiada temu duga dijadualkan.')) ?></div></div>
+                <div class="list-row"><div class="grow text-muted small"><i class="bi bi-calendar2-check"></i> <?= e(t('Tiada temu duga dijadualkan.')) ?></div></div>
             <?php else: foreach ($temuduga as $tdg): ?>
                 <a href="permohonan.php?id=<?= (int)$tdg['id'] ?>" class="list-row text-decoration-none" style="color:inherit">
-                    <span class="stat-icon" style="width:40px;height:40px;font-size:1rem"><i class="bi bi-calendar-event"></i></span>
+                    <span class="pa-date"><b><?= e(strtoupper(date('M', strtotime($tdg['interview_at'])))) ?></b><span><?= date('d', strtotime($tdg['interview_at'])) ?></span></span>
                     <div class="grow"><div class="title" data-no-i18n><?= e($tdg['pemohon']) ?></div><div class="meta"><span class="mono"><?= e($tdg['ref_no']) ?></span> · <?= e($tarikh($tdg['interview_at'], true)) ?></div></div>
                 </a>
             <?php endforeach; endif; ?>

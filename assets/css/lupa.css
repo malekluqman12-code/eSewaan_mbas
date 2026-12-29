@@ -1,0 +1,81 @@
+/* ==========================================================================
+   eSewaan MBAS — Halaman LUPA KATA LALUAN (lupa-kata-laluan.php SAHAJA)
+   Menggunakan semula login.css (latar MBAS kabur, overlay navy, kad putih,
+   gelombang biru, butang) dan daftar.css (label, input, langkah bernombor).
+   Fail ini hanya melaraskan saiz untuk borang yang pendek; semua peraturan
+   diskop di bawah .lgx-lupa supaya login.php & daftar.php tidak terjejas.
+   ========================================================================== */
+
+/* Borang pendek: kad selebar login, kandungan di tengah skrin */
+.lgx-lupa .lgx-wrap {
+    grid-template-columns: minmax(420px, 520px) minmax(0, 1fr);
+    align-items: center;
+    padding-top: 44px;
+    padding-bottom: 130px;
+}
+.lgx-lupa .lgx-hero { position: static; margin-top: 0; align-self: center; }
+
+.lgx-lupa .lgx-intro { margin: 0 0 16px; color: var(--x-muted); font-size: .9rem; line-height: 1.55; }
+.lgx-lupa .lgx-intro strong { color: var(--x-royal); }
+.lgx-lupa .form-text { color: var(--x-muted); font-size: .78rem; margin-top: 6px; }
+.lgx-lupa .invalid-feedback { font-size: .78rem; }
+.lgx-lupa .login-box .form-control.lgx-otp {
+    height: 56px; font-size: 1.4rem; letter-spacing: .5em; padding-left: calc(16px + .5em);
+}
+.lgx-lupa .alert-mbas { border-radius: 10px; font-size: .86rem; }
+
+/* Pautan hantar semula / guna e-mel lain */
+.lgx-otp-actions {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-top: 14px;
+}
+.lgx-otp-actions .btn-link { color: var(--x-royal); text-decoration: none; }
+.lgx-otp-actions .btn-link:hover { text-decoration: underline; }
+
+/* Berjaya ditetapkan semula */
+.lgx-done { text-align: center; }
+.lgx-done-icon {
+    width: 64px; height: 64px; margin: 4px auto 14px; display: grid; place-items: center; border-radius: 50%;
+    background: #E8F6EF; color: #1E8E5A; font-size: 1.8rem;
+}
+.lgx-done h2 { color: var(--x-ink); }
+.lgx-done p { color: var(--x-muted); margin-bottom: 18px; }
+.lgx-done .lgx-btn { text-decoration: none; }
+
+/* Kembali ke Log Masuk */
+.lgx-back {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 18px; padding: 11px 16px; border-radius: 10px;
+    background: #E9F0FA; color: var(--x-royal); font-weight: 700; font-size: .9rem; text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.lgx-back:hover, .lgx-back:focus-visible { background: var(--x-royal); color: #fff; }
+
+/* Identiti MBAS di atas tajuk kanan */
+.lgx-portal {
+    display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    font-size: .74rem; font-weight: 700; letter-spacing: .14em; color: rgba(255, 255, 255, .92);
+}
+.lgx-portal-line { width: 28px; height: 3px; border-radius: 2px; background: var(--x-gold); }
+
+/* Langkah 01 / 02 / 03 */
+.lgx-lupa .lgx-step-no { width: 32px; height: 32px; font-size: .78rem; }
+
+/* -------------------------------- Responsif -------------------------------- */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .lgx-lupa .lgx-wrap { grid-template-columns: minmax(400px, 450px) minmax(0, 1fr); }
+}
+@media (min-width: 992px) and (max-height: 820px) {
+    .lgx-lupa .lgx-wrap { padding-top: 24px; padding-bottom: 110px; }
+    .lgx-lupa .lgx-card { padding-top: 22px; padding-bottom: 20px; }
+    .lgx-lupa .lgx-card .lgx-logos img.mbas-logo.lgx-logo-sys { height: 72px; }
+    .lgx-lupa .lgx-logo-mbas { height: 76px; }
+    .lgx-lupa .lgx-logo-sep { height: 62px; }
+}
+@media (max-width: 991.98px) {
+    .lgx-lupa .lgx-wrap { grid-template-columns: 1fr; padding-top: 76px; padding-bottom: 28px; }
+    .lgx-portal { font-size: .66rem; letter-spacing: .1em; }
+}
+@media (max-width: 575.98px) {
+    .lgx-lupa .lgx-wrap { padding-top: 70px; }
+}

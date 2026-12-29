@@ -1,0 +1,193 @@
+/* ==========================================================================
+   eSewaan MBAS — DASHBOARD PEMOHON (portal.php SAHAJA)
+   Dimuatkan melalui $PAGE_CSS dalam portal.php; semua peraturan diskop di
+   bawah .dp (kandungan) dan .app-footer-mbas (footer rasmi pilihan), jadi
+   halaman Pemohon lain dan halaman Admin MBAS tidak terjejas.
+   Warna: navy #0E2F6B · royal blue #1E58B4 · putih · emas #F2C230
+   ========================================================================== */
+.dp {
+    --dp-navy: #0E2F6B;
+    --dp-navy-2: #0A2450;
+    --dp-royal: #1E58B4;
+    --dp-gold: #F2C230;
+    --dp-ink: #13284A;
+    --dp-muted: #5B6B83;
+    --dp-line: #E3EAF3;
+    --dp-shadow: 0 6px 22px -10px rgba(14, 47, 107, .22);
+}
+
+/* --------------------------- A. Banner selamat datang --------------------------- */
+.dp-hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    margin: -24px -32px 24px;          /* rapat ke tepi kawasan kandungan (padding .content = 24px 32px) */
+    min-height: 186px;
+    display: flex; align-items: center;
+    padding: 30px 44px;
+    color: #fff;
+    background:
+        linear-gradient(90deg,
+            rgba(10, 36, 80, .92) 0%,
+            rgba(14, 47, 107, .80) 34%,
+            rgba(14, 47, 107, .42) 62%,
+            rgba(14, 47, 107, .18) 100%),
+        url(../images/mbas-dashboard-bg.png) center / cover no-repeat,
+        var(--dp-navy);
+}
+.dp-hero-swoosh {
+    position: absolute; right: 0; bottom: 0; z-index: -1;
+    width: min(46%, 620px); height: 100%; pointer-events: none;
+}
+.dp-hero-in { position: relative; max-width: 760px; }
+.dp-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 10px;
+    background: var(--dp-gold); color: #2B2000;
+    font-size: .86rem; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(242, 194, 48, .3);
+}
+.dp-hero h1 {
+    margin: 14px 0 6px; color: #fff;
+    font-size: clamp(1.7rem, 2.6vw, 2.5rem); font-weight: 800; letter-spacing: -.01em; line-height: 1.15;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+.dp-hero h1 em { font-style: normal; color: var(--dp-gold); }
+.dp-hero p { margin: 0; color: #fff; font-size: 1.02rem; font-weight: 600; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+
+/* --------------------------- B. Kad statistik --------------------------- */
+.dp-stat {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 16px;
+    height: 100%; min-height: 104px; padding: 16px 18px;
+    border-radius: 16px; border: 1px solid var(--dp-line);
+    box-shadow: var(--dp-shadow);
+}
+.dp-stat-ic {
+    flex: 0 0 64px; height: 64px; display: grid; place-items: center;
+    border-radius: 14px; font-size: 1.9rem;
+}
+.dp-stat-txt { display: flex; flex-direction: column; min-width: 0; position: relative; z-index: 1; }
+.dp-stat-label { font-size: .95rem; font-weight: 700; color: var(--dp-ink); line-height: 1.25; }
+.dp-stat-num { font-size: 2rem; font-weight: 800; color: var(--dp-navy); line-height: 1.1; margin-top: 2px; }
+.dp-stat-wm {
+    position: absolute; right: 12px; bottom: -10px;
+    font-size: 4.6rem; line-height: 1; opacity: .12; pointer-events: none;
+}
+.dp-blue   { background: #fff; }
+.dp-blue   .dp-stat-ic { background: #E6EFFC; color: var(--dp-royal); }
+.dp-blue   .dp-stat-wm { color: #6B8FC9; }
+.dp-yellow { background: #fff; }
+.dp-yellow .dp-stat-ic { background: #FFF3D1; color: #E0A400; }
+.dp-yellow .dp-stat-wm { color: #E0A400; }
+.dp-green  { background: #F1FAF4; }
+.dp-green  .dp-stat-ic { background: #DCF2E3; color: #1E8E4E; }
+.dp-green  .dp-stat-wm { color: #1E8E4E; }
+.dp-red    { background: #FDF3F4; }
+.dp-red    .dp-stat-ic { background: #FBE0E3; color: #D23545; }
+.dp-red    .dp-stat-wm { color: #D23545; }
+
+/* --------------------------- Kad umum --------------------------- */
+.dp-card {
+    background: #fff; border: 1px solid var(--dp-line); border-radius: 16px;
+    box-shadow: var(--dp-shadow); padding: 20px 22px;
+}
+.dp-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.dp-title {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 14px;
+    font-size: 1.2rem; font-weight: 800; color: var(--dp-ink);
+}
+.dp-card-head .dp-title { margin-bottom: 4px; }
+.dp-title > i { color: var(--dp-ink); font-size: 1.3rem; }
+.dp-title > i.dp-title-gold { color: var(--dp-gold); font-size: 1.5rem; }
+.dp-title > i.dp-title-blue { color: var(--dp-royal); font-size: 1.5rem; }
+.dp-sub { margin: 0; color: var(--dp-muted); font-size: .9rem; }
+
+/* --------------------------- C. Tindakan pantas --------------------------- */
+.dp-action {
+    display: flex; align-items: center; gap: 14px; height: 100%;
+    padding: 14px 16px; border-radius: 14px;
+    background: #F3F7FD; border: 1px solid #DCE6F4;
+    color: var(--dp-ink); text-decoration: none;
+    transition: background .15s, border-color .15s, transform .15s, box-shadow .15s;
+}
+.dp-action:hover, .dp-action:focus-visible {
+    background: #EAF1FB; border-color: #B9CEEC; color: var(--dp-ink);
+    transform: translateY(-1px); box-shadow: 0 8px 18px -10px rgba(14, 47, 107, .35);
+}
+.dp-action-ic {
+    flex: 0 0 58px; height: 58px; display: grid; place-items: center;
+    border-radius: 14px; background: #fff; color: var(--dp-royal); font-size: 1.6rem;
+    box-shadow: 0 4px 12px rgba(14, 47, 107, .08);
+}
+.dp-action-txt { flex: 1; min-width: 0; }
+.dp-action-txt strong { display: block; font-size: 1rem; font-weight: 800; color: var(--dp-ink); }
+.dp-action-txt small { display: block; color: var(--dp-muted); font-size: .84rem; margin-top: 2px; }
+.dp-action-go {
+    flex: 0 0 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+    background: #DCE7F7; color: var(--dp-royal); font-size: .9rem;
+}
+
+/* --------------------------- D. Permohonan terkini --------------------------- */
+.dp-empty { text-align: center; padding: 22px 12px 18px; }
+.dp-empty-ic {
+    position: relative; display: inline-grid; place-items: center;
+    width: 110px; height: 90px; margin-bottom: 6px;
+    background: radial-gradient(closest-side, #EDF3FB 70%, transparent 72%);
+}
+.dp-empty-ic .bi-file-earmark-text { font-size: 3.6rem; color: #8FB0DB; }
+.dp-empty-ic .bi-search {
+    position: absolute; right: 14px; bottom: 6px; font-size: 1.9rem; color: var(--dp-royal);
+}
+.dp-empty h3 { margin: 6px 0 14px; font-size: 1.15rem; font-weight: 700; color: var(--dp-ink); }
+.dp-table thead th { white-space: nowrap; }
+.dp-card-head .btn { white-space: nowrap; flex: none; }
+
+/* --------------------------- E. Panduan pengguna --------------------------- */
+.dp-guide {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0) 70%, #F3F7FD 100%),
+        #fff;
+}
+.dp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.dp-steps li { display: flex; gap: 12px; align-items: flex-start; color: var(--dp-ink); font-size: .92rem; line-height: 1.4; }
+.dp-steps li span {
+    flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--dp-navy); color: #fff; font-size: .8rem; font-weight: 800;
+}
+.dp-guide-note {
+    display: flex; gap: 8px; align-items: flex-start;
+    margin: 18px 0 0; padding: 12px 14px; border-radius: 10px;
+    background: #FFF8E1; border: 1px solid #F6E3A6; color: #5E4700; font-size: .8rem; line-height: 1.45;
+}
+.dp-guide-note i { color: #B58500; margin-top: 1px; }
+
+/* F. Footer rasmi navy: kini dalam pemohon.css (dikongsi semua halaman Pemohon) */
+
+/* --------------------------- Responsif --------------------------- */
+@media (max-width: 1199.98px) {
+    .dp-stat-num { font-size: 1.7rem; }
+    .dp-stat-ic { flex-basis: 54px; height: 54px; font-size: 1.6rem; }
+}
+@media (max-width: 991.98px) {
+    .dp-hero { margin: -18px -18px 20px; padding: 26px 24px; min-height: 170px; }
+    .dp-hero-swoosh { width: 60%; opacity: .8; }
+}
+@media (max-width: 575.98px) {
+    .dp-hero { margin: -14px -14px 18px; }
+    .dp-hero {
+        padding: 22px 18px;
+        background:
+            linear-gradient(90deg, rgba(10, 36, 80, .90) 0%, rgba(14, 47, 107, .72) 60%, rgba(14, 47, 107, .55) 100%),
+            url(../images/mbas-dashboard-bg.png) center / cover no-repeat,
+            var(--dp-navy);
+    }
+    .dp-hero h1 { font-size: 1.5rem; }
+    .dp-hero p { font-size: .92rem; }
+    .dp-stat { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; min-height: 0; }
+    .dp-stat-ic { flex: 0 0 auto; width: 46px; height: 46px; font-size: 1.35rem; border-radius: 12px; }
+    .dp-stat-label { font-size: .82rem; }
+    .dp-stat-num { font-size: 1.6rem; }
+    .dp-stat-wm { font-size: 3.4rem; }
+    .dp-card { padding: 16px; }
+    .dp-title { font-size: 1.08rem; }
+    .dp-action-ic { flex-basis: 48px; height: 48px; font-size: 1.35rem; }
+}

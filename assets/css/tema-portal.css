@@ -1,0 +1,210 @@
+/* ==========================================================================
+   eSewaan MBAS — TEMA PORTAL BERSAMA (Admin MBAS & Pemohon)
+   Dimuatkan oleh includes/header.php untuk peranan Admin MBAS dan Pemohon.
+   Semua peraturan diskop di bawah body:is(.role-pemilik, .role-admin) / body.role-admin.
+   Komponen khusus: assets/css/pemohon.css (Pemohon) dan assets/css/admin.css (Admin).
+   Warna: navy #0E2F6B · royal blue #1E58B4 · putih · emas #F2C230
+   ========================================================================== */
+body:is(.role-pemilik, .role-admin) {
+    --pp-navy: #0E2F6B;
+    --pp-navy-2: #0A2450;
+    --pp-royal: #1E58B4;
+    --pp-gold: #F2C230;
+    --pp-ink: #13284A;
+    --pp-muted: #5B6B83;
+    --pp-line: #E3EAF3;
+    --pp-soft: #F3F7FD;
+    --pp-shadow: 0 6px 22px -10px rgba(14, 47, 107, .22);
+}
+
+/* --------------------------- 0. Sidebar navy (Admin MBAS & Pemohon) --------------------------- */
+:is(.role-pemilik, .role-admin) .sidebar { background: linear-gradient(180deg, #0E2F6B 0%, #0A2450 100%); }
+:is(.role-pemilik, .role-admin) .sidebar::before { background: var(--pp-gold); }
+:is(.role-pemilik, .role-admin) .nav-group-label { letter-spacing: .09em; color: rgba(255, 255, 255, .5); }
+:is(.role-pemilik, .role-admin) .nav-link-mbas { border-radius: 10px; padding-top: 11px; padding-bottom: 11px; margin-bottom: 4px; }
+:is(.role-pemilik, .role-admin) .nav-link-mbas.active {
+    background: linear-gradient(90deg, #1E58B4, #2A68C8); color: #fff; font-weight: 700;
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .5);
+}
+:is(.role-pemilik, .role-admin) .nav-link-mbas.active i { color: #fff; }
+:is(.role-pemilik, .role-admin) .nav-link-mbas.active::before { background: var(--pp-gold); }
+:is(.role-pemilik, .role-admin) .sidebar-help { border-radius: 12px; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+:is(.role-pemilik, .role-admin) .sidebar-help i { color: var(--pp-gold); }
+
+/* --------------------------- 1. Banner tajuk halaman --------------------------- */
+:is(.role-pemilik, .role-admin) .page-header {
+    position: relative; overflow: hidden; isolation: isolate;
+    margin: -24px -32px 24px;                 /* rapat ke tepi kawasan kandungan (padding .content = 24px 32px) */
+    min-height: 132px; padding: 24px 44px;
+    align-items: center; border: 0;
+    color: #fff;
+    background:
+        linear-gradient(90deg, rgba(10, 36, 80, .94) 0%, rgba(14, 47, 107, .84) 40%, rgba(14, 47, 107, .50) 75%, rgba(14, 47, 107, .30) 100%),
+        url(../images/mbas-dashboard-bg.png) center 38% / cover no-repeat,
+        var(--pp-navy);
+}
+:is(.role-pemilik, .role-admin) .page-header::after {            /* lengkungan emas, selaras banner Dashboard */
+    content: ''; position: absolute; right: 0; bottom: 0; z-index: -1;
+    width: min(42%, 560px); height: 100%; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 140' preserveAspectRatio='none'%3E%3Cpath d='M0,140 C260,128 470,90 600,8 L600,140 Z' fill='%231E58B4' fill-opacity='.55'/%3E%3Cpath d='M0,140 C260,128 470,90 600,8' fill='none' stroke='%23F2C230' stroke-width='5'/%3E%3C/svg%3E") right bottom / 100% 100% no-repeat;
+}
+:is(.role-pemilik, .role-admin) .page-header > div:first-child { position: relative; max-width: 760px; }
+:is(.role-pemilik, .role-admin) .crumb { color: rgba(255, 255, 255, .75); margin-bottom: 8px; }
+:is(.role-pemilik, .role-admin) .crumb a { color: rgba(255, 255, 255, .85); }
+:is(.role-pemilik, .role-admin) .crumb a:hover { color: #fff; }
+:is(.role-pemilik, .role-admin) .crumb span { color: var(--pp-gold); font-weight: 700; }
+:is(.role-pemilik, .role-admin) .page-title {
+    color: #fff; font-size: clamp(1.45rem, 2.1vw, 1.95rem); font-weight: 800; letter-spacing: -.01em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+:is(.role-pemilik, .role-admin) .page-subtitle { color: #fff; font-size: .95rem; font-weight: 600; margin-top: 6px; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+:is(.role-pemilik, .role-admin) .page-actions { position: relative; }
+:is(.role-pemilik, .role-admin) .page-header .btn-light-mbas,
+:is(.role-pemilik, .role-admin) .page-header .btn-outline-mbas {
+    background: rgba(255, 255, 255, .95); color: var(--pp-navy); border-color: rgba(255, 255, 255, .95);
+}
+:is(.role-pemilik, .role-admin) .page-header .btn-light-mbas:hover,
+:is(.role-pemilik, .role-admin) .page-header .btn-outline-mbas:hover { background: #fff; color: var(--pp-royal); }
+:is(.role-pemilik, .role-admin) .page-header .btn-mbas {
+    background: var(--pp-gold); border-color: var(--pp-gold); color: #2B2000; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(242, 194, 48, .3);
+}
+:is(.role-pemilik, .role-admin) .page-header .btn-mbas:hover { background: #FFD24D; border-color: #FFD24D; color: #2B2000; }
+:is(.role-pemilik, .role-admin) .page-header .btn:disabled { background: rgba(255, 255, 255, .55); border-color: transparent; color: var(--pp-navy); }
+
+/* --------------------------- 2. Kad --------------------------- */
+:is(.role-pemilik, .role-admin) .card-mbas {
+    border: 1px solid var(--pp-line); border-radius: 16px; box-shadow: var(--pp-shadow);
+}
+:is(.role-pemilik, .role-admin) .card-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--pp-line); }
+:is(.role-pemilik, .role-admin) .card-head h2, :is(.role-pemilik, .role-admin) .card-head h3 {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.12rem; font-weight: 800; color: var(--pp-ink);
+}
+:is(.role-pemilik, .role-admin) .card-head h2 > i, :is(.role-pemilik, .role-admin) .card-head h3 > i { color: var(--pp-royal); font-size: 1.25rem; }
+:is(.role-pemilik, .role-admin) .card-head .sub { color: var(--pp-muted); font-size: .84rem; margin-top: 3px; }
+:is(.role-pemilik, .role-admin) .card-body-mbas { padding: 18px 22px 20px; }
+:is(.role-pemilik, .role-admin) .card-head + .card-body-mbas { padding-top: 18px; }
+:is(.role-pemilik, .role-admin) .card-mbas + .card-mbas { margin-top: 24px; }
+
+/* Nombor bahagian borang (1, 2, 3 ...) */
+.pp-no {
+    flex: 0 0 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%;
+    background: var(--pp-navy); color: #fff; font-size: .85rem; font-weight: 800;
+    box-shadow: 0 0 0 3px rgba(242, 194, 48, .55);
+}
+/* Kad yang ditonjolkan (cth. Lot Dipilih) */
+.pp-accent { border-left: 4px solid var(--pp-gold) !important; }
+
+/* Grid maklumat (label : nilai) */
+:is(.role-pemilik, .role-admin) .cell-sub { color: var(--pp-muted); font-size: .78rem; font-weight: 600; text-transform: none; }
+.pp-info-grid > [class*="col-"] > .fw-semibold { color: var(--pp-ink); margin-top: 2px; }
+.pp-info-grid > [class*="col-"] {
+    padding-top: 10px; padding-bottom: 10px;
+}
+.pp-info-box {
+    height: 100%; padding: 12px 14px; border-radius: 12px;
+    background: var(--pp-soft); border: 1px solid #E1E9F5;
+}
+.pp-info-box .fw-semibold { color: var(--pp-ink); margin-top: 2px; }
+
+/* --------------------------- 3. Butang & borang --------------------------- */
+:is(.role-pemilik, .role-admin) .btn { border-radius: 10px; font-weight: 700; }
+:is(.role-pemilik, .role-admin) .btn-mbas { background: var(--pp-royal); border-color: var(--pp-royal); }
+:is(.role-pemilik, .role-admin) .btn-mbas:hover, :is(.role-pemilik, .role-admin) .btn-mbas:focus { background: var(--pp-navy); border-color: var(--pp-navy); }
+:is(.role-pemilik, .role-admin) .btn-outline-mbas { border-color: #B9CEEC; color: var(--pp-royal); }
+:is(.role-pemilik, .role-admin) .btn-outline-mbas:hover { background: #EAF1FB; border-color: var(--pp-royal); color: var(--pp-navy); }
+:is(.role-pemilik, .role-admin) .btn-light-mbas { background: var(--pp-soft); border: 1px solid #DCE6F4; color: var(--pp-ink); }
+:is(.role-pemilik, .role-admin) .btn-light-mbas:hover { background: #EAF1FB; border-color: #B9CEEC; color: var(--pp-navy); }
+
+:is(.role-pemilik, .role-admin) .form-label { font-weight: 700; color: var(--pp-ink); font-size: .88rem; }
+:is(.role-pemilik, .role-admin) .form-control, :is(.role-pemilik, .role-admin) .form-select {
+    border-radius: 10px; border-color: #D5DFEC; min-height: 44px; color: var(--pp-ink);
+}
+:is(.role-pemilik, .role-admin) textarea.form-control { min-height: 96px; }
+:is(.role-pemilik, .role-admin) .form-control:focus, :is(.role-pemilik, .role-admin) .form-select:focus {
+    border-color: var(--pp-royal); box-shadow: 0 0 0 .2rem rgba(30, 88, 180, .15);
+}
+:is(.role-pemilik, .role-admin) .form-control:disabled { background: var(--pp-soft); color: var(--pp-muted); }
+:is(.role-pemilik, .role-admin) .form-control[type=file] { padding: 0; overflow: hidden; line-height: 42px; }
+:is(.role-pemilik, .role-admin) .form-control[type=file]::file-selector-button {
+    height: 42px; margin: 0 12px 0 0; padding: 0 16px; border: 0; border-right: 1px solid #D5DFEC;
+    background: #EAF1FB; color: var(--pp-royal); font-weight: 700;
+}
+:is(.role-pemilik, .role-admin) .form-control[type=file]:hover::file-selector-button { background: #DCE7F7; }
+:is(.role-pemilik, .role-admin) .form-check-input:checked { background-color: var(--pp-royal); border-color: var(--pp-royal); }
+:is(.role-pemilik, .role-admin) .form-actions { border-top: 1px solid var(--pp-line); margin-top: 20px; padding-top: 16px; }
+
+/* --------------------------- 4. Carian, penapis & jadual --------------------------- */
+:is(.role-pemilik, .role-admin) .filter-bar { padding: 16px 22px; background: #F8FAFE; border-color: var(--pp-line); }
+:is(.role-pemilik, .role-admin) .filter-bar .form-control, :is(.role-pemilik, .role-admin) .filter-bar .form-select { min-height: 42px; border-radius: 10px; }
+:is(.role-pemilik, .role-admin) .filter-bar .btn { border-radius: 10px; min-height: 42px; }
+:is(.role-pemilik, .role-admin) .table-mbas thead th,
+:is(.role-pemilik, .role-admin) .card-head + .table-responsive .table-mbas thead th {
+    background: var(--pp-soft); color: #3D4F6B; font-size: .72rem; letter-spacing: .06em;
+    border-top: 0; border-bottom: 1px solid var(--pp-line); padding-top: 13px; padding-bottom: 13px;
+}
+:is(.role-pemilik, .role-admin) .table-mbas tbody td { border-color: var(--pp-line); }
+:is(.role-pemilik, .role-admin) .table-mbas .mono { color: var(--pp-royal); font-weight: 700; }
+:is(.role-pemilik, .role-admin) .table-mbas tbody tr:hover td { background: #F7FAFE; }
+
+/* --------------------------- 5. Paparan kosong --------------------------- */
+:is(.role-pemilik, .role-admin) .empty-state { padding: 40px 20px 36px; color: var(--pp-muted); }
+:is(.role-pemilik, .role-admin) .empty-state > i:first-child {
+    display: inline-grid; place-items: center; width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(closest-side, #E6EFFC 75%, #F3F7FD 100%);
+    font-size: 2.6rem; color: var(--pp-royal);
+}
+:is(.role-pemilik, .role-admin) .empty-state h2, :is(.role-pemilik, .role-admin) .empty-state h3 { color: var(--pp-ink) !important; font-weight: 800; }
+:is(.role-pemilik, .role-admin) .empty-state p { max-width: 560px; margin-left: auto; margin-right: auto; }
+
+/* --------------------------- 6. Senarai, makluman & badge --------------------------- */
+:is(.role-pemilik, .role-admin) .list-row { padding: 14px 22px; border-color: var(--pp-line); }
+:is(.role-pemilik, .role-admin) .list-row:hover { background: #F7FAFE; }
+:is(.role-pemilik, .role-admin) .alert-mbas { border-radius: 12px; }
+:is(.role-pemilik, .role-admin) .badge-status { padding: 5px 12px; font-size: .74rem; }
+.pp-doc-ic {
+    flex: 0 0 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
+    background: #EAF1FB; color: var(--pp-royal); font-size: 1.25rem;
+}
+.pp-doc-ic.pdf { background: #FDECEE; color: #C8303F; }
+
+/* --------------------------- 9. Footer rasmi navy --------------------------- */
+.app-footer-mbas {
+    position: relative; overflow: hidden; isolation: isolate;
+    margin-top: 8px; padding: 18px 36px;
+    background: linear-gradient(90deg, #0A2450, #0E2F6B 60%, #123A82);
+    color: #fff;
+}
+.afm-waves { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.afm-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.afm-org { display: flex; align-items: center; gap: 14px; }
+.afm-org img { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 50%; padding: 3px; }
+.afm-org strong { display: block; font-size: 1rem; font-weight: 700; }
+.afm-org span { display: block; font-size: .86rem; color: rgba(255, 255, 255, .88); }
+.afm-slogan { font-style: italic; font-family: Georgia, 'Times New Roman', serif; font-size: .95rem; color: rgba(255, 255, 255, .92); }
+
+/* --------------------------- Responsif --------------------------- */
+@media (max-width: 991.98px) {
+    :is(.role-pemilik, .role-admin) .page-header { margin: -18px -18px 20px; padding: 22px 24px; min-height: 120px; }
+    :is(.role-pemilik, .role-admin) .page-header::after { width: 60%; opacity: .8; }
+    .app-footer-mbas { padding: 16px 18px; }
+}
+@media (max-width: 575.98px) {
+    :is(.role-pemilik, .role-admin) .page-header {
+        margin: -14px -14px 18px; padding: 20px 18px;
+        background:
+            linear-gradient(90deg, rgba(10, 36, 80, .92) 0%, rgba(14, 47, 107, .78) 60%, rgba(14, 47, 107, .62) 100%),
+            url(../images/mbas-dashboard-bg.png) center / cover no-repeat,
+            var(--pp-navy);
+    }
+    :is(.role-pemilik, .role-admin) .page-header::after { width: 50%; height: 55%; opacity: .7; }
+    :is(.role-pemilik, .role-admin) .page-title { font-size: 1.35rem; }
+    :is(.role-pemilik, .role-admin) .page-subtitle { font-size: .88rem; }
+    :is(.role-pemilik, .role-admin) .page-actions { width: 100%; }
+    :is(.role-pemilik, .role-admin) .card-head { padding: 16px 16px 12px; }
+    :is(.role-pemilik, .role-admin) .card-body-mbas { padding: 16px; }
+    :is(.role-pemilik, .role-admin) .filter-bar { padding: 14px 16px; }
+    :is(.role-pemilik, .role-admin) .list-row { padding: 14px 16px; flex-wrap: wrap; }
+    .afm-in { flex-direction: column; align-items: flex-start; }
+}

@@ -83,22 +83,25 @@ require __DIR__ . '/includes/header.php';
 
 <div class="row g-4">
     <div class="col-lg-4">
-        <div class="card-mbas text-center">
-            <div class="card-body-mbas py-4">
-                <span class="avatar mx-auto mb-3" style="width:72px;height:72px;font-size:1.4rem;border-radius:10px"><?= e($initials) ?></span>
-                <h2 class="h5 fw-bold mb-1"><?= e($USER['name']) ?></h2>
+        <div class="card-mbas pp-profile">
+            <div class="pp-profile-band"></div>
+            <div class="card-body-mbas pt-0">
+                <span class="pp-avatar"><?= e($initials) ?></span>
+                <h2 class="h5 fw-bold mb-1" style="color:var(--pp-ink)"><?= e($USER['name']) ?></h2>
                 <div class="small text-muted mb-2"><?= e($USER['unit']) ?></div>
                 <span class="role-tag role-tag-pemilik"><?= e($ROLES['pemilik']) ?></span>
-                <hr style="border-color:var(--mbas-border)">
-                <div class="d-flex justify-content-between small"><span class="text-muted">No. Akaun</span><strong class="mono"><?= e($USER['akaun'] ?: '—') ?></strong></div>
-                <div class="d-flex justify-content-between small mt-2"><span class="text-muted">Berdaftar sejak</span><strong><?= $since ? date('d/m/Y', strtotime($since)) : '—' ?></strong></div>
+                <ul class="pp-meta">
+                    <li><span><i class="bi bi-person-vcard"></i> No. Akaun</span><strong class="mono"><?= e($USER['akaun'] ?: '—') ?></strong></li>
+                    <li><span><i class="bi bi-envelope"></i> E-mel</span><strong class="text-break" data-no-i18n><?= e($USER['email']) ?></strong></li>
+                    <li><span><i class="bi bi-calendar-check"></i> Berdaftar sejak</span><strong><?= $since ? date('d/m/Y', strtotime($since)) : '—' ?></strong></li>
+                </ul>
             </div>
         </div>
     </div>
     <div class="col-lg-8">
         <form class="card-mbas needs-validation" method="post" action="profil.php" novalidate>
             <?= csrf_field() ?>
-            <div class="card-head"><div><h2>Maklumat Peribadi</h2><div class="sub">Nama, No. KP dan e-mel log masuk hanya boleh dikemaskini di kaunter MBAS</div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-person-lines-fill"></i> Maklumat Peribadi</h2><div class="sub">Nama, No. KP dan e-mel log masuk hanya boleh dikemaskini di kaunter MBAS</div></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label">Nama Penuh</label><input class="form-control" value="<?= e($USER['name']) ?>" disabled></div>
@@ -108,7 +111,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="col-12"><label class="form-label" for="pf-addr">Alamat Surat-menyurat</label><textarea class="form-control<?= pf_inv($errors, 'address') ?>" id="pf-addr" name="address" rows="2" maxlength="255"><?= e($form['address']) ?></textarea><?= pf_err($errors, 'address') ?></div>
                 </div>
             </div>
-            <div class="card-head" style="border-top:1px solid var(--mbas-border)"><div><h2>Tukar Kata Laluan</h2><div class="sub">Biarkan kosong jika tidak mahu menukar kata laluan</div></div></div>
+            <div class="card-head" style="border-top:1px solid var(--pp-line, #E3EAF3)"><div><h2><i class="bi bi-shield-lock"></i> Tukar Kata Laluan</h2><div class="sub">Biarkan kosong jika tidak mahu menukar kata laluan</div></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <div class="col-md-4"><label class="form-label" for="pf-cur">Kata Laluan Semasa</label><input type="password" class="form-control<?= pf_inv($errors, 'current') ?>" id="pf-cur" name="current" autocomplete="current-password"><?= pf_err($errors, 'current') ?></div>

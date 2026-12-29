@@ -54,26 +54,33 @@ function rk_pilih_btn($lot, $pilihan, $cls = 'btn-sm')
 }
 ?>
 
-<style>.rk-loc.active { border-color: var(--mbas-primary, #1B4F8A); box-shadow: 0 0 0 2px rgba(27, 79, 138, .15); }</style>
-
 <?php if ($detail): /* ================= BUTIRAN LOT ================= */ ?>
     <?php $CRUMB = 'Butiran Lot'; page_header('Butiran Lot', '', '<a href="cari-lot.php" class="btn btn-light-mbas"><i class="bi bi-arrow-left"></i> ' . e(t('Kembali ke Senarai Lot')) . '</a>'); ?>
-    <div class="card-mbas">
+    <div class="card-mbas pp-accent">
         <div class="card-head">
-            <div><h2><?= e($detail['lot_no']) ?></h2><div class="sub"><?= e($detail['location']) ?></div></div>
+            <div><h2><i class="bi bi-shop"></i> <?= e($detail['lot_no']) ?></h2><div class="sub"><i class="bi bi-geo-alt"></i> <?= e($detail['location']) ?></div></div>
             <?= rk_badge($detail['lot_status']) ?>
         </div>
         <div class="card-body-mbas">
-            <dl class="row mb-0 small">
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('No. Lot')) ?></dt><dd class="col-sm-8"><?= e($detail['lot_no']) ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Kod Premis')) ?></dt><dd class="col-sm-8 mono"><?= e($detail['code']) ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Lokasi')) ?></dt><dd class="col-sm-8"><?= e($detail['location']) ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Alamat')) ?></dt><dd class="col-sm-8"><?= $detail['address'] ? e($detail['address']) : '<span class="text-muted">' . e(t('Belum direkodkan oleh MBAS')) . '</span>' ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Keluasan')) ?></dt><dd class="col-sm-8"><?= $detail['size_desc'] ? e($detail['size_desc']) : '<span class="text-muted">' . e(t('Belum direkodkan oleh MBAS')) . '</span>' ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Kadar Sewa Bulanan')) ?></dt><dd class="col-sm-8"><?= (float)$detail['monthly_rent'] > 0 ? rm($detail['monthly_rent']) : '<span class="text-muted">' . e(t('Ditetapkan oleh MBAS')) . '</span>' ?></dd>
-                <dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Status')) ?></dt><dd class="col-sm-8"><?= rk_badge($detail['lot_status']) ?></dd>
-                <?php if ($detail['notes']): ?><dt class="col-sm-4 text-muted fw-semibold"><?= e(t('Catatan')) ?></dt><dd class="col-sm-8"><?= e($detail['notes']) ?></dd><?php endif; ?>
-            </dl>
+            <?php $belum = '<span class="text-muted fw-normal">' . e(t('Belum direkodkan oleh MBAS')) . '</span>';
+            $info = [
+                ['No. Lot', e($detail['lot_no']), 'bi-hash'],
+                ['Kod Premis', '<span class="mono">' . e($detail['code']) . '</span>', 'bi-upc'],
+                ['Lokasi', e($detail['location']), 'bi-geo-alt'],
+                ['Alamat', $detail['address'] ? e($detail['address']) : $belum, 'bi-signpost'],
+                ['Keluasan', $detail['size_desc'] ? e($detail['size_desc']) : $belum, 'bi-aspect-ratio'],
+                ['Kadar Sewa Bulanan', (float)$detail['monthly_rent'] > 0 ? rm($detail['monthly_rent']) : '<span class="text-muted fw-normal">' . e(t('Ditetapkan oleh MBAS')) . '</span>', 'bi-cash-stack'],
+                ['Status', rk_badge($detail['lot_status']), 'bi-flag'],
+            ];
+            if ($detail['notes']) $info[] = ['Catatan', e($detail['notes']), 'bi-chat-left-text']; ?>
+            <div class="row g-3">
+                <?php foreach ($info as [$lbl, $val, $ic]): ?>
+                <div class="col-sm-6 col-xl-4"><div class="pp-info-box">
+                    <div class="cell-sub"><i class="bi <?= $ic ?>"></i> <?= e(t($lbl)) ?></div>
+                    <div class="fw-semibold text-break"><?= $val ?></div>
+                </div></div>
+                <?php endforeach; ?>
+            </div>
         </div>
         <div class="card-body-mbas border-top d-flex flex-wrap gap-2 align-items-center">
             <?php if ($detail['lot_status'] === 'kosong'): ?>
@@ -99,18 +106,23 @@ function rk_pilih_btn($lot, $pilihan, $cls = 'btn-sm')
 
     <!-- 1. Lokasi Rumah Kedai -->
     <div class="card-mbas mb-4">
-        <div class="card-head"><div><h2><?= e(t('Lokasi Rumah Kedai')) ?></h2><div class="sub"><?= e(t('Klik lokasi untuk melihat lot di lokasi tersebut')) ?></div></div></div>
+        <div class="card-head"><div><h2><i class="bi bi-geo-alt"></i> <?= e(t('Lokasi Rumah Kedai')) ?></h2><div class="sub"><?= e(t('Klik lokasi untuk melihat lot di lokasi tersebut')) ?></div></div></div>
         <div class="card-body-mbas">
             <div class="row g-3">
                 <?php foreach ($lokasi as $l): ?>
                     <div class="col-sm-6 col-xl-4">
-                        <a href="cari-lot.php?lokasi=<?= (int)$l['id'] ?>" class="mod-tile rk-loc<?= $f['lokasi'] === (int)$l['id'] ? ' active' : '' ?>">
-                            <span class="stat-icon"><i class="bi bi-geo-alt"></i></span>
-                            <span><strong><?= e($l['name']) ?></strong>
-                                <small><?= $l['total_units'] !== null ? e(t('Jumlah unit')) . ': ' . (int)$l['total_units'] : e(t('Jumlah unit belum disahkan')) ?>
-                                    · <?= (int)$l['lot_direkod']
-                                        ? (int)$l['lot_kosong'] . ' ' . e(t('lot tersedia'))
-                                        : e(t('Maklumat lot belum tersedia')) ?></small></span>
+                        <a href="cari-lot.php?lokasi=<?= (int)$l['id'] ?>" class="pp-loc<?= $f['lokasi'] === (int)$l['id'] ? ' active' : '' ?>">
+                            <span class="pp-loc-ic"><i class="bi bi-shop-window"></i></span>
+                            <span class="pp-loc-body"><strong><?= e($l['name']) ?></strong>
+                                <span class="pp-loc-meta">
+                                    <span class="pp-chip"><i class="bi bi-grid-3x3-gap"></i> <?= $l['total_units'] !== null ? e(t('Jumlah unit')) . ': ' . (int)$l['total_units'] : e(t('Jumlah unit belum disahkan')) ?></span>
+                                    <?php if ((int)$l['lot_direkod']): ?>
+                                    <span class="pp-chip ok"><i class="bi bi-check-circle"></i> <?= (int)$l['lot_kosong'] ?> <?= e(t('lot tersedia')) ?></span>
+                                    <?php else: ?>
+                                    <span class="pp-chip muted"><i class="bi bi-hourglass-split"></i> <?= e(t('Maklumat lot belum tersedia')) ?></span>
+                                    <?php endif; ?>
+                                </span></span>
+                            <span class="pp-loc-go"><i class="bi bi-chevron-right"></i></span>
                         </a>
                     </div>
                 <?php endforeach; ?>
@@ -120,7 +132,8 @@ function rk_pilih_btn($lot, $pilihan, $cls = 'btn-sm')
 
     <!-- 2. Carian & penapis + senarai lot -->
     <div class="card-mbas">
-        <div class="card-head"><div><h2><?= e(t('Senarai Lot')) ?></h2></div></div>
+        <div class="card-head"><div><h2><i class="bi bi-list-ul"></i> <?= e(t('Senarai Lot')) ?></h2></div>
+            <div class="pp-legend"><span><?= e(t('Petunjuk status:')) ?></span><?php foreach (array_keys(LOT_STATUS) as $k) echo rk_badge($k); ?></div></div>
         <form class="filter-bar" method="get" action="cari-lot.php" data-server-filter>
             <div class="search-box"><i class="bi bi-search"></i>
                 <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari lokasi atau no. lot...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>

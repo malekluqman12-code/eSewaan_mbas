@@ -20,10 +20,10 @@ require __DIR__ . '/includes/header.php';
   . '<input type="hidden" name="action" value="read_all">'
   . '<button type="submit" class="btn btn-light-mbas"' . ($counts['belum'] ? '' : ' disabled') . '><i class="bi bi-check2-all"></i> Tanda Semua Dibaca</button></form>'); ?>
 
-<div class="card-mbas" style="max-width:860px">
+<div class="card-mbas">
     <?php foreach ($notifs as $n) echo notif_row($n, $self); ?>
     <?php if (!$notifs): ?>
-        <div class="list-row"><div class="grow text-center meta py-3">Tiada notifikasi.</div></div>
+        <div class="empty-state"><i class="bi bi-bell"></i><h3 class="h6 mt-3">Tiada notifikasi.</h3></div>
     <?php endif; ?>
     <?php if ($total > NOTIF_PER_PAGE) echo pager_nav($total, $page, NOTIF_PER_PAGE); ?>
 </div>

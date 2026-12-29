@@ -45,6 +45,7 @@ if (!$siap): ?>
 <?php require __DIR__ . '/includes/footer.php'; return; endif; ?>
 
 <div class="card-mbas">
+    <div class="card-head"><div><h2><i class="bi bi-archive"></i> <?= e(t('Senarai Permohonan Disimpan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?> · <?= e(t('Ditolak dan Tidak Lulus')) ?></div></div></div>
     <form class="filter-bar" method="get" action="arkib-permohonan.php" data-server-filter>
         <div class="search-box"><i class="bi bi-search"></i>
             <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon, No. KP, perniagaan, lot atau lokasi...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>
@@ -61,23 +62,23 @@ if (!$siap): ?>
         <table class="table table-mbas mb-0">
             <thead><tr>
                 <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Nama Pemohon')) ?></th><th><?= e(t('Lokasi Rumah Kedai')) ?></th>
-                <th><?= e(t('Tarikh Permohonan')) ?></th><th><?= e(t('Status')) ?></th><th><?= e(t('Tarikh Disimpan')) ?></th>
+                <th><?= e(t('Status')) ?></th><th><?= e(t('Tarikh Disimpan')) ?></th>
                 <th class="text-end"><?= e(t('Tindakan')) ?></th>
             </tr></thead>
             <tbody>
             <?php foreach ($apps as $a): ?>
                 <tr>
-                    <td class="mono fw-semibold"><?= e($a['ref_no']) ?></td>
+                    <td><span class="mono fw-semibold"><?= e($a['ref_no']) ?></span>
+                        <div class="cell-sub text-nowrap" title="<?= e(t('Tarikh Permohonan')) ?>"><i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($a['created_at'])) ?></div></td>
                     <td><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
                         <div class="cell-sub" data-no-i18n><?= e($a['business_name'] ?: '—') ?></div></td>
                     <td><?= $a['location'] !== null ? e($a['location']) . '<div class="cell-sub">' . e($a['lot_no']) . ' · ' . e($a['premise_code']) . '</div>' : '—' ?></td>
-                    <td class="text-nowrap"><?= date('d/m/Y', strtotime($a['created_at'])) ?></td>
                     <td><?= permohonan_badge($a['status']) ?></td>
                     <td class="text-nowrap"><?= date('d/m/Y, h:i A', strtotime($a['archived_at'])) ?>
                         <div class="cell-sub" data-no-i18n><?= e($a['archived_by_name'] ?? '—') ?></div></td>
                     <td class="text-end text-nowrap">
                         <a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn btn-outline-mbas btn-sm"><i class="bi bi-eye"></i> <?= e(t('Lihat Butiran')) ?></a>
-                        <button type="button" class="btn btn-light-mbas btn-sm" data-pulih="<?= (int)$a['id'] ?>" data-ref="<?= e($a['ref_no']) ?>"><i class="bi bi-arrow-counterclockwise"></i> <?= e(t('Kembalikan')) ?></button>
+                        <button type="button" class="btn btn-light-mbas btn-sm" data-pulih="<?= (int)$a['id'] ?>" data-ref="<?= e($a['ref_no']) ?>" title="<?= e(t('Kembalikan')) ?>" aria-label="<?= e(t('Kembalikan')) ?>"><i class="bi bi-arrow-counterclockwise"></i><span class="pa-lg-text"> <?= e(t('Kembalikan')) ?></span></button>
                     </td>
                 </tr>
             <?php endforeach; ?>

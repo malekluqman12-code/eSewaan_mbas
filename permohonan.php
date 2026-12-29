@@ -222,7 +222,7 @@ if ($detail):
     <div class="col-lg-8">
         <!-- Pemohon -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Maklumat Pemohon')) ?></h2></div><?= permohonan_badge($detail['status']) ?></div>
+            <div class="card-head"><div><h2><i class="bi bi-person-vcard"></i> <?= e(t('Maklumat Pemohon')) ?></h2></div><?= permohonan_badge($detail['status']) ?></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <?= pa_info('Nama Penuh', $detail['full_name'] ?? $detail['user_name']) ?>
@@ -236,7 +236,7 @@ if ($detail):
 
         <!-- Perniagaan -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Maklumat Perniagaan')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-briefcase"></i> <?= e(t('Maklumat Perniagaan')) ?></h2></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3">
                     <?= pa_info('Nama Perniagaan', $detail['business_name']) ?>
@@ -249,7 +249,7 @@ if ($detail):
 
         <!-- Dokumen -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('Dokumen yang dihantar bersama permohonan')) ?></div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-folder2-open"></i> <?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('Dokumen yang dihantar bersama permohonan')) ?></div></div></div>
             <?php if (!$docs): ?>
                 <div class="card-body-mbas text-muted"><?= e(t('Tiada dokumen sokongan direkodkan bagi permohonan ini.')) ?></div>
             <?php else: foreach ($docs as $d): ?>
@@ -269,7 +269,7 @@ if ($detail):
 
         <!-- Sejarah -->
         <div class="card-mbas">
-            <div class="card-head"><div><h2><?= e(t('Sejarah Permohonan')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-clock-history"></i> <?= e(t('Sejarah Permohonan')) ?></h2></div></div>
             <?php if (!$sejarah): ?>
                 <div class="card-body-mbas text-muted"><?= e(t('Tiada sejarah direkodkan.')) ?></div>
             <?php else: foreach ($sejarah as $s):
@@ -296,7 +296,7 @@ if ($detail):
     <div class="col-lg-4">
         <!-- Status & tindakan -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Status & Tindakan')) ?></h2><div class="sub mono"><?= e($detail['ref_no']) ?></div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-clipboard-pulse"></i> <?= e(t('Status & Tindakan')) ?></h2><div class="sub mono"><?= e($detail['ref_no']) ?></div></div></div>
             <div class="card-body-mbas">
                 <div class="row g-3 mb-3">
                     <div class="col-12"><div class="cell-sub"><?= e(t('Status Semasa')) ?></div><div><?= permohonan_badge($detail['status']) ?></div></div>
@@ -337,7 +337,7 @@ if ($detail):
         <?php if ($detail['status'] === 'approved'): ?>
         <!-- Surat Kelulusan / Tawaran -->
         <div class="card-mbas mb-4" id="surat">
-            <div class="card-head"><div><h2><?= e(t('Surat Kelulusan / Tawaran')) ?></h2><div class="sub"><?= e(t('Format sementara — menunggu format rasmi MBAS')) ?></div></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-envelope-paper"></i> <?= e(t('Surat Kelulusan / Tawaran')) ?></h2><div class="sub"><?= e(t('Format sementara — menunggu format rasmi MBAS')) ?></div></div></div>
             <div class="card-body-mbas">
             <?php if (!$suratSiap): ?>
                 <div class="alert-mbas warn mb-0"><i class="bi bi-exclamation-triangle-fill"></i><div><?= e(t('Modul surat belum tersedia dalam pangkalan data ini (migrasi belum dijalankan).')) ?></div></div>
@@ -390,7 +390,7 @@ if ($detail):
 
         <!-- Lot -->
         <div class="card-mbas mb-4">
-            <div class="card-head"><div><h2><?= e(t('Lot Dipohon')) ?></h2></div></div>
+            <div class="card-head"><div><h2><i class="bi bi-shop"></i> <?= e(t('Lot Dipohon')) ?></h2></div></div>
             <div class="card-body-mbas">
                 <?php if ($detail['premise_id']): ?>
                 <div class="row g-3">
@@ -578,6 +578,7 @@ else:
 </div>
 
 <div class="card-mbas">
+    <div class="card-head"><div><h2><i class="bi bi-clipboard-data"></i> <?= e(t('Senarai Permohonan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?></div></div></div>
     <div class="nav-tabs-mbas">
         <?php foreach (PERMOHONAN_TABS as $k => [$label]): ?>
             <a href="<?= e($tabUrl($k)) ?>"<?= $tab === $k ? ' class="active" aria-current="page"' : '' ?>><?= e(t($label)) ?>
@@ -606,19 +607,20 @@ else:
         <table class="table table-mbas mb-0">
             <thead><tr>
                 <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Pemohon')) ?></th><th><?= e(t('Lokasi Rumah Kedai')) ?></th>
-                <th><?= e(t('Tarikh Permohonan')) ?></th><th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
+                <th class="d-none d-xxl-table-cell"><?= e(t('Tarikh Permohonan')) ?></th><th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
             </tr></thead>
             <tbody>
             <?php foreach ($apps as $a): ?>
                 <tr>
-                    <td class="mono fw-semibold"><?= e($a['ref_no']) ?></td>
+                    <td><span class="mono fw-semibold"><?= e($a['ref_no']) ?></span>
+                        <div class="cell-sub text-nowrap d-xxl-none" title="<?= e(t('Tarikh Permohonan')) ?>"><i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($a['created_at'])) ?></div></td>
                     <td><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
                         <div class="cell-sub" data-no-i18n><?= e($a['business_name'] ?: '—') ?></div></td>
                     <td><?= $a['location'] !== null ? e($a['location']) . '<div class="cell-sub">' . e($a['lot_no']) . ' · ' . e($a['premise_code']) . '</div>' : '—' ?></td>
-                    <td class="text-nowrap"><?= date('d/m/Y', strtotime($a['created_at'])) ?></td>
+                    <td class="text-nowrap d-none d-xxl-table-cell"><?= date('d/m/Y', strtotime($a['created_at'])) ?></td>
                     <td><?= permohonan_badge($a['status']) ?>
                         <?php if ($a['status'] === 'interview' && $a['interview_at']): ?><div class="cell-sub text-nowrap"><i class="bi bi-calendar-event"></i> <?= date('d/m/Y, h:i A', strtotime($a['interview_at'])) ?></div><?php endif; ?></td>
-                    <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn btn-outline-mbas btn-sm text-nowrap"><i class="bi bi-eye"></i> <?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat Butiran')) ?></a></td>
+                    <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn <?= $a['status'] === 'submitted' ? 'btn-semak' : 'btn-outline-mbas' ?> btn-sm text-nowrap"><i class="bi <?= $a['status'] === 'submitted' ? 'bi-clipboard-check' : 'bi-eye' ?>"></i> <?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat Butiran')) ?></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>

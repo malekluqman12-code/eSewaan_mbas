@@ -151,8 +151,8 @@ function pb_err($errors, $k, $client = '')
 /* Satu maklumat (label : nilai) */
 function pb_info($label, $value, $mono = false)
 {
-    return '<div class="col-sm-6"><div class="cell-sub">' . e(t($label)) . '</div>'
-         . '<div class="fw-semibold text-break' . ($mono ? ' mono' : '') . '" data-no-i18n>' . ($value !== null && $value !== '' ? e($value) : '<span class="text-muted">—</span>') . '</div></div>';
+    return '<div class="col-sm-6"><div class="pp-info-box"><div class="cell-sub">' . e(t($label)) . '</div>'
+         . '<div class="fw-semibold text-break' . ($mono ? ' mono' : '') . '" data-no-i18n>' . ($value !== null && $value !== '' ? e($value) : '<span class="text-muted">—</span>') . '</div></div></div>';
 }
 
 page_header('Permohonan Baharu', t('Isi borang permohonan sewaan Rumah Kedai MBAS.'));
@@ -191,9 +191,9 @@ if (!$lot): ?>
     <input type="hidden" name="lot_id" value="<?= (int)$lot['id'] ?>">
 
     <!-- 1. Lot dipilih -->
-    <div class="card-mbas mb-4">
+    <div class="card-mbas pp-accent mb-4">
         <div class="card-head">
-            <div><h2><?= e(t('Lot Dipilih')) ?></h2><div class="sub"><?= e(t('Lot Rumah Kedai yang anda pohon')) ?></div></div>
+            <div><h2><span class="pp-no">1</span> <?= e(t('Lot Dipilih')) ?></h2><div class="sub"><?= e(t('Lot Rumah Kedai yang anda pohon')) ?></div></div>
             <?= rk_badge($lot['lot_status']) ?>
         </div>
         <div class="card-body-mbas">
@@ -213,7 +213,7 @@ if (!$lot): ?>
 
     <!-- 2. Maklumat pemohon (daripada akaun) -->
     <div class="card-mbas mb-4">
-        <div class="card-head"><div><h2><?= e(t('Maklumat Pemohon')) ?></h2><div class="sub"><?= e(t('Diambil daripada akaun anda')) ?></div></div></div>
+        <div class="card-head"><div><h2><span class="pp-no">2</span> <?= e(t('Maklumat Pemohon')) ?></h2><div class="sub"><?= e(t('Diambil daripada akaun anda')) ?></div></div></div>
         <div class="card-body-mbas">
             <div class="row g-3">
                 <?= pb_info('Nama Penuh', $pemohon['full_name']) ?>
@@ -228,7 +228,7 @@ if (!$lot): ?>
 
     <!-- 3. Maklumat perniagaan & tujuan sewaan -->
     <div class="card-mbas mb-4">
-        <div class="card-head"><div><h2><?= e(t('Maklumat Perniagaan')) ?></h2><div class="sub"><?= e(t('Perniagaan yang akan dijalankan di lot ini')) ?></div></div></div>
+        <div class="card-head"><div><h2><span class="pp-no">3</span> <?= e(t('Maklumat Perniagaan')) ?></h2><div class="sub"><?= e(t('Perniagaan yang akan dijalankan di lot ini')) ?></div></div></div>
         <div class="card-body-mbas">
             <div class="row g-3">
                 <div class="col-md-6">
@@ -253,15 +253,18 @@ if (!$lot): ?>
 
     <!-- 4. Dokumen sokongan -->
     <div class="card-mbas mb-4">
-        <div class="card-head"><div><h2><?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('PDF, JPG atau PNG. Maksimum 5MB setiap fail.')) ?></div></div></div>
+        <div class="card-head"><div><h2><span class="pp-no">4</span> <?= e(t('Dokumen Sokongan')) ?></h2><div class="sub"><?= e(t('PDF, JPG atau PNG. Maksimum 5MB setiap fail.')) ?></div></div></div>
         <div class="card-body-mbas">
             <div class="row g-3">
                 <?php foreach (PERMOHONAN_DOKUMEN as $jenis => $label): $k = 'dok_' . $jenis; ?>
-                <div class="col-12">
+                <div class="col-12"><div class="pp-upload">
+                    <span class="pp-upload-ic"><i class="bi bi-cloud-arrow-up"></i></span>
+                    <div class="pp-upload-body">
                     <label class="form-label" for="<?= $k ?>"><?= e(t($label)) ?> <span class="req">*</span></label>
                     <input type="file" class="form-control<?= pb_inv($errors, $k) ?>" id="<?= $k ?>" name="<?= $k ?>" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required data-doc>
                     <?= isset($errors[$k]) ? pb_err($errors, $k) : '<div class="invalid-feedback"></div>' ?>
-                </div>
+                    </div>
+                </div></div>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -269,15 +272,19 @@ if (!$lot): ?>
 
     <!-- 5. Akuan & tindakan -->
     <div class="card-mbas mb-4">
+        <div class="card-head"><div><h2><span class="pp-no">5</span> <?= e(t('Akuan Pemohon')) ?></h2><div class="sub"><?= e(t('Semak dan hantar permohonan anda')) ?></div></div></div>
         <div class="card-body-mbas">
             <div class="form-check">
                 <input class="form-check-input<?= pb_inv($errors, 'akuan') ?>" type="checkbox" value="1" id="akuan" name="akuan" required>
                 <label class="form-check-label" for="akuan"><?= e(t('Saya mengaku bahawa semua maklumat yang diberikan adalah benar dan dokumen yang dimuat naik adalah sah. Saya faham permohonan ini tertakluk kepada semakan dan kelulusan MBAS.')) ?></label>
                 <?= pb_err($errors, 'akuan', 'Sila tandakan akuan sebelum menghantar permohonan.') ?>
             </div>
-            <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+            <div class="pp-actionbar">
+                <span class="small text-muted"><i class="bi bi-shield-check"></i> <?= e(t('Anda boleh menyemak semula maklumat sebelum permohonan dihantar.')) ?></span>
+                <div class="d-flex flex-wrap gap-2">
                 <a href="portal.php" class="btn btn-light-mbas"><?= e(t('Batal')) ?></a>
                 <button type="button" class="btn btn-mbas" id="btnSemak"><i class="bi bi-clipboard-check"></i> <?= e(t('Semak Permohonan')) ?></button>
+                </div>
             </div>
         </div>
     </div>

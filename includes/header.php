@@ -55,6 +55,13 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="assets/css/mbas.css?v=14" rel="stylesheet">
     <link href="assets/css/tema-formal.css?v=9" rel="stylesheet">
+    <?php if ($ROLE === 'pemilik' || $ROLE === 'admin'): // Tema korporat MBAS bersama (diskop body.role-pemilik / body.role-admin) ?>
+    <link href="assets/css/tema-portal.css?v=2" rel="stylesheet">
+    <link href="assets/css/<?= $ROLE === 'admin' ? 'admin' : 'pemohon' ?>.css?v=9" rel="stylesheet">
+    <?php endif; ?>
+    <?php foreach ((array)($PAGE_CSS ?? []) as $css): // CSS khusus halaman (pilihan; cth. portal.php) ?>
+    <link href="<?= e($css) ?>" rel="stylesheet">
+    <?php endforeach; ?>
     <link rel="icon" type="image/png" href="assets/images/favicon.png">
 </head>
 <body class="app role-<?= $ROLE ?>">
