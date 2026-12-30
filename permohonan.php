@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="mb-2"><?= e(t('Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span> · <?= permohonan_badge($detail['status']) ?></p>
+                <p class="mb-2"><?= e(t('No. Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span> · <?= permohonan_badge($detail['status']) ?></p>
                 <p class="mb-0 text-muted"><?= e(t($diarkib
                     ? 'Permohonan akan dikembalikan ke senarai Semakan Permohonan. Status asal permohonan dikekalkan.'
                     : 'Permohonan akan dipindahkan ke senarai Permohonan Disimpan. Rekod, status dan dokumen tidak dipadam atau diubah, dan boleh dikembalikan bila-bila masa.')) ?></p>
@@ -515,7 +515,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="mb-3"><?= e(t('Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span></p>
+                <p class="mb-3"><?= e(t('No. Permohonan')) ?> <b class="mono"><?= e($detail['ref_no']) ?></b> · <span data-no-i18n><?= e($detail['full_name'] ?? $detail['user_name']) ?></span></p>
                 <div class="mb-3" id="t_wrapTemu">
                     <label class="form-label" for="t_interview"><?= e(t('Tarikh & Masa Temu Duga')) ?> <span class="req">*</span></label>
                     <input type="datetime-local" class="form-control<?= isset($errors['interview_at']) ? ' is-invalid' : '' ?>" id="t_interview" name="interview_at" value="<?= e($postForm['interview_at']) ?>" min="<?= date('Y-m-d\TH:i') ?>">

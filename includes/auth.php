@@ -48,29 +48,23 @@ const PERANAN_AKTIF = ['admin', 'pemilik'];
 function peranan_dibenarkan($role) { return in_array($role, PERANAN_AKTIF, true); }
 
 /**
- * Modul yang boleh diberi kebenaran kepada Admin.
+ * Modul yang boleh diberi kebenaran kepada Admin MBAS (skop Rumah Kedai).
+ * Kebenaran sebenar dibaca daripada jadual user_permissions + modules (lihat USER_SQL);
+ * kod modul `sewaan` diperlukan untuk Semakan Permohonan. Modul lama (premis, bayaran, dll.)
+ * telah dibuang dalam pembersihan Fasa 4.5; rekod lama dalam jadual `modules` tidak disentuh.
  * key => [label, ikon, fail, kumpulan menu, penerangan]
  * Kunci yang sama digunakan sebagai $PAGE pada setiap halaman.
  */
 $MODULES = [
-    'premis'     => ['Pengurusan Premis', 'bi-shop', 'premis.php', 'Premis', 'Senarai & rekod premis'],
-    'lokasi'     => ['Lokasi Premis', 'bi-geo-alt', 'lokasi.php', 'Premis', 'Kawasan & kompleks premis'],
-    'pemilik'    => ['Pengurusan Pemilik', 'bi-people', 'pemilik.php', 'Premis', 'Maklumat penyewa'],
-    'sewaan'     => ['Pengurusan Sewaan', 'bi-file-earmark-text', 'sewaan.php', 'Premis', 'Perjanjian & pembaharuan'],
-    'pembayaran' => ['Pembayaran Bulanan', 'bi-credit-card', 'pembayaran.php', 'Kewangan', 'Bil & bayaran kaunter'],
-    'pengesahan' => ['Pengesahan Bayaran', 'bi-patch-check', 'pengesahan.php', 'Kewangan', 'Semak bukti bayaran pemilik'],
-    'sejarah'    => ['Sejarah Pembayaran', 'bi-clock-history', 'sejarah.php', 'Kewangan', 'Transaksi & resit'],
-    'tunggakan'  => ['Tunggakan', 'bi-exclamation-triangle', 'tunggakan.php', 'Kewangan', 'Akaun tertunggak & notis'],
+    'sewaan'     => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php', 'Permohonan', 'Semak & putuskan permohonan Rumah Kedai'],
     'notifikasi' => ['Notifikasi', 'bi-bell', 'notifikasi.php', 'Lain-lain', 'Makluman & hebahan'],
-    'laporan'    => ['Laporan', 'bi-bar-chart-line', 'laporan.php', 'Lain-lain', 'Jana & cetak laporan'],
 ];
 
 /* --------------------------------------------------------------------------
  * AKAUN (MySQL)
  *
- * users_load() memulangkan akaun dalam BENTUK YANG SAMA seperti fail JSON
- * dahulu, supaya halaman yang hanya membaca (header, dashboard, senarai)
- * tidak perlu diubah:
+ * user_by_id() / user_by_key() memulangkan akaun dalam BENTUK YANG SAMA seperti
+ * fail JSON dahulu (lihat user_shape()):
  *   [kunci => ['id','uid','role','name','unit','email','phone','status',
  *              'perms','akaun','ic','created','last_login','invite_expires']]
  * Kunci: ID pengguna bagi staf (cth. "admin"), No. KP bagi pemilik.
@@ -116,17 +110,6 @@ function user_shape(array $r)
         'last_login'     => $r['last_login_at'],
         'invite_expires' => $r['invite_expires'],
     ];
-}
-
-/** Semua akaun (bentuk sama seperti JSON dahulu), dikunci mengikut ID log masuk. */
-function users_load()
-{
-    $out = [];
-    foreach (db_run(USER_SQL . ' ORDER BY u.id')->fetchAll() as $r) {
-        $u = user_shape($r);
-        $out[$u['id']] = $u;
-    }
-    return $out;
 }
 
 /** Satu akaun mengikut users.id (atau null). */
@@ -218,16 +201,6 @@ function role_id($code)
     static $ids = null;
     if ($ids === null) $ids = db_run('SELECT code, id FROM roles')->fetchAll(PDO::FETCH_KEY_PAIR);
     return (int)($ids[$code] ?? 0);
-}
-
-/** Simpan modul yang dibenarkan untuk seorang admin (ganti senarai lama). */
-function user_set_perms($uid, array $codes, $grantedBy = null)
-{
-    db_run('DELETE FROM user_permissions WHERE user_id = ?', [$uid]);
-    if (!$codes) return;
-    $in = implode(',', array_fill(0, count($codes), '?'));
-    db_run("INSERT INTO user_permissions (user_id, module_id, granted_by)
-            SELECT ?, id, ? FROM modules WHERE code IN ($in)", array_merge([$uid, $grantedBy], $codes));
 }
 
 /** Catat jejak audit (tidak menghentikan proses jika gagal). */
@@ -377,7 +350,6 @@ function set_flash($html, $ok = true) { $_SESSION['flash'] = $html; $_SESSION['f
  * ------------------------------------------------------------------------ */
 function menu_for($user)
 {
-    global $MODULES;
     if ($user['role'] === 'pemilik') {
         // Menu Pemohon (skop Rumah Kedai MBAS: permohonan sahaja; tiada bayaran dalam talian)
         return [

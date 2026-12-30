@@ -8,7 +8,7 @@ date_default_timezone_set('Asia/Kuala_Lumpur');
 
 define('APP_NAME', 'eSewaan MBAS');
 define('ORG_NAME', 'Majlis Bandaraya Alor Setar');
-// TODO: gantikan dengan alamat rasmi MBAS (dipapar pada resit & laporan)
+// TODO: gantikan dengan alamat rasmi MBAS (dipapar pada Surat Kelulusan / Surat Tawaran)
 define('ORG_ADDRESS', '[Alamat rasmi MBAS]<br>Alor Setar, Kedah Darul Aman');
 define('BASE_PATH', dirname(__DIR__));
 define('LOGO_PATH', 'assets/images/mbas-logo.png');

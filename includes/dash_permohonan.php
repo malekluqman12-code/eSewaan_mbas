@@ -3,7 +3,7 @@
  * Dashboard Admin MBAS — skop Rumah Kedai MBAS (dimuat oleh dashboard.php).
  * Ringkasan permohonan sewaan, permohonan terkini dan tugasan semakan.
  * Semua angka dibaca daripada jadual `applications` (SELECT sahaja).
- * (Dashboard lama berasaskan modul premis/sewaan/kewangan: includes/dash_admin.php — tidak digunakan lagi.)
+ * (Dashboard lama berasaskan modul premis/kewangan telah dibuang dalam pembersihan Fasa 1 dan Fasa 4.)
  */
 require_once __DIR__ . '/permohonan.php';
 

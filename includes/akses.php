@@ -45,7 +45,7 @@ const AKSES_PERANAN = [
 ];
 
 /**
- * Benar jika halaman (cth. 'sewaan.php?id=3') boleh dibuka oleh pengguna semasa mengikut senarai putih.
+ * Benar jika halaman (cth. 'permohonan.php?id=3') boleh dibuka oleh pengguna semasa mengikut senarai putih.
  * Digunakan untuk tidak memaparkan pautan ke halaman yang disekat (cth. pautan notifikasi lama).
  */
 function akses_halaman_dibenarkan($link)

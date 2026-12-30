@@ -102,7 +102,7 @@ if (!$siap): ?>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p class="mb-2"><?= e(t('Permohonan')) ?> <b class="mono" id="p_ref" data-no-i18n></b></p>
+                <p class="mb-2"><?= e(t('No. Permohonan')) ?> <b class="mono" id="p_ref" data-no-i18n></b></p>
                 <p class="mb-0 text-muted"><?= e(t('Permohonan akan dikembalikan ke senarai Semakan Permohonan. Status asal permohonan dikekalkan.')) ?></p>
             </div>
             <div class="modal-footer">
