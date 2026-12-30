@@ -7,9 +7,9 @@
  * menyembunyikan menu bukan satu-satunya perlindungan.
  *
  * Senarai putih (whitelist): Admin MBAS dan Pemohon hanya boleh membuka halaman yang
- * disenaraikan di bawah. Halaman lain — termasuk modul lama (premis, lokasi, pemilik,
- * sewaan, pembayaran, kutipan, tunggakan, resit, pembaharuan perjanjian) dan sebarang
- * halaman baharu yang belum disenaraikan — disekat dan pengguna dibawa ke Dashboard.
+ * disenaraikan di bawah. Halaman lain (termasuk sebarang halaman baharu yang belum
+ * disenaraikan) disekat dan pengguna dibawa ke Dashboard. Fail modul lama (premis, sewaan,
+ * pembayaran, tunggakan, resit, dll.) telah dikeluarkan daripada projek (pembersihan Fasa 1–3).
  *
  * Setiap halaman yang dibenarkan masih mempunyai semakan require_access() sendiri
  * (peranan + modul), dan semakan pemilikan data (cth. dokumen-permohonan.php).
@@ -18,7 +18,7 @@
  */
 
 /** Halaman awam (tanpa log masuk / proses akaun). */
-const AKSES_AWAM = ['index.php', 'login.php', 'logout.php', 'daftar.php', 'sahkan-otp.php', 'lupa-kata-laluan.php', 'jemputan.php'];
+const AKSES_AWAM = ['index.php', 'login.php', 'logout.php', 'daftar.php', 'sahkan-otp.php', 'lupa-kata-laluan.php'];
 
 /** Halaman yang dibenarkan bagi setiap peranan. */
 const AKSES_PERANAN = [
@@ -42,13 +42,6 @@ const AKSES_PERANAN = [
         'notifikasi-saya.php',      // keputusan permohonan (loceng topbar)
         'tukar-kata-laluan.php',
     ],
-];
-
-/** Modul lama yang tidak lagi digunakan (untuk mesej yang lebih jelas). */
-const AKSES_MODUL_LAMA = [
-    'premis.php', 'lokasi.php', 'pemilik.php', 'sewaan.php', 'pembayaran.php', 'pengesahan.php', 'sejarah.php',
-    'tunggakan.php', 'resit.php', 'bukti.php', 'laporan.php', 'carian.php',
-    'bayar.php', 'bil.php', 'premis-saya.php', 'sejarah-saya.php', 'tunggakan-saya.php',
 ];
 
 /**
@@ -81,7 +74,5 @@ function akses_semak_halaman()
     if (in_array($page, AKSES_PERANAN[$u['role']], true)) return;
 
     audit_log('access.denied', null, null, null, ['page' => $page, 'method' => $_SERVER['REQUEST_METHOD'] ?? 'GET']);
-    deny_to_home(in_array($page, AKSES_MODUL_LAMA, true)
-        ? 'Modul tersebut tidak lagi digunakan dalam sistem eSewaan MBAS.'
-        : 'Anda tidak mempunyai kebenaran untuk mencapai halaman tersebut.');
+    deny_to_home('Anda tidak mempunyai kebenaran untuk mencapai halaman tersebut.');
 }

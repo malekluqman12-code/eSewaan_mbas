@@ -332,6 +332,11 @@ return [
     'Maklumat Sistem eSewaan MBAS' => 'About the eSewaan MBAS System', 'atau' => 'or',
     // Tema korporat Admin MBAS
     'Senarai Permohonan Disimpan' => 'Saved Applications List', 'Ditolak dan Tidak Lulus' => 'Rejected and Not Approved',
+    // Pembersihan Fasa 4
+    'Akaun ini belum diaktifkan. Sila hubungi pentadbir sistem MBAS.' => 'This account has not been activated. Please contact the MBAS system administrator.',
+    'Semua pemohon' => 'All applicants',
+    'Makluman status permohonan kepada pemohon' => 'Application status updates to applicants',
+    'Tetapan ini diurus oleh pentadbir sistem MBAS.' => 'This setting is managed by the MBAS system administrator.',
     // Butiran Permohonan Admin (T1–T6)
     'Lot ini bukan dalam skop Rumah Kedai MBAS. Permohonan ini tidak boleh diluluskan.' => 'This lot is not within the MBAS Shophouse scope. This application cannot be approved.',
     'Belum diisi oleh pemohon' => 'Not provided by applicant',

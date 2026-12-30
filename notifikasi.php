@@ -1,49 +1,40 @@
 <?php
 /**
- * Notifikasi (staf): notifikasi milik pengguna yang log masuk, daripada jadual `notifications`.
- * Akses: semua staf (peti notifikasi peribadi, ditapis ikut peranan & modul). Hebahan & tetapan: modul `notifikasi`.
- * Tab (GET ?tab=): semua, belum, pembayaran, tunggakan, sewaan. Tindakan: lihat includes/notif.php.
+ * Notifikasi (Admin MBAS): notifikasi milik pengguna yang log masuk, daripada jadual `notifications`.
+ * Akses: Admin MBAS (peti notifikasi peribadi, ditapis ikut peranan; lihat includes/notif.php).
+ * Hantar Hebahan: semua Admin MBAS boleh menghantar hebahan kepada SEMUA PEMOHON aktif sahaja.
+ * Tab (GET ?tab=): lihat NOTIF_TABS dalam includes/notif.php.
  */
 $PAGE = 'notifikasi'; $TITLE = 'Notifikasi';
-$PERM = false;   // peti notifikasi peribadi: semua staf; modul `notifikasi` untuk hebahan & tetapan sahaja
+$PERM = false;   // peti notifikasi peribadi: semua Admin MBAS (tiada modul khusus diperlukan)
 require_once __DIR__ . '/includes/config.php';
 require_access(STAFF);
-$canManage = can('notifikasi');
+$canManage = is_role('admin');   // keputusan MBAS: semua Admin MBAS boleh menghantar hebahan kepada pemohon
 require_once __DIR__ . '/includes/notif.php';
 
 $uid = (int)current_user()['uid'];
 $tab = isset(NOTIF_TABS[$_GET['tab'] ?? '']) ? $_GET['tab'] : 'semua';
 $self = 'notifikasi.php' . ($tab !== 'semua' ? '?tab=' . $tab : '');
-$isSA = is_role('superadmin');
-const HEBAHAN_TARGET = ['semua' => 'Semua pengguna aktif', 'staf' => 'Semua staf MBAS', 'pemilik' => 'Semua pemilik premis'];
+const HEBAHAN_TARGET = ['pemohon' => 'Semua pemohon'];
 
-// Hebahan (modul notifikasi) & tetapan pemberitahuan (Super Admin) — diproses sebelum tindakan peti notifikasi
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['broadcast', 'notif_settings'], true)) {
+// Hantar Hebahan kepada pemohon — diproses sebelum tindakan peti notifikasi
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'broadcast') {
     csrf_check();
-    if ($_POST['action'] === 'broadcast') {
-        $target = $_POST['sasaran'] ?? '';
-        $title = trim((string)($_POST['tajuk'] ?? ''));
-        $msg = trim((string)($_POST['mesej'] ?? ''));
-        if (!$canManage) set_flash('Anda tiada kebenaran untuk menghantar hebahan.', false);
-        elseif (!isset(HEBAHAN_TARGET[$target])) set_flash('Sila pilih penerima hebahan.', false);
-        elseif ($title === '' || mb_strlen($title) > 150) set_flash('Tajuk hebahan diperlukan (maksimum 150 aksara).', false);
-        elseif ($msg === '' || mb_strlen($msg) > 1000) set_flash('Mesej hebahan diperlukan (maksimum 1000 aksara).', false);
-        else {
-            $roleSql = ['semua' => "r.code IN ('admin', 'pemilik')", 'staf' => "r.code = 'admin'", 'pemilik' => "r.code = 'pemilik'"][$target];
-            $ids = db_run("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.status = 'active' AND u.id <> ? AND $roleSql", [$uid])->fetchAll(PDO::FETCH_COLUMN);
-            db()->beginTransaction();
-            notif_send($ids, 'announcement', $title, $msg, '');
-            audit_log('notification.broadcast', 'notifications', null, null, ['sasaran' => $target, 'tajuk' => $title, 'penerima' => count($ids)]);
-            db()->commit();
-            set_flash('Hebahan <strong>' . e($title) . '</strong> telah dihantar kepada ' . count($ids) . ' pengguna (' . e(HEBAHAN_TARGET[$target]) . ').', (bool)$ids);
-        }
-    } else {
-        require_once __DIR__ . '/includes/tetapan_lib.php';
-        if (!$isSA) set_flash('Hanya Super Admin boleh mengubah tetapan pemberitahuan.', false);
-        else {
-            $changed = settings_save(['notif_auto' => empty($_POST['notif_auto']) ? '0' : '1']);
-            set_flash($changed ? 'Tetapan pemberitahuan telah disimpan.' : 'Tiada perubahan dibuat.', (bool)$changed);
-        }
+    $target = $_POST['sasaran'] ?? '';
+    $title = trim((string)($_POST['tajuk'] ?? ''));
+    $msg = trim((string)($_POST['mesej'] ?? ''));
+    if (!$canManage) set_flash('Anda tiada kebenaran untuk menghantar hebahan.', false);
+    elseif (!isset(HEBAHAN_TARGET[$target])) set_flash('Sila pilih penerima hebahan.', false);
+    elseif ($title === '' || mb_strlen($title) > 150) set_flash('Tajuk hebahan diperlukan (maksimum 150 aksara).', false);
+    elseif ($msg === '' || mb_strlen($msg) > 1000) set_flash('Mesej hebahan diperlukan (maksimum 1000 aksara).', false);
+    else {
+        // Penerima: akaun Pemohon (peranan 'pemilik') yang aktif sahaja
+        $ids = db_run("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE u.status = 'active' AND r.code = 'pemilik'")->fetchAll(PDO::FETCH_COLUMN);
+        db()->beginTransaction();
+        notif_send($ids, 'announcement', $title, $msg, '');
+        audit_log('notification.broadcast', 'notifications', null, null, ['sasaran' => $target, 'tajuk' => $title, 'penerima' => count($ids)]);
+        db()->commit();
+        set_flash('Hebahan <strong>' . e($title) . '</strong> telah dihantar kepada ' . count($ids) . ' pengguna (' . e(HEBAHAN_TARGET[$target]) . ').', (bool)$ids);
     }
     header('Location: ' . $self); exit;
 }
@@ -82,25 +73,11 @@ $readAll = '<form method="post" action="' . e($self) . '" class="d-inline">' . c
             <div class="card-head"><div><h2>Tetapan Pemberitahuan</h2><div class="sub">Saluran notifikasi automatik</div></div></div>
             <div class="card-body-mbas">
                 <?php $auto = notif_auto_enabled(); ?>
-                <form method="post" action="<?= e($self) ?>">
-                    <?= csrf_field() ?>
-                    <input type="hidden" name="action" value="notif_settings">
-                    <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-2 border-bottom">
-                        <label class="form-check-label small fw-semibold" for="ns-auto">Notifikasi automatik dalam sistem<span class="d-block fw-normal text-muted">Termasuk perjanjian hampir tamat, bil, bayaran &amp; tunggakan</span></label>
-                        <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" role="switch" id="ns-auto" name="notif_auto" value="1"<?= $auto ? ' checked' : '' ?><?= $isSA ? '' : ' disabled' ?>>
-                    </div>
-                    <?php foreach (['Peringatan tunggakan (SMS)', 'Peringatan tunggakan (E-mel)', 'Resit pembayaran (E-mel)', 'Ringkasan mingguan'] as $lbl): ?>
-                        <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-2 border-bottom">
-                            <label class="form-check-label small fw-semibold"><?= e($lbl) ?><span class="d-block fw-normal text-muted">Belum disambungkan</span></label>
-                            <input class="form-check-input ms-0" type="checkbox" disabled aria-label="<?= e($lbl) ?>">
-                        </div>
-                    <?php endforeach; ?>
-                    <?php if ($isSA): ?>
-                        <button type="submit" class="btn btn-mbas w-100 mt-3"><i class="bi bi-check-lg"></i> Simpan Tetapan</button>
-                    <?php else: ?>
-                        <div class="small text-muted mt-3">Hanya Super Admin boleh mengubah tetapan ini.</div>
-                    <?php endif; ?>
-                </form>
+                <div class="form-check form-switch d-flex justify-content-between align-items-center ps-0 py-2">
+                    <label class="form-check-label small fw-semibold" for="ns-auto">Notifikasi automatik dalam sistem<span class="d-block fw-normal text-muted">Makluman status permohonan kepada pemohon</span></label>
+                    <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" role="switch" id="ns-auto"<?= $auto ? ' checked' : '' ?> disabled>
+                </div>
+                <div class="small text-muted mt-2">Tetapan ini diurus oleh pentadbir sistem MBAS.</div>
             </div>
         </div>
     </div>

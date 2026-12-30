@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     } elseif ($acc['status'] !== 'active') {
         $error = [
-            'invited'          => 'Akaun ini belum diaktifkan. Sila gunakan pautan jemputan untuk menetapkan kata laluan.',
+            'invited'          => 'Akaun ini belum diaktifkan. Sila hubungi pentadbir sistem MBAS.',
             'pending_approval' => 'Pendaftaran anda sedang menunggu pengesahan pihak MBAS (1–3 hari bekerja).',
             'rejected'         => 'Pendaftaran anda tidak diluluskan. Sila hubungi kaunter MBAS untuk maklumat lanjut.',
         ][$acc['status']] ?? ($isOwnerAcc

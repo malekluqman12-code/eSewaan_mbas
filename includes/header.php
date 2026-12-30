@@ -17,24 +17,10 @@ $CRUMB = $CRUMB ?? $TITLE;
 $USER  = current_user();
 $ROLE  = $USER['role'];
 $MENU  = menu_for($USER);
-if ($ROLE !== 'pemilik' && can('pemilik')) { // lencana: permohonan akaun pemilik menunggu
-    $nPending = count(array_filter(users_load(), fn($u) => $u['role'] === 'pemilik' && $u['status'] === 'Menunggu'));
-    if ($nPending) $MENU_BADGES['pemilik'] = $nPending;
-}
 // Lencana menu daripada pangkalan data (baca sahaja)
-if ($ROLE !== 'pemilik' && can('pengesahan')) {
-    $MENU_BADGES['pengesahan'] = (int)db_value("SELECT COUNT(*) FROM payments WHERE status IN ('pending', 'under_review')");
-}
-if ($ROLE !== 'pemilik' && can('tunggakan')) {
-    $MENU_BADGES['tunggakan'] = (int)db_value("SELECT COUNT(DISTINCT rental_id) FROM rental_bills WHERE status IN ('unpaid', 'partial') AND due_date < CURDATE()");
-}
 if ($ROLE === 'admin' && can('sewaan')) {   // permohonan Rumah Kedai menunggu semakan
     $MENU_BADGES['permohonan'] = (int)db_value("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'applications'")
         ? (int)db_value("SELECT COUNT(*) FROM applications WHERE status = 'submitted'") : 0;
-}
-if ($ROLE === 'pemilik') {
-    $MENU_BADGES['tunggakan-saya'] = (int)db_value("SELECT COUNT(*) FROM rental_bills b JOIN rentals r ON r.id = b.rental_id JOIN owners o ON o.id = r.owner_id
-                                                     WHERE o.user_id = ? AND b.status IN ('unpaid', 'partial') AND b.due_date < CURDATE()", [(int)$USER['uid']]);
 }
 $isOwner = $ROLE === 'pemilik';
 $roleLabel = $isOwner ? 'Pemohon' : $ROLES[$ROLE];   // peranan 'pemilik' dipaparkan sebagai Pemohon
@@ -79,7 +65,7 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
     </div>
 
     <div class="sidebar-role">
-        <i class="bi <?= $isOwner ? 'bi-shop' : ($ROLE === 'superadmin' ? 'bi-shield-lock' : 'bi-shield-check') ?>"></i>
+        <i class="bi <?= $isOwner ? 'bi-shop' : 'bi-shield-check' ?>"></i>
         <?= e(t($isOwner ? 'Portal Pemohon' : 'Portal ' . $ROLES[$ROLE])) ?>
     </div>
 
@@ -128,11 +114,6 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                 <input type="search" name="q" maxlength="100" value="<?= e($PAGE === 'permohonan' ? trim((string)($_GET['q'] ?? '')) : '') ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon atau No. KP...')) ?>" aria-label="<?= e(t('Carian')) ?>">
             </form>
             <?php endif; ?>
-        <?php else: ?>
-            <form class="topbar-search d-none d-md-flex" action="carian.php" method="get" role="search">
-                <i class="bi bi-search"></i>
-                <input type="search" name="q" maxlength="100" value="<?= e($PAGE === 'carian' ? trim((string)($_GET['q'] ?? '')) : '') ?>" placeholder="<?= e(t('Cari premis, pemilik atau no. akaun...')) ?>" aria-label="<?= e(t('Carian')) ?>">
-            </form>
         <?php endif; ?>
         <div class="topbar-right">
             <span class="topbar-date d-none d-xl-inline"><i class="bi bi-calendar3"></i> <?= date('d/m/Y') ?></span>
@@ -155,9 +136,6 @@ $initials = strtoupper(substr($words[0] ?? '', 0, 1) . substr($words[1] ?? '', 0
                 <ul class="dropdown-menu dropdown-menu-end">
                     <?php if ($isOwner): ?>
                         <li><a class="dropdown-item" href="profil.php"><i class="bi bi-person"></i> <?= e(t('Profil Saya')) ?></a></li>
-                    <?php elseif ($ROLE === 'superadmin'): ?>
-                        <li><a class="dropdown-item" href="pengguna.php"><i class="bi bi-person-gear"></i> <?= e(t('Pengurusan Admin')) ?></a></li>
-                        <li><a class="dropdown-item" href="tetapan.php"><i class="bi bi-gear"></i> <?= e(t('Tetapan Sistem')) ?></a></li>
                     <?php endif; ?>
                     <li><a class="dropdown-item" href="tukar-kata-laluan.php"><i class="bi bi-key"></i> <?= e(t('Tukar Kata Laluan')) ?></a></li>
                     <li><hr class="dropdown-divider"></li>
