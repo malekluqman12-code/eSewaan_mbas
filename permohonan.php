@@ -13,6 +13,7 @@
  * Tiada bayaran dalam talian; bayaran dibuat di kaunter MBAS selepas Lulus.
  */
 $PAGE = 'permohonan'; $TITLE = 'Semakan Permohonan'; $ALLOW = ['admin'];
+$PAGE_CSS = ['assets/css/permohonan.css?v=11'];   // gaya khusus senarai Semakan Permohonan sahaja
 require_once __DIR__ . '/includes/config.php';
 require_access($ALLOW, 'sewaan');
 require_once __DIR__ . '/includes/permohonan.php';
@@ -150,8 +151,11 @@ $f = [
     'q'      => mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100),
     'lokasi' => in_array((int)($_GET['lokasi'] ?? 0), $lokasiIds, true) ? (int)$_GET['lokasi'] : 0,
 ];
-$perPage = 15;
+$perPage = 5;   // Fasa 5.3: 5 rekod setiap halaman (susun atur dua bahagian)
 $page = max(1, (int)($_GET['page'] ?? 1));
+// Medan alamat / keterangan lot (migrasi_lot_alamat.sql) — dibaca jika wujud sahaja
+$adaDetail = $siap && (bool)db_value("SELECT COUNT(*) FROM information_schema.columns
+                                       WHERE table_schema = DATABASE() AND table_name = 'premises' AND column_name = 'location_detail'");
 $total = 0; $apps = []; $tabCounts = array_fill_keys(array_keys(PERMOHONAN_TABS), 0);
 if ($siap && !$detail) {
     $from = 'FROM applications a JOIN users u ON u.id = a.user_id LEFT JOIN owners o ON o.user_id = a.user_id
@@ -159,8 +163,10 @@ if ($siap && !$detail) {
     $w = [permohonan_sql_aktif()]; $args = [];
     if ($f['q'] !== '') {
         $like = '%' . addcslashes($f['q'], '%_\\') . '%';
-        $w[] = '(a.ref_no LIKE ? OR o.full_name LIKE ? OR u.name LIKE ? OR o.ic_no LIKE ? OR a.business_name LIKE ? OR p.lot_no LIKE ? OR p.code LIKE ?)';
-        array_push($args, $like, $like, $like, $like, $like, $like, $like);
+        $w[] = '(a.ref_no LIKE ? OR o.full_name LIKE ? OR u.name LIKE ? OR o.ic_no LIKE ? OR a.business_name LIKE ? OR p.lot_no LIKE ? OR p.code LIKE ? OR l.name LIKE ?'
+             . ($adaDetail ? ' OR p.location_detail LIKE ?' : '') . ')';
+        array_push($args, $like, $like, $like, $like, $like, $like, $like, $like);
+        if ($adaDetail) $args[] = $like;
     }
     if ($f['lokasi']) { $w[] = 'p.location_id = ?'; $args[] = $f['lokasi']; }
     $where = implode(' AND ', $w);
@@ -168,12 +174,13 @@ if ($siap && !$detail) {
     $total = $tabCounts[$tab];
     $page = min($page, max(1, (int)ceil($total / $perPage)));
     $apps = db_run("SELECT a.id, a.ref_no, a.status, a.business_name, a.created_at, a.interview_at,
-                           COALESCE(o.full_name, u.name) AS pemohon, o.ic_no, p.code AS premise_code, p.lot_no, l.name AS location
+                           COALESCE(o.full_name, u.name) AS pemohon, o.ic_no, p.code AS premise_code, p.lot_no, l.name AS location,
+                           " . ($adaDetail ? 'p.location_detail' : 'NULL') . " AS location_detail
                     $from WHERE $where AND " . PERMOHONAN_TABS[$tab][1] . "
                     ORDER BY FIELD(a.status, 'submitted', 'accepted', 'interview') = 0, a.created_at DESC, a.id DESC
                     LIMIT $perPage OFFSET " . (($page - 1) * $perPage), $args)->fetchAll();
 }
-$ringkas = $siap ? db_row("SELECT SUM(status = 'submitted') AS baharu, SUM(status IN ('accepted', 'interview')) AS proses,
+$ringkas = $siap ? db_row("SELECT COUNT(*) AS jumlah, SUM(status = 'submitted') AS baharu, SUM(status IN ('accepted', 'interview')) AS proses,
                                   SUM(status = 'approved') AS lulus, SUM(status IN ('rejected', 'not_approved')) AS gagal FROM applications a
                             WHERE " . permohonan_sql_aktif()) : null;
 $bilArkib = permohonan_arkib_ready() ? (int)db_value('SELECT COUNT(*) FROM applications WHERE is_archived = 1') : 0;
@@ -577,34 +584,39 @@ else:
     page_header('Semakan Permohonan', t('Semak, proses dan rekod keputusan permohonan sewaan Rumah Kedai MBAS.'),
         permohonan_arkib_ready() ? '<a href="arkib-permohonan.php" class="btn btn-light-mbas btn-sm"><i class="bi bi-archive"></i> ' . e(t('Permohonan Disimpan')) . ' <span class="chip ms-1 py-0 px-2">' . number_format($bilArkib) . '</span></a>' : '');
     $tabUrl = fn($k) => 'permohonan.php' . (($q = http_build_query(array_filter(['tab' => $k === 'semua' ? null : $k] + $f))) ? "?$q" : '');
+    $bilBaharu = (int)($ringkas['baharu'] ?? 0);
+    $bilProses = $bilBaharu + (int)($ringkas['proses'] ?? 0);   // semua yang belum ada keputusan akhir
 ?>
-<div class="stat-grid">
-    <?= stat_card('Menunggu Semakan', number_format((int)($ringkas['baharu'] ?? 0)), 'bi-hourglass-split', t('Permohonan baharu'), 'yellow') ?>
-    <?= stat_card('Dalam Proses', number_format((int)($ringkas['proses'] ?? 0)), 'bi-arrow-repeat', t('Diterima / temu duga')) ?>
-    <?= stat_card('Lulus', number_format((int)($ringkas['lulus'] ?? 0)), 'bi-check-circle', t('Keputusan lulus'), 'green') ?>
-    <?= stat_card('Tidak Berjaya', number_format((int)($ringkas['gagal'] ?? 0)), 'bi-x-circle', t('Ditolak / tidak lulus'), 'red') ?>
+<div class="stat-grid pm-stats">
+    <?= stat_card('Jumlah Permohonan', number_format((int)($ringkas['jumlah'] ?? 0)), 'bi-file-earmark-text', t('Keseluruhan permohonan aktif')) ?>
+    <?= stat_card('Diluluskan', number_format((int)($ringkas['lulus'] ?? 0)), 'bi-check-lg', t('Keputusan lulus'), 'green') ?>
+    <?= stat_card('Dalam Proses', number_format($bilProses), 'bi-clock', e(sprintf(t('Termasuk %d menunggu semakan'), $bilBaharu)), 'yellow') ?>
+    <?= stat_card('Tidak Berjaya', number_format((int)($ringkas['gagal'] ?? 0)), 'bi-x-lg', t('Ditolak / tidak lulus'), 'red') ?>
 </div>
 
-<div class="card-mbas">
-    <div class="card-head"><div><h2><i class="bi bi-clipboard-data"></i> <?= e(t('Senarai Permohonan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?></div></div></div>
-    <div class="nav-tabs-mbas">
+<div class="card-mbas pm-toolbar">
+    <nav class="pm-tabs" aria-label="<?= e(t('Status')) ?>">
         <?php foreach (PERMOHONAN_TABS as $k => [$label]): ?>
-            <a href="<?= e($tabUrl($k)) ?>"<?= $tab === $k ? ' class="active" aria-current="page"' : '' ?>><?= e(t($label)) ?>
-                <?php if ($k === 'baharu' && $tabCounts[$k]): ?><span class="nav-pill" style="background:var(--mbas-yellow);color:#5c4500"><?= (int)$tabCounts[$k] ?></span>
-                <?php else: ?><span class="chip ms-1 py-0 px-2"><?= number_format((int)$tabCounts[$k]) ?></span><?php endif; ?></a>
+            <a href="<?= e($tabUrl($k)) ?>" class="pm-tab<?= $tab === $k ? ' active' : '' ?><?= $k === 'baharu' && $tabCounts[$k] ? ' ada-baharu' : '' ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= e($k === 'lulus' && current_lang() === 'en' ? PERMOHONAN_STATUS_EN['approved'] : t($label)) /* 'Lulus' dalam kamus umum = butang "Approve" */ ?>
+                <span class="pm-tab-n"><?= number_format((int)$tabCounts[$k]) ?></span></a>
         <?php endforeach; ?>
-    </div>
-    <form class="filter-bar" method="get" action="permohonan.php" data-server-filter>
+    </nav>
+    <form class="pm-filter" method="get" action="permohonan.php" data-server-filter>
         <?php if ($tab !== 'semua'): ?><input type="hidden" name="tab" value="<?= e($tab) ?>"><?php endif; ?>
-        <div class="search-box"><i class="bi bi-search"></i>
-            <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon, No. KP, perniagaan atau lot...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>
+        <div class="search-box pm-filter-q"><i class="bi bi-search"></i>
+            <input type="search" class="form-control" name="q" maxlength="100" value="<?= e($f['q']) ?>" placeholder="<?= e(t('Cari no. rujukan, pemohon, No. KP atau lokasi...')) ?>" aria-label="<?= e(t('Carian')) ?>"></div>
         <select class="form-select" name="lokasi" aria-label="<?= e(t('Lokasi')) ?>">
             <option value=""><?= e(t('Semua Lokasi')) ?></option>
             <?php foreach ($lokasi as $l): ?><option value="<?= (int)$l['id'] ?>"<?= $f['lokasi'] === (int)$l['id'] ? ' selected' : '' ?>><?= e($l['name']) ?></option><?php endforeach; ?>
         </select>
-        <button type="submit" class="btn btn-light-mbas"><i class="bi bi-funnel"></i> <?= e(t('Tapis')) ?></button>
-        <?php if (array_filter($f)): ?><a href="<?= e($tab === 'semua' ? 'permohonan.php' : 'permohonan.php?tab=' . $tab) ?>" class="btn btn-link btn-sm"><?= e(t('Set semula')) ?></a><?php endif; ?>
+        <button type="submit" class="btn btn-mbas"><i class="bi bi-funnel"></i> <?= e(t('Cari')) ?></button>
+        <?php if (array_filter($f)): ?><a href="<?= e($tab === 'semua' ? 'permohonan.php' : 'permohonan.php?tab=' . $tab) ?>" class="btn btn-link btn-sm pm-reset"><?= e(t('Set semula')) ?></a><?php endif; ?>
     </form>
+</div>
+
+<div class="pm-layout">
+<div class="card-mbas pm-list">
+    <div class="card-head pm-list-head"><div><h2><i class="bi bi-clipboard-check"></i> <?= e(t('Senarai Permohonan')) ?></h2><div class="sub"><?= e(sprintf(t('%d permohonan'), $total)) ?></div></div></div>
     <?php if (!$apps): ?>
         <div class="empty-state">
             <i class="bi bi-clipboard"></i>
@@ -612,23 +624,32 @@ else:
         </div>
     <?php else: ?>
     <div class="table-responsive">
-        <table class="table table-mbas mb-0">
+        <table class="table table-mbas pm-table mb-0">
             <thead><tr>
-                <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Pemohon')) ?></th><th><?= e(t('Lokasi Rumah Kedai')) ?></th>
-                <th class="d-none d-xxl-table-cell"><?= e(t('Tarikh Permohonan')) ?></th><th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
+                <th><?= e(t('No. Rujukan')) ?></th><th><?= e(t('Pemohon')) ?></th><th><?= e(t('Lokasi')) ?></th>
+                <th><?= e(t('Alamat / Keterangan')) ?></th><th><?= e(t('Status')) ?></th><th class="text-end"><?= e(t('Tindakan')) ?></th>
             </tr></thead>
             <tbody>
-            <?php foreach ($apps as $a): ?>
-                <tr>
-                    <td><span class="mono fw-semibold"><?= e($a['ref_no']) ?></span>
-                        <div class="cell-sub text-nowrap d-xxl-none" title="<?= e(t('Tarikh Permohonan')) ?>"><i class="bi bi-calendar3"></i> <?= date('d/m/Y', strtotime($a['created_at'])) ?></div></td>
-                    <td><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
+            <?php foreach ($apps as $a):
+                $tarikh = date('d/m/Y', strtotime($a['created_at']));
+                $semak = $a['status'] === 'submitted';
+                $tiada = t('Belum direkodkan'); ?>
+                <tr class="pm-row" tabindex="0" aria-selected="false"
+                    data-app-ref="<?= e($a['ref_no']) ?>" data-app-pemohon="<?= e($a['pemohon']) ?>" data-app-tarikh="<?= e($tarikh) ?>"
+                    data-app-lokasi="<?= e($a['location'] ?? '—') ?>" data-app-lot="<?= e($a['lot_no'] !== null ? $a['lot_no'] . ' · ' . $a['premise_code'] : '—') ?>"
+                    data-app-alamat="<?= e($a['location_detail'] ?: ($a['location'] !== null ? $tiada : '—')) ?>"
+                    data-app-keadaan="<?= e($a['status']) ?>" data-app-url="permohonan.php?id=<?= (int)$a['id'] ?>">
+                    <td class="pm-ref"><span class="mono fw-semibold"><?= e($a['ref_no']) ?></span>
+                        <div class="cell-sub text-nowrap" title="<?= e(t('Tarikh Permohonan')) ?>"><i class="bi bi-calendar3"></i> <?= $tarikh ?></div></td>
+                    <td class="pm-pemohon"><span class="fw-semibold" data-no-i18n><?= e($a['pemohon']) ?></span>
                         <div class="cell-sub" data-no-i18n><?= e($a['business_name'] ?: '—') ?></div></td>
-                    <td><?= $a['location'] !== null ? e($a['location']) . '<div class="cell-sub">' . e($a['lot_no']) . ' · ' . e($a['premise_code']) . '</div>' : '—' ?></td>
-                    <td class="text-nowrap d-none d-xxl-table-cell"><?= date('d/m/Y', strtotime($a['created_at'])) ?></td>
-                    <td><?= permohonan_badge($a['status']) ?>
+                    <td class="pm-lokasi"><?= $a['location'] !== null ? '<span data-no-i18n>' . e($a['location']) . '</span><div class="cell-sub" data-no-i18n>' . e($a['lot_no']) . ' · ' . e($a['premise_code']) . '</div>' : '—' ?></td>
+                    <td class="pm-alamat" data-no-i18n<?= $a['location_detail'] ? ' title="' . e($a['location_detail']) . '"' : '' ?>><?= $a['location_detail']
+                        ? e(mb_strimwidth($a['location_detail'], 0, 70, '…'))
+                        : '<span class="text-muted small">' . e($a['location'] !== null ? t('Keterangan lokasi belum direkodkan') : '—') . '</span>' ?></td>
+                    <td class="pm-status"><?= permohonan_badge($a['status']) ?>
                         <?php if ($a['status'] === 'interview' && $a['interview_at']): ?><div class="cell-sub text-nowrap"><i class="bi bi-calendar-event"></i> <?= date('d/m/Y, h:i A', strtotime($a['interview_at'])) ?></div><?php endif; ?></td>
-                    <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn <?= $a['status'] === 'submitted' ? 'btn-semak' : 'btn-outline-mbas' ?> btn-sm text-nowrap"><i class="bi <?= $a['status'] === 'submitted' ? 'bi-clipboard-check' : 'bi-eye' ?>"></i> <?= e(t($a['status'] === 'submitted' ? 'Semak' : 'Lihat Butiran')) ?></a></td>
+                    <td class="text-end"><a href="permohonan.php?id=<?= (int)$a['id'] ?>" class="btn <?= $semak ? 'btn-semak' : 'btn-outline-mbas' ?> btn-sm text-nowrap" title="<?= e(t($semak ? 'Semak' : 'Lihat Butiran')) ?>"><i class="bi <?= $semak ? 'bi-clipboard-check' : 'bi-eye' ?>"></i> <?= e(t($semak ? 'Semak' : 'Lihat')) ?></a></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
@@ -637,5 +658,63 @@ else:
     <?= pager_nav($total, $page, $perPage) ?>
     <?php endif; ?>
 </div>
+
+<aside class="card-mbas pm-panel" aria-live="polite">
+    <div class="card-head"><div><h2><i class="bi bi-info-circle-fill"></i> <?= e(t('Maklumat Permohonan Terpilih')) ?></h2></div></div>
+    <div class="card-body-mbas">
+        <div class="pm-panel-kosong" data-pm-kosong>
+            <i class="bi bi-file-earmark-check"></i>
+            <p class="mb-0"><?= e(t('Sila pilih satu permohonan untuk melihat butiran lengkap.')) ?></p>
+        </div>
+        <dl class="pm-panel-dl" data-pm-isi hidden>
+            <dt><?= e(t('No. Rujukan')) ?></dt><dd class="mono fw-semibold" data-no-i18n data-pm="ref"></dd>
+            <dt><?= e(t('Nama Pemohon')) ?></dt><dd data-no-i18n data-pm="pemohon"></dd>
+            <dt><?= e(t('Status')) ?></dt><dd>
+                <?php foreach (array_keys(PERMOHONAN_STATUS) as $kod): ?><span data-pm-status="<?= e($kod) ?>" hidden><?= permohonan_badge($kod) ?></span><?php endforeach; ?></dd>
+            <dt><?= e(t('Tarikh Permohonan')) ?></dt><dd data-no-i18n data-pm="tarikh"></dd>
+            <dt><?= e(t('Lokasi Rumah Kedai')) ?></dt><dd data-no-i18n data-pm="lokasi"></dd>
+            <dt><?= e(t('No. Lot')) ?></dt><dd data-no-i18n data-pm="lot"></dd>
+            <dt><?= e(t('Alamat / Keterangan')) ?></dt><dd data-no-i18n data-pm="alamat"></dd>
+        </dl>
+        <a href="#" class="btn btn-mbas w-100 disabled" data-pm="url" aria-disabled="true" tabindex="-1"><i class="bi bi-file-earmark-text"></i> <?= e(t('Lihat Butiran Lengkap')) ?> <i class="bi bi-arrow-right"></i></a>
+        <?php if ($apps): ?><p class="pm-panel-hint"><i class="bi bi-hand-index"></i> <?= e(t('Klik pada baris permohonan untuk melihat ringkasannya di sini.')) ?></p><?php endif; ?>
+    </div>
+</aside>
+</div>
+
+<?php if ($apps): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.querySelector('.pm-panel');
+    var rows = document.querySelectorAll('.pm-row');
+    if (!panel || !rows.length) return;
+    var btn = panel.querySelector('[data-pm="url"]');
+    function pilih(row) {
+        rows.forEach(function (r) { r.classList.remove('is-selected'); r.setAttribute('aria-selected', 'false'); });
+        row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true');
+        panel.querySelector('[data-pm-kosong]').hidden = true;
+        panel.querySelector('[data-pm-isi]').hidden = false;
+        ['ref', 'pemohon', 'tarikh', 'lokasi', 'lot', 'alamat'].forEach(function (k) {
+            panel.querySelector('[data-pm="' + k + '"]').textContent = row.getAttribute('data-app-' + k) || '';
+        });
+        var st = row.getAttribute('data-app-keadaan');
+        panel.querySelectorAll('[data-pm-status]').forEach(function (b) { b.hidden = b.getAttribute('data-pm-status') !== st; });
+        btn.setAttribute('href', row.getAttribute('data-app-url'));
+        btn.classList.remove('disabled'); btn.removeAttribute('aria-disabled'); btn.removeAttribute('tabindex');
+    }
+    rows.forEach(function (row) {
+        row.addEventListener('click', function (ev) {
+            if (ev.target.closest('a, button')) return;   // butang Semak / Lihat kekal membuka butiran
+            pilih(row);
+            if (window.matchMedia('(max-width: 1199.98px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        row.addEventListener('keydown', function (ev) {
+            if (ev.target !== row) return;
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pilih(row); }
+        });
+    });
+});
+</script>
+<?php endif; ?>
 <?php endif;
 require __DIR__ . '/includes/footer.php';

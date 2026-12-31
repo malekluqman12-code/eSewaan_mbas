@@ -1,0 +1,115 @@
+/* =====================================================================
+   eSewaan MBAS — Pengurusan Lot Rumah Kedai (lot.php sahaja)
+   Dimuatkan melalui $PAGE_CSS dalam lot.php. Semua pemilih diskop
+   kepada kelas lot-* supaya halaman lain tidak terjejas.
+   ===================================================================== */
+
+/* ---------- 1. Kad statistik: ikon bulat berwarna ---------- */
+.role-admin .lot-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+.role-admin .lot-stats .stat-card { background: #F3F7FE; }
+.role-admin .lot-stats .stat-card.accent-green { background: #F1FAF4; }
+.role-admin .lot-stats .stat-card.accent-yellow { background: #FFF9EB; }
+.role-admin .lot-stats .stat-card.accent-red { background: #FDF3F4; }
+.role-admin .lot-stats .stat-icon { border-radius: 50%; width: 54px; height: 54px; flex-basis: 54px; }
+.role-admin .lot-stats .stat-card.accent-blue .stat-icon { background: #DCE8FB; color: var(--pp-royal); }
+.role-admin .lot-stats .stat-card.accent-green .stat-icon { background: #22A05B; color: #fff; }
+.role-admin .lot-stats .stat-card.accent-yellow .stat-icon { background: #F2AE1C; color: #fff; }
+.role-admin .lot-stats .stat-card.accent-red .stat-icon { background: #E0404F; color: #fff; }
+
+/* ---------- 2. Kad carian & penapis ---------- */
+.role-admin .lot-filter {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 14px 16px; margin-bottom: 20px;
+}
+.role-admin .lot-filter .form-control,
+.role-admin .lot-filter .form-select { min-height: 44px; border-radius: 10px; border-color: var(--pp-line); }
+.role-admin .lot-filter-q { flex: 1 1 320px; }
+.role-admin .lot-filter-q .form-control { border-radius: 10px; }
+.role-admin .lot-filter-sel { position: relative; flex: 0 1 230px; min-width: 190px; }
+.role-admin .lot-filter-sel > i {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--pp-muted); pointer-events: none; z-index: 1;
+}
+.role-admin .lot-filter-sel .form-select { padding-left: 38px; }
+.role-admin .lot-filter .btn-mbas { min-height: 44px; border-radius: 10px; padding-left: 22px; padding-right: 22px; }
+.role-admin .lot-filter-reset { min-height: 0 !important; padding: 0 4px; }
+
+/* ---------- 3. Susun atur dua bahagian ---------- */
+.role-admin .lot-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+/* Sisi-ke-sisi hanya apabila ruang cukup untuk 6 lajur tanpa terpotong; di bawahnya panel turun ke bawah jadual. */
+@media (min-width: 1400px) {
+    .role-admin .lot-layout { grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr); }
+    .role-admin .lot-panel { position: sticky; top: 88px; }
+}
+.role-admin .lot-layout > .card-mbas { margin: 0; min-width: 0; }
+
+/* ---------- 4. Jadual senarai lot ---------- */
+.role-admin .lot-list { overflow: hidden; }
+.role-admin .lot-list-head { background: var(--pp-navy); border-bottom: 0; }
+.role-admin .lot-list-head h2, .role-admin .lot-list-head h2 > i { color: #fff !important; }
+.role-admin .lot-list-head .sub { color: rgba(255, 255, 255, .75) !important; }
+.role-admin .lot-table { font-size: .86rem; }
+.role-admin .lot-table td { vertical-align: middle; }
+.role-admin .lot-table thead th, .role-admin .lot-table tbody td { padding-left: 10px; padding-right: 10px; }
+.role-admin .lot-table thead th:first-child, .role-admin .lot-table tbody td:first-child { padding-left: 18px; }
+.role-admin .lot-table thead th:last-child, .role-admin .lot-table tbody td:last-child { padding-right: 16px; }
+.role-admin .lot-table .lot-no { min-width: 96px; max-width: 150px; white-space: normal; overflow-wrap: anywhere; }
+.role-admin .lot-table thead th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+.role-admin .lot-table .lot-lokasi { min-width: 84px; white-space: normal; }
+.role-admin .lot-table .mono { font-size: .8rem; }
+.role-admin .lot-table .lot-alamat { min-width: 140px; max-width: 230px; white-space: normal; overflow-wrap: anywhere; font-size: .82rem; }
+.role-admin .lot-table .lot-status { min-width: 108px; white-space: normal; }
+.role-admin .lot-table .lot-status .badge-status { white-space: normal; text-align: left; line-height: 1.3; font-size: .72rem; padding: 4px 8px; }
+.role-admin .lot-table .lot-status .cell-sub { font-size: .72rem; line-height: 1.3; }
+.role-admin .lot-table .btn-group .btn { padding-left: 9px; padding-right: 9px; }
+.role-admin .lot-row { cursor: pointer; }
+.role-admin .lot-row:focus-visible { outline: 2px solid var(--pp-royal); outline-offset: -2px; }
+.role-admin .lot-row.is-selected td { background: #EAF2FD !important; }
+.role-admin .lot-row.is-selected td:first-child { box-shadow: inset 4px 0 0 var(--pp-royal); }
+
+/* ---------- 5. Panel Maklumat Lot Terpilih ---------- */
+.role-admin .lot-panel { border-color: #CFDDF2; }
+.role-admin .lot-panel .card-head { background: #F3F7FE; }
+.role-admin .lot-panel-dl {
+    display: grid; grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+    gap: 10px 12px; margin: 0 0 18px; font-size: .9rem;
+}
+.role-admin .lot-panel-dl dt { font-weight: 500; color: var(--pp-muted); }
+.role-admin .lot-panel-dl dd { margin: 0; color: var(--pp-ink); overflow-wrap: anywhere; }
+.role-admin .lot-panel-dl dd::before { content: ": "; color: var(--pp-muted); margin-left: -10px; }
+.role-admin .lot-panel-dl dd { padding-left: 10px; }
+.role-admin .lot-panel .btn-mbas { min-height: 44px; border-radius: 10px; background: var(--pp-navy); border-color: var(--pp-navy); }
+.role-admin .lot-panel .btn-mbas:hover { background: var(--pp-royal); border-color: var(--pp-royal); }
+.role-admin .lot-panel-hint { margin: 12px 0 0; font-size: .78rem; color: var(--pp-muted); text-align: center; }
+
+/* ---------- 6. Responsif ---------- */
+@media (max-width: 1199.98px) {
+    .role-admin .lot-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) and (max-width: 1399.98px) {
+    /* Panel di bawah jadual: susun maklumat dalam dua lajur supaya tidak terlalu panjang */
+    .role-admin .lot-panel .card-body-mbas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 8px 28px; align-items: end; }
+    .role-admin .lot-panel-dl { margin-bottom: 0; grid-row: span 2; }
+    .role-admin .lot-panel-hint { text-align: left; margin-top: 0; }
+}
+@media (max-width: 767.98px) {
+    .role-admin .lot-filter-sel { flex: 1 1 100%; }
+    .role-admin .lot-filter .btn-mbas { flex: 1 1 auto; }
+    .role-admin .lot-table .lot-alamat { min-width: 160px; }
+}
+@media (max-width: 575.98px) {
+    .role-admin .lot-stats { grid-template-columns: minmax(0, 1fr); }
+    .role-admin .lot-panel-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .role-admin .lot-panel-dl dd { padding-left: 0; margin-bottom: 8px; }
+    .role-admin .lot-panel-dl dd::before { content: none; }
+}
+@media (min-width: 1400px) and (max-width: 1599.98px) {
+    /* Ruang jadual sempit di sebelah panel: butang Lihat jadi ikon sahaja (title & aria-label kekal) */
+    .role-admin .lot-lihat-teks { display: none; }
+}
+@media (min-width: 768px) {
+    /* Batalkan min-width 720px & nowrap global (tema-formal.css) bagi jadual lot sahaja supaya muat tanpa skrol mendatar */
+    .role-admin .table-responsive > .lot-table { min-width: 0; }
+    .role-admin .table-responsive > .lot-table td { white-space: normal; }
+    .role-admin .table-responsive > .lot-table td.text-nowrap { white-space: nowrap; }
+}

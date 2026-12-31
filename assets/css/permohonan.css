@@ -1,0 +1,176 @@
+/* =====================================================================
+   eSewaan MBAS — Semakan Permohonan: senarai (permohonan.php sahaja)
+   Dimuatkan melalui $PAGE_CSS dalam permohonan.php. Semua pemilih diskop
+   kepada kelas pm-* supaya halaman butiran & halaman lain tidak terjejas.
+   Gaya diselaraskan dengan assets/css/lot.css (Pengurusan Lot).
+   ===================================================================== */
+
+/* ---------- 1. Kad statistik: ikon bulat berwarna ---------- */
+.role-admin .pm-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+.role-admin .pm-stats .stat-card { background: #F3F7FE; }
+.role-admin .pm-stats .stat-card.accent-green { background: #F1FAF4; }
+.role-admin .pm-stats .stat-card.accent-yellow { background: #FFF9EB; }
+.role-admin .pm-stats .stat-card.accent-red { background: #FDF3F4; }
+.role-admin .pm-stats .stat-icon { border-radius: 50%; width: 54px; height: 54px; flex-basis: 54px; }
+.role-admin .pm-stats .stat-card.accent-blue .stat-icon { background: #DCE8FB; color: var(--pp-royal); }
+.role-admin .pm-stats .stat-card.accent-green .stat-icon { background: #22A05B; color: #fff; }
+.role-admin .pm-stats .stat-card.accent-yellow .stat-icon { background: #F2AE1C; color: #fff; }
+.role-admin .pm-stats .stat-card.accent-red .stat-icon { background: #E0404F; color: #fff; }
+
+/* ---------- 2. Tab status + carian dalam satu kad ---------- */
+.role-admin .pm-toolbar {
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+    padding: 14px 16px; margin-bottom: 20px; overflow: visible;
+}
+.role-admin .pm-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.role-admin .pm-tab {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 6px 14px;
+    border: 1px solid var(--pp-line); border-radius: 10px; background: #fff;
+    color: var(--pp-ink); font-weight: 600; font-size: .88rem; text-decoration: none; white-space: nowrap;
+}
+.role-admin .pm-tab:hover { border-color: #BFD3F2; background: #F3F7FE; color: var(--pp-navy); }
+.role-admin .pm-tab.active { background: var(--pp-navy); border-color: var(--pp-navy); color: #fff; }
+.role-admin .pm-tab-n {
+    min-width: 24px; padding: 1px 7px; border-radius: 7px; text-align: center;
+    background: #EEF3FB; color: var(--pp-navy); font-size: .78rem; font-weight: 700;
+}
+.role-admin .pm-tab.active .pm-tab-n { background: rgba(255, 255, 255, .2); color: #fff; }
+.role-admin .pm-tab.ada-baharu:not(.active) .pm-tab-n { background: #FFE7A3; color: #5c4500; }
+.role-admin .pm-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--pp-line); }
+.role-admin .pm-filter .form-control, .role-admin .pm-filter .form-select { min-height: 42px; border-radius: 10px; border-color: var(--pp-line); }
+.role-admin .pm-filter-q { flex: 1 1 280px; }
+.role-admin .pm-filter-q .form-control { border-radius: 10px; }
+.role-admin .pm-filter .form-select { flex: 0 1 240px; }
+.role-admin .pm-filter .btn-mbas { min-height: 42px; border-radius: 10px; padding-left: 20px; padding-right: 20px; }
+.role-admin .pm-reset { padding: 0 4px; }
+
+/* ---------- 3. Susun atur dua bahagian ---------- */
+.role-admin .pm-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1200px) {
+    .role-admin .pm-layout { grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr); }
+    .role-admin .pm-panel { position: sticky; top: 88px; }
+}
+.role-admin .pm-layout > .card-mbas { margin: 0; min-width: 0; }
+
+/* ---------- 4. Jadual senarai permohonan ---------- */
+.role-admin .pm-list { overflow: hidden; }
+.role-admin .pm-list-head { background: var(--pp-navy); border-bottom: 0; }
+.role-admin .pm-list-head h2, .role-admin .pm-list-head h2 > i { color: #fff !important; }
+.role-admin .pm-list-head .sub { color: rgba(255, 255, 255, .75) !important; }
+.role-admin .pm-table { font-size: .86rem; }
+.role-admin .pm-table td { vertical-align: middle; }
+.role-admin .pm-table thead th { white-space: normal; line-height: 1.35; vertical-align: bottom; }
+.role-admin .pm-table thead th, .role-admin .pm-table tbody td { padding-left: 10px; padding-right: 10px; }
+.role-admin .pm-table thead th:first-child, .role-admin .pm-table tbody td:first-child { padding-left: 18px; }
+.role-admin .pm-table thead th:last-child, .role-admin .pm-table tbody td:last-child { padding-right: 16px; }
+.role-admin .pm-table .mono { font-size: .8rem; }
+.role-admin .pm-table .pm-ref { white-space: nowrap; }
+.role-admin .pm-table .pm-pemohon { min-width: 120px; max-width: 190px; overflow-wrap: anywhere; }
+.role-admin .pm-table .pm-lokasi { min-width: 100px; }
+.role-admin .pm-table .pm-alamat { min-width: 130px; max-width: 220px; overflow-wrap: anywhere; font-size: .82rem; }
+.role-admin .pm-table .pm-status { min-width: 110px; }
+.role-admin .pm-table .pm-status .badge-status { white-space: normal; text-align: left; line-height: 1.3; font-size: .72rem; padding: 4px 8px; }
+.role-admin .pm-table .cell-sub { font-size: .74rem; }
+.role-admin .pm-row { cursor: pointer; }
+.role-admin .pm-row:focus-visible { outline: 2px solid var(--pp-royal); outline-offset: -2px; }
+.role-admin .pm-row.is-selected td { background: #EAF2FD !important; }
+.role-admin .pm-row.is-selected td:first-child { box-shadow: inset 4px 0 0 var(--pp-royal); }
+@media (min-width: 768px) {
+    /* Batalkan min-width 720px & nowrap global (tema-formal.css) bagi jadual ini sahaja supaya muat tanpa skrol mendatar */
+    .role-admin .table-responsive > .pm-table { min-width: 0; }
+    .role-admin .table-responsive > .pm-table td { white-space: normal; }
+    .role-admin .table-responsive > .pm-table td.pm-ref, .role-admin .table-responsive > .pm-table td.text-end { white-space: nowrap; }
+}
+
+/* ---------- 5. Panel Maklumat Permohonan Terpilih ---------- */
+.role-admin .pm-panel { border-color: #CFDDF2; }
+.role-admin .pm-panel .card-head { background: #F3F7FE; }
+.role-admin .pm-panel-kosong {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+    padding: 26px 18px; margin-bottom: 16px; border-radius: 12px; background: #F3F7FE;
+    color: var(--pp-navy); font-weight: 600; font-size: .92rem;
+}
+.role-admin .pm-panel-kosong > i { font-size: 2.6rem; color: var(--pp-royal); }
+.role-admin .pm-panel-dl {
+    display: grid; grid-template-columns: minmax(120px, 42%) minmax(0, 1fr);
+    gap: 10px 12px; margin: 0 0 18px; font-size: .9rem;
+}
+.role-admin .pm-panel-dl[hidden] { display: none; }
+.role-admin .pm-panel-dl dt { font-weight: 500; color: var(--pp-muted); }
+.role-admin .pm-panel-dl dd { margin: 0; padding-left: 10px; color: var(--pp-ink); overflow-wrap: anywhere; }
+.role-admin .pm-panel-dl dd::before { content: ": "; color: var(--pp-muted); margin-left: -10px; }
+.role-admin .pm-panel .btn-mbas { min-height: 44px; border-radius: 10px; background: var(--pp-navy); border-color: var(--pp-navy); }
+.role-admin .pm-panel .btn-mbas:hover { background: var(--pp-royal); border-color: var(--pp-royal); }
+.role-admin .pm-panel .btn-mbas.disabled { background: #DCE8FB; border-color: #DCE8FB; color: var(--pp-navy); opacity: .8; }
+.role-admin .pm-panel-hint { margin: 12px 0 0; font-size: .78rem; color: var(--pp-muted); text-align: center; }
+
+/* ---------- 6. Responsif ---------- */
+@media (max-width: 1199.98px) {
+    .role-admin .pm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    /* Tablet: jadual lebih padat supaya 6 lajur muat tanpa skrol mendatar */
+    .role-admin .pm-table thead th, .role-admin .pm-table tbody td { padding-left: 7px; padding-right: 7px; }
+    .role-admin .pm-table .pm-alamat { min-width: 100px; }
+    .role-admin .pm-table .pm-pemohon { min-width: 105px; }
+    .role-admin .pm-table .pm-lokasi { min-width: 90px; }
+    .role-admin .pm-table .pm-status { min-width: 96px; }
+}
+@media (max-width: 767.98px) {
+    .role-admin .table-responsive > .pm-table td.pm-pemohon, .role-admin .table-responsive > .pm-table td.pm-alamat { white-space: normal; }
+    .role-admin .pm-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; }
+    .role-admin .pm-filter { flex: 1 1 100%; }
+    .role-admin .pm-filter .form-select { flex: 1 1 100%; }
+    .role-admin .pm-filter .btn-mbas { flex: 1 1 auto; }
+}
+@media (max-width: 575.98px) {
+    .role-admin .pm-stats { grid-template-columns: minmax(0, 1fr); }
+    .role-admin .pm-panel-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .role-admin .pm-panel-dl dd { padding-left: 0; margin-bottom: 8px; }
+    .role-admin .pm-panel-dl dd::before { content: none; }
+}
+/* Lencana status panjang (cth. "Diterima untuk Proses") berbalut dalam ruangnya sendiri, tidak turun ke baris baharu */
+.role-admin .pm-panel-dl dd [data-pm-status] .badge-status { white-space: normal; text-align: left; line-height: 1.3; max-width: 100%; }
+.role-admin .pm-panel-dl dd:has([data-pm-status]) { display: flex; align-items: flex-start; gap: 4px; padding-left: 0; }
+.role-admin .pm-panel-dl dd:has([data-pm-status])::before { margin-left: 0; flex: 0 0 auto; }
+
+/* ---------- 7. Laptop 1200–1599px: jadual & panel padat supaya dua bahagian muat ---------- */
+@media (min-width: 1200px) and (max-width: 1599.98px) {
+    .role-admin .pm-table { font-size: .82rem; table-layout: fixed; width: 100%; }
+    .role-admin .pm-list .table-responsive .pm-table thead th { font-size: .68rem; letter-spacing: .02em; }   /* atasi tema-portal.css (pemilih lebih khusus) */
+    /* Lebar lajur tetap (jumlah 100%) supaya jadual sentiasa muat dalam kad */
+    .role-admin .pm-table th:nth-child(1) { width: 21%; }
+    .role-admin .pm-table th:nth-child(2) { width: 18%; }
+    .role-admin .pm-table th:nth-child(3) { width: 15%; }
+    .role-admin .pm-table th:nth-child(4) { width: 17%; }
+    .role-admin .pm-table th:nth-child(5) { width: 16%; }
+    .role-admin .pm-table th:nth-child(6) { width: 13%; }
+    .role-admin .pm-table td { overflow-wrap: anywhere; }
+    .role-admin .pm-table td.pm-ref .mono, .role-admin .pm-table td .badge-status { overflow-wrap: normal; word-break: normal; }
+    .role-admin .pm-table thead th, .role-admin .pm-table tbody td { padding-left: 7px; padding-right: 7px; }
+    .role-admin .pm-table thead th:first-child, .role-admin .pm-table tbody td:first-child { padding-left: 14px; }
+    .role-admin .pm-table thead th:last-child, .role-admin .pm-table tbody td:last-child { padding-right: 12px; }
+    .role-admin .pm-table .mono { font-size: .76rem; }
+    .role-admin .pm-table .cell-sub { font-size: .7rem; }
+    .role-admin .pm-table .pm-pemohon { min-width: 96px; max-width: 150px; }
+    .role-admin .pm-table .pm-lokasi { min-width: 82px; overflow-wrap: anywhere; }
+    .role-admin .pm-table .pm-alamat { min-width: 90px; max-width: 160px; font-size: .78rem; }
+    .role-admin .pm-table .pm-status { min-width: 88px; }
+    .role-admin .pm-table .pm-status .badge-status { font-size: .68rem; padding: 3px 7px; }
+    /* Butang Lihat / Semak jadi ikon sahaja (teks kekal untuk pembaca skrin; title memaparkan label) */
+    .role-admin .pm-table td.text-end .btn { font-size: 0; padding: 5px 9px; }
+    .role-admin .pm-table td.text-end .btn > i { font-size: .95rem; }
+    /* Panel: label di atas nilai supaya tidak sempit atau terpotong */
+    .role-admin .pm-panel .card-head { padding-left: 18px; padding-right: 18px; }
+    .role-admin .pm-panel .card-head h2 { font-size: 1rem; }
+    .role-admin .pm-panel .card-body-mbas { padding-left: 18px; padding-right: 18px; }
+    .role-admin .pm-panel-dl { grid-template-columns: minmax(0, 1fr); gap: 1px; font-size: .86rem; }
+    .role-admin .pm-panel-dl dt { font-size: .76rem; margin-top: 8px; }
+    .role-admin .pm-panel-dl dt:first-child { margin-top: 0; }
+    .role-admin .pm-panel-dl dd { padding-left: 0; }
+    .role-admin .pm-panel-dl dd::before, .role-admin .pm-panel-dl dd:has([data-pm-status])::before { content: none; }
+    .role-admin .pm-panel-kosong { padding: 20px 14px; font-size: .86rem; }
+    .role-admin .pm-stats .stat-card { padding: 16px 14px; gap: 12px; }
+    .role-admin .pm-stats .stat-icon { width: 46px; height: 46px; flex-basis: 46px; font-size: 1.3rem; }
+    .role-admin .pm-stats .stat-value { font-size: 1.65rem; }
+}

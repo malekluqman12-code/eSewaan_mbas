@@ -760,6 +760,31 @@ return [
     'Lot %s berjaya ditambah.' => 'Lot %s was added successfully.', 'Maklumat lot %s berjaya dikemas kini.' => 'Lot %s details were updated successfully.',
     'Lot %s telah ditandakan Tidak Tersedia.' => 'Lot %s has been marked as Not Available.', 'Lot %s telah diaktifkan semula.' => 'Lot %s has been reactivated.',
     'Tiada perubahan dibuat pada lot %s.' => 'No changes were made to lot %s.',
+    // ---------- Fasa 5.2: Butiran Lot & Alamat / Keterangan Lokasi Terperinci ----------
+    'Maklumat penuh lot Rumah Kedai.' => 'Full details of the Shophouse lot.',
+    'Alamat / Keterangan Lokasi Terperinci' => 'Detailed Address / Location Description',
+    'cth. Medan Raja, Blok A, Tingkat Bawah, bersebelahan premis ...' => 'e.g. Medan Raja, Block A, Ground Floor, next to premises ...',
+    'Boleh dibiarkan kosong jika maklumat belum diperoleh.' => 'May be left blank if the information is not yet available.',
+    'Alamat / keterangan lokasi terlalu panjang (maksimum 255 aksara).' => 'Address / location description is too long (maximum 255 characters).',
+    'Keterangan lokasi belum direkodkan' => 'Location description not yet recorded', 'Belum direkodkan' => 'Not yet recorded',
+    'No. Lot Rasmi MBAS' => 'Official MBAS Lot No.', 'Kod Sistem' => 'System Code', 'Status Lot' => 'Lot Status', 'Dikemas kini' => 'Updated',
+    'Rekod permohonan: %d (%d dalam proses, %d Lulus)' => 'Application records: %d (%d in progress, %d approved)',
+    // Fasa A: tab status & menu Tindakan (Pengurusan Lot)
+    'Tersedia' => 'Available', 'Alamat / Keterangan' => 'Address / Description', 'Tindakan lain' => 'More actions',
+    'Cari no. lot, lokasi atau alamat...' => 'Search lot no., location or address...', 'Tandakan Tidak Tersedia' => 'Mark as Not Available',
+    // Fasa 5.3: UI dua bahagian Pengurusan Lot
+    'Lot Tersedia' => 'Available Lots', 'Keseluruhan lot' => 'All lots', 'Sedang diproses' => 'Being processed',
+    'Senarai Lot Rumah Kedai' => 'Shophouse Lot List', 'Maklumat Lot Terpilih' => 'Selected Lot Details',
+    'Lihat Butiran Lengkap' => 'View Full Details', 'Kadar Sewa' => 'Rental Rate',
+    'Cari no. lot, kod sistem, lokasi atau alamat...' => 'Search lot no., system code, location or address...',
+    'Tiada lot untuk dipaparkan.' => 'No lots to display.',
+    'Klik pada baris lot untuk melihat maklumatnya di sini.' => 'Click a lot row to see its details here.',
+    // Fasa 5.3: UI dua bahagian Semakan Permohonan
+    'Keseluruhan permohonan aktif' => 'All active applications', 'Termasuk %d menunggu semakan' => 'Including %d pending review',
+    'Cari no. rujukan, pemohon, No. KP atau lokasi...' => 'Search reference no., applicant, IC No. or location...',
+    'Maklumat Permohonan Terpilih' => 'Selected Application Details',
+    'Sila pilih satu permohonan untuk melihat butiran lengkap.' => 'Please select an application to view its full details.',
+    'Klik pada baris permohonan untuk melihat ringkasannya di sini.' => 'Click an application row to see its summary here.',
 ],
 
 /* Teks dinamik: regex (tanpa delimiter, dipadankan pada keseluruhan teks) => gantian */
