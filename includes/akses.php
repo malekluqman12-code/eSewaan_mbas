@@ -28,6 +28,7 @@ const AKSES_PERANAN = [
         'arkib-permohonan.php',     // Arkib Permohonan (Ditolak / Tidak Lulus; modul `sewaan`)
         'dokumen-permohonan.php',   // dokumen pemohon (semakan modul `sewaan` dalam halaman)
         'surat.php',                // Surat Kelulusan / Tawaran: pratonton & semua surat (modul `sewaan`)
+        'lot.php',                  // Pengurusan Lot Rumah Kedai (modul `sewaan`) — Fasa 5.1
         'notifikasi.php',           // peti notifikasi (loceng topbar)
         'tukar-kata-laluan.php',
     ],

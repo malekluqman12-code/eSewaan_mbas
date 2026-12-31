@@ -375,6 +375,10 @@ function menu_for($user)
             'permohonan'       => ['Semakan Permohonan', 'bi-clipboard-check', 'permohonan.php'],
             'arkib-permohonan' => ['Permohonan Disimpan', 'bi-archive', 'arkib-permohonan.php'],
         ];
+        // Fasa 5.1: Pengurusan Lot Rumah Kedai (modul `sewaan`, sama seperti Semakan Permohonan)
+        if (can('sewaan')) $menu['Rumah Kedai'] = [
+            'lot'              => ['Pengurusan Lot', 'bi-buildings', 'lot.php'],
+        ];
         return $menu;
     }
     // Peranan lain (cth. Super Admin) tidak lagi digunakan — tiada menu.
